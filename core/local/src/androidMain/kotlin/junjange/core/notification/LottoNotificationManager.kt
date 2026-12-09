@@ -58,7 +58,7 @@ class LottoNotificationManager(
         val notification =
             NotificationCompat
                 .Builder(context, LOTTO_CHANNEL_ID)
-                .setSmallIcon(config.appIconRes)
+                .setSmallIcon(config.smallIconRes)
                 .setLargeIcon(largeIcon)
                 .setContentTitle(context.getString(R.string.lotto_notification_content_title))
                 .setContentText(context.getString(R.string.lotto_notification_content_text))
@@ -94,7 +94,7 @@ class LottoNotificationManager(
         val notification =
             NotificationCompat
                 .Builder(context, LOTTO_CHANNEL_ID)
-                .setSmallIcon(config.appIconRes)
+                .setSmallIcon(config.smallIconRes)
                 .setLargeIcon(largeIcon)
                 .setContentTitle(context.getString(R.string.pension_lotto_notification_content_title))
                 .setContentText(context.getString(R.string.pension_lotto_notification_content_text))

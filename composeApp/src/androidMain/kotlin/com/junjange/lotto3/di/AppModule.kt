@@ -10,6 +10,7 @@ val appModule = module {
         NotificationConfig(
             mainActivityClass = MainActivity::class.java,
             appIconRes = R.drawable.app_icon,
+            smallIconRes = R.drawable.ic_notification,
         )
     }
 }
