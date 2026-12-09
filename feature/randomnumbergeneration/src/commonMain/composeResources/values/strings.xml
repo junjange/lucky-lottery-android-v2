@@ -17,6 +17,9 @@
     <string name="lotto_number_submitted">로또 번호가 추가되었습니다.</string>
     <string name="lotto_duplicate_error">로또 번호가 중복되었습니다!</string>
 
+    <string name="random_save_failed">저장하지 못했어요. 다시 시도해 주세요.</string>
+    <string name="random_generate_failed">번호를 만들지 못했어요. 다시 시도해 주세요.</string>
+
     <string name="pension_lottery_number_submitted">연금복권 번호가 추가되었습니다.</string>
 
     <string name="lotto_645_title">로또 6/45</string>

@@ -68,31 +68,24 @@ fun RandomNumberGenerationScreen(
     val pensionSubmittedMsg = stringResource(Res.string.pension_lottery_number_submitted)
     val checkNumberLabel = stringResource(Res.string.action_check_number)
 
-    LaunchedEffect(viewModel.effect) {
+    val saveFailedMsg = stringResource(Res.string.random_save_failed)
+    val generateFailedMsg = stringResource(Res.string.random_generate_failed)
+
+    // 키를 Unit으로 둔다. 예전 키(viewModel.effect)는 읽을 때마다 새 Flow라서, 상태가 바뀌어 다시
+    // 그려질 때마다 수집이 처음부터 다시 시작됐고 떠 있던 스낵바가 갑자기 사라졌다.
+    LaunchedEffect(Unit) {
         viewModel.effect.collectLatest { effect ->
             when (effect) {
                 is Effect.Finish -> onBack()
-                is Effect.ShowMessage -> {
-                    val (message, initialPage) =
-                        when (effect.message) {
-                            RandomNumberGenerationMessage.LOTTERY_NUMBER_SAVED ->
-                                Pair(lottoSubmittedMsg, "0")
-                            RandomNumberGenerationMessage.PENSION_LOTTERY_SAVED ->
-                                Pair(pensionSubmittedMsg, "1")
-                        }
-                    val result =
-                        snackbarHostState.showSnackbar(
-                            message = message,
-                            actionLabel = checkNumberLabel,
-                            duration = SnackbarDuration.Short,
-                        )
-                    when (result) {
-                        SnackbarResult.Dismissed -> {}
-                        SnackbarResult.ActionPerformed -> {
-                            navigateToMain(initialPage)
-                        }
+                is Effect.ShowMessage ->
+                    when (effect.message) {
+                        RandomNumberGenerationMessage.LOTTERY_NUMBER_SAVED ->
+                            showSavedSnackbar(snackbarHostState, lottoSubmittedMsg, checkNumberLabel) { navigateToMain("0") }
+                        RandomNumberGenerationMessage.PENSION_LOTTERY_SAVED ->
+                            showSavedSnackbar(snackbarHostState, pensionSubmittedMsg, checkNumberLabel) { navigateToMain("1") }
+                        RandomNumberGenerationMessage.SAVE_FAILED -> snackbarHostState.showSnackbar(saveFailedMsg)
+                        RandomNumberGenerationMessage.GENERATE_FAILED -> snackbarHostState.showSnackbar(generateFailedMsg)
                     }
-                }
             }
         }
     }
@@ -157,6 +150,8 @@ fun RandomNumberGenerationScreen(
                             viewModel.event(Event.GenerateRandomPensionLottery)
                         }
                     },
+                    // 번호가 굴러가는 동안에는 막는다. 결과가 나오기 전에 다시 굴릴 이유가 없다.
+                    enabled = !state.isGenerating,
                     shape = LottoShapeTokens.button,
                 ) {
                     Text(
@@ -198,6 +193,16 @@ fun RandomNumberGenerationScreen(
             }
         }
     }
+}
+
+private suspend fun showSavedSnackbar(
+    hostState: SnackbarHostState,
+    message: String,
+    actionLabel: String,
+    onAction: () -> Unit,
+) {
+    val result = hostState.showSnackbar(message = message, actionLabel = actionLabel, duration = SnackbarDuration.Short)
+    if (result == SnackbarResult.ActionPerformed) onAction()
 }
 
 /**

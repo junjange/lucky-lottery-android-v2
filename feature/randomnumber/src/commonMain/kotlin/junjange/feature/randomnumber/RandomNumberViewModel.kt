@@ -11,7 +11,7 @@ class RandomNumberViewModel
     
     constructor() : BaseViewModel() {
         private val _effect = Channel<Effect>(Channel.BUFFERED)
-        val effect get() = _effect.receiveAsFlow()
+        val effect = _effect.receiveAsFlow()
 
         fun event(event: Event) {
             when (event) {

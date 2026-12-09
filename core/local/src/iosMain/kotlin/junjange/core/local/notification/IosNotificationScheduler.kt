@@ -1,8 +1,6 @@
 package junjange.core.local.notification
 
 import platform.Foundation.NSDateComponents
-import platform.UserNotifications.UNAuthorizationOptionAlert
-import platform.UserNotifications.UNAuthorizationOptionSound
 import platform.UserNotifications.UNCalendarNotificationTrigger
 import platform.UserNotifications.UNMutableNotificationContent
 import platform.UserNotifications.UNNotificationRequest
@@ -39,10 +37,9 @@ internal class IosNotificationScheduler : NotificationScheduler {
         title: String,
         body: String,
     ) {
+        // 권한은 알림 설정 화면(NotificationRoute)이 스위치를 켜기 전에 받는다. 여기서 다시 물으면
+        // 결과를 버리는 두 번째 요청이 될 뿐이다.
         val center = UNUserNotificationCenter.currentNotificationCenter()
-        center.requestAuthorizationWithOptions(
-            UNAuthorizationOptionAlert or UNAuthorizationOptionSound,
-        ) { _, _ -> }
 
         val content =
             UNMutableNotificationContent().apply {

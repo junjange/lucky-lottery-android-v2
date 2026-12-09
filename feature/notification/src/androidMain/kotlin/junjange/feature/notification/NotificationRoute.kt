@@ -48,6 +48,11 @@ actual fun NotificationRoute(
                     NotificationType.PENSION_LOTTO -> viewModel.setPensionLottoNotification(true)
                     null -> {}
                 }
+            } else if (!shouldShowPermissionRationale(activity)) {
+                // 거부됐는데 rationale도 false면 '다시 묻지 않음' 상태다. 시스템이 창을 띄우지 않고
+                // 바로 거부를 돌려주므로 설정으로 가는 길을 안내한다. 방금 창에서 처음 거부했다면
+                // rationale이 true라서 여기로 오지 않는다(그때는 사용자의 선택을 존중해 조용히 둔다).
+                showPermissionSettingsDialog = true
             }
             pendingNotificationType = null
         }
@@ -67,11 +72,9 @@ actual fun NotificationRoute(
                 viewModel.setLottoNotification(true)
             } else {
                 pendingNotificationType = NotificationType.LOTTO
-                if (shouldShowPermissionRationale(activity)) {
-                    requestNotificationPermission(notificationPermissionLauncher)
-                } else {
-                    showPermissionSettingsDialog = true
-                }
+                // 먼저 시스템에 묻는다. 예전에는 rationale이 false면 바로 설정 안내를 띄웠는데,
+                // 처음 묻는 때에도 rationale은 false라서 Android 13 이상에서 권한 창이 한 번도 뜨지 않았다.
+                requestNotificationPermission(notificationPermissionLauncher)
             }
         },
         onRequestPensionLottoNotification = {
@@ -79,11 +82,7 @@ actual fun NotificationRoute(
                 viewModel.setPensionLottoNotification(true)
             } else {
                 pendingNotificationType = NotificationType.PENSION_LOTTO
-                if (shouldShowPermissionRationale(activity)) {
-                    requestNotificationPermission(notificationPermissionLauncher)
-                } else {
-                    showPermissionSettingsDialog = true
-                }
+                requestNotificationPermission(notificationPermissionLauncher)
             }
         },
         showPermissionSettingsDialog = showPermissionSettingsDialog,

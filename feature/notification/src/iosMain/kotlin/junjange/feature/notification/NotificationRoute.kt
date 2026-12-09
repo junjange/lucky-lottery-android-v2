@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSURL
 import platform.UIKit.UIApplication
@@ -51,6 +52,20 @@ actual fun NotificationRoute(
                 }
             }
         }
+    }
+
+    // 시스템 설정에서 알림을 끄고 돌아오면 앱 스위치도 끈다. 켜 둔 채로 두면 사용자는 알림이 올 거라
+    // 믿지만 오지 않는다. Android도 같은 자리에서 같은 일을 한다.
+    LifecycleResumeEffect(Unit) {
+        UNUserNotificationCenter.currentNotificationCenter().getNotificationSettingsWithCompletionHandler { settings ->
+            if (settings?.authorizationStatus == UNAuthorizationStatusDenied) {
+                dispatch_async(dispatch_get_main_queue()) {
+                    viewModel.setLottoNotification(false)
+                    viewModel.setPensionLottoNotification(false)
+                }
+            }
+        }
+        onPauseOrDispose {}
     }
 
     NotificationSection(

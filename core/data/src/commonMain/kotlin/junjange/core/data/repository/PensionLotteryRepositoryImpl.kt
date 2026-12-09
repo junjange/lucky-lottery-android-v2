@@ -20,6 +20,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
+import junjange.core.data.util.suspendRunCatching
 
 internal class PensionLotteryRepositoryImpl
     
@@ -36,7 +37,7 @@ internal class PensionLotteryRepositoryImpl
             get() = addDaysToDate(pensionLottery.values.firstOrNull()?.winningDate)
 
         override suspend fun getPensionLotteryRandom(): Result<PensionLotteryRandom> =
-            runCatching {
+            suspendRunCatching {
                 val pensionRound =
                     nextRound ?: run {
                         getPensionLotteryRound()
@@ -145,7 +146,7 @@ internal class PensionLotteryRepositoryImpl
             pagedRounds: List<Int>,
             pensionLotteries: List<PensionLotteryNumberDto>,
         ): Result<List<PensionLotteryGetContent>> =
-            runCatching {
+            suspendRunCatching {
                 pagedRounds.map { round ->
                     val pensionLotteryNumbers = getPensionLottoNumber(drwNo = round).getOrNull()
                     val winningLotteryNumbers =

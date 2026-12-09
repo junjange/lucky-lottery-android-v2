@@ -10,6 +10,9 @@ sealed interface HomeContract {
     data class State(
         val isLoading: Boolean = false,
         val isError: Boolean = false,
+        // 한쪽 카드만 불러오지 못했을 때. 그 카드 자리에 '다시 시도'를 보인다.
+        val isLotteryFailed: Boolean = false,
+        val isPensionFailed: Boolean = false,
         val lotteryNumbers: LotteryNumbers? = null,
         val pensionLotteryHome: PensionLotteryHome? = null,
         val lotteryRound: Int = 0,

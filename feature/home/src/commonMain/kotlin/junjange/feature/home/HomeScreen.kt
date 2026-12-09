@@ -126,6 +126,9 @@ fun HomeScreen(
                     canGoNextLottery = state.canGoNextLottery,
                     canGoPreviousPension = state.canGoPreviousPension,
                     canGoNextPension = state.canGoNextPension,
+                    isLotteryFailed = state.isLotteryFailed,
+                    isPensionFailed = state.isPensionFailed,
+                    onRetry = { viewModel.event(Event.Refresh) },
                 )
                 // FAB와 하단 탭에 마지막 카드가 가리지 않을 만큼의 여유.
                 Spacer(modifier = Modifier.height(LottoSpacing.xxxl * 2))

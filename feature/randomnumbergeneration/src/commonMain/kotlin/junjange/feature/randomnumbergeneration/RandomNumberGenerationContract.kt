@@ -5,7 +5,7 @@ import junjange.core.domain.model.PensionLotteryRandom
 
 sealed interface RandomNumberGenerationContract {
     data class State(
-        val isLoading: Boolean = false,
+        val isGenerating: Boolean = false,
         val isLotto645: Boolean = true,
         val saveIsEnabled: Boolean = false,
         val lotteryRandomNumbers: LotteryRandomNumbers? = null,

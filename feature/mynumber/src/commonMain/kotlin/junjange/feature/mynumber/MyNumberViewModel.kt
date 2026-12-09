@@ -14,6 +14,7 @@ import junjange.core.ocr.service.OcrService
 import junjange.core.ui.base.BaseViewModel
 import junjange.feature.mynumber.MyNumberContract.*
 import junjange.feature.mynumber.MyNumberContract.Effect.NavigateToGallery
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -37,7 +38,7 @@ class MyNumberViewModel
         val state: StateFlow<State> = _state.asStateFlow()
 
         private val _effect = Channel<Effect>(Channel.BUFFERED)
-        val effect get() = _effect.receiveAsFlow()
+        val effect = _effect.receiveAsFlow()
 
         private var lotteryPage = 0
         private var pensionLotteryPage = 0
@@ -245,7 +246,16 @@ class MyNumberViewModel
             if (state.value.isLoading) return
             launch {
                 loading(isLoading = true)
-                val rows = runCatching { parse(ocrService.getTextOfImage(imagePath)) }.getOrDefault(emptyList())
+                val text =
+                    try {
+                        ocrService.getTextOfImage(imagePath)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        // 읽지 못한 것과 같게 안내한다. 사용자가 할 수 있는 일(다시 자르기)이 같다.
+                        ""
+                    }
+                val rows = parse(text)
                 loading(isLoading = false)
                 if (rows.isEmpty()) {
                     _effect.send(Effect.ShowMessage(MyNumberMessage.TICKET_NUMBERS_NOT_FOUND))

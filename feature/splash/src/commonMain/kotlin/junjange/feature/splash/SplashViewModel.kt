@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 
 class SplashViewModel : BaseViewModel() {
     private val _effect = Channel<SplashContract.Effect>(Channel.BUFFERED)
-    val effect get() = _effect.receiveAsFlow()
+    val effect = _effect.receiveAsFlow()
 
     init {
         launch {

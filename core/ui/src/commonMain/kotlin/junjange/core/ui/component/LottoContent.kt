@@ -24,6 +24,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -286,6 +287,23 @@ fun LotteryCard(
     }
 }
 
+/** 한쪽 복권만 불러오지 못했을 때 그 카드 자리. 다른 카드는 그대로 보인다. */
+@Composable
+private fun LotteryCardFailed(
+    title: String,
+    onRetry: () -> Unit,
+) {
+    LotteryCard(
+        title = title,
+        subtitle = stringResource(Res.string.lottery_card_failed),
+        trailing = {
+            TextButton(onClick = onRetry) {
+                Text(text = stringResource(Res.string.error_retry_button))
+            }
+        },
+    ) {}
+}
+
 fun String?.parseDateToKoreanFormat(): String {
     this ?: return "미발표"
     val parts = this.split("-")
@@ -318,6 +336,9 @@ fun LottoContent(
     canGoPreviousPension: Boolean,
     canGoNextPension: Boolean,
     modifier: Modifier = Modifier,
+    isLotteryFailed: Boolean = false,
+    isPensionFailed: Boolean = false,
+    onRetry: () -> Unit = {},
 ) {
     Column(
         modifier =
@@ -326,7 +347,13 @@ fun LottoContent(
                 .padding(horizontal = LottoSpacing.screenHorizontal),
         verticalArrangement = Arrangement.spacedBy(LottoSpacing.base),
     ) {
-        if (lotteryNumbers == null) LotteryCardSkeleton(ballCount = LOTTO_SKELETON_BALLS)
+        if (lotteryNumbers == null) {
+            if (isLotteryFailed) {
+                LotteryCardFailed(title = stringResource(Res.string.lotto_645_title), onRetry = onRetry)
+            } else {
+                LotteryCardSkeleton(ballCount = LOTTO_SKELETON_BALLS)
+            }
+        }
 
         lotteryNumbers?.let { numbers ->
             LotteryCard(
@@ -365,7 +392,13 @@ fun LottoContent(
             }
         }
 
-        if (pensionLotteryHome == null) LotteryCardSkeleton(ballCount = PENSION_SKELETON_BALLS)
+        if (pensionLotteryHome == null) {
+            if (isPensionFailed) {
+                LotteryCardFailed(title = stringResource(Res.string.lotto_720_title), onRetry = onRetry)
+            } else {
+                LotteryCardSkeleton(ballCount = PENSION_SKELETON_BALLS)
+            }
+        }
 
         pensionLotteryHome?.let { pension ->
             LotteryCard(

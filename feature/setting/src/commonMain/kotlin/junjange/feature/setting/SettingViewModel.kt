@@ -15,7 +15,7 @@ class SettingViewModel
         val uiState: StateFlow<SettingState> = _uiState.asStateFlow()
 
         private val _effect = Channel<SettingEffect>(Channel.BUFFERED)
-        val effect get() = _effect.receiveAsFlow()
+        val effect = _effect.receiveAsFlow()
 
         fun onClickedReview() {
             launch {

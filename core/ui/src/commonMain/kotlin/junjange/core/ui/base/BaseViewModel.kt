@@ -32,6 +32,12 @@ abstract class BaseViewModel : ViewModel() {
 
     protected open fun handleException(throwable: Throwable) {
         if (throwable is CancellationException) return
-        println("$TAG: ${throwable.stackTraceToString()}")
+        // 릴리스 빌드에서는 남기지 않는다(템플릿 docs/SECURITY.md 1장 로깅).
+        if (isDebugLoggingEnabled) println("$TAG: ${throwable.stackTraceToString()}")
+    }
+
+    companion object {
+        /** 앱 시작 때 디버그 빌드에서만 켠다(Android App, iOS KoinHelper). */
+        var isDebugLoggingEnabled: Boolean = false
     }
 }

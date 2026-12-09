@@ -18,6 +18,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
+import junjange.core.data.util.suspendRunCatching
 
 internal class LotteryRepositoryImpl
     
@@ -89,7 +90,7 @@ internal class LotteryRepositoryImpl
             pagedRounds: List<Int>,
             lotteries: List<LotteryNumberDto>,
         ): Result<List<LotteryGetContent>> =
-            runCatching {
+            suspendRunCatching {
                 pagedRounds.map { round ->
                     val lotteryNumbers = getLottoNumber(drwNo = round).getOrNull()
                     val winningLotteryNumbers = lotteryNumbers?.toWinningLotteryNumbers()
@@ -145,7 +146,7 @@ internal class LotteryRepositoryImpl
         override suspend fun getLotteryRound(): Result<Int> = lotteryDataSource.getLotteryRound()
 
         override suspend fun getLotteryRandom(): Result<LotteryRandomNumbers> =
-            runCatching {
+            suspendRunCatching {
                 val round =
                     nextLotteryRound ?: run {
                         getLotteryRound()
