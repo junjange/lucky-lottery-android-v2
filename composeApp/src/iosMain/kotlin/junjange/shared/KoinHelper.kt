@@ -21,7 +21,7 @@ private val iosViewModelModule =
     module {
         factory { SplashViewModel() }
         factory { HomeViewModel(get(), get(), get(), get()) }
-        factory { SettingViewModel() }
+        factory { SettingViewModel(get()) }
         factory { RandomNumberViewModel() }
         factory { NotificationViewModel(get(), get(), get()) }
         factory { params ->

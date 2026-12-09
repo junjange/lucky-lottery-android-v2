@@ -16,24 +16,39 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import junjange.core.designsystem.components.PressEffect
+import junjange.core.designsystem.components.dialog.LottoTwoButtonDialog
 import junjange.core.designsystem.components.pressable
 import junjange.core.designsystem.theme.LottoSpacing
 import junjange.core.ui.component.LocalTabBarSpace
 import junjange.core.ui.component.LottoLargeTitle
 import junjange.core.ui.component.StatusBarFade
 import junjange.feature.setting.resources.Res
+import junjange.feature.setting.resources.dummy_data_cancel
+import junjange.feature.setting.resources.dummy_data_confirm
+import junjange.feature.setting.resources.dummy_data_confirm_message
+import junjange.feature.setting.resources.dummy_data_confirm_title
+import junjange.feature.setting.resources.dummy_data_failed
+import junjange.feature.setting.resources.dummy_data_insert
+import junjange.feature.setting.resources.dummy_data_inserted
 import junjange.feature.setting.resources.privacy_policy
 import junjange.feature.setting.resources.review_app
 import junjange.feature.setting.resources.setting
 import junjange.feature.setting.resources.setting_opens_externally
+import junjange.feature.setting.resources.setting_section_developer
 import junjange.feature.setting.resources.setting_section_info
 import junjange.feature.setting.resources.setting_section_notification
 import junjange.feature.setting.resources.version_info
@@ -63,18 +78,54 @@ fun SettingScreen(
     onOpenUrl: (String) -> Unit = {},
     onOpenReview: () -> Unit = {},
     versionName: String = "",
+    showsDeveloperTools: Boolean = false,
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    var isDummyDialogShowing by remember { mutableStateOf(false) }
+    val insertedMessage = stringResource(Res.string.dummy_data_inserted)
+    val failedMessage = stringResource(Res.string.dummy_data_failed)
+
     LaunchedEffect(viewModel.effect) {
         viewModel.effect.collectLatest { effect ->
             when (effect) {
-                is SettingEffect.NavigateToPrivacyPolicy -> onOpenUrl(PRIVACY_POLICY_URL)
-                is SettingEffect.NavigateToReview -> onOpenReview()
+                is SettingEffect.NavigateToPrivacyPolicy -> {
+                    onOpenUrl(PRIVACY_POLICY_URL)
+                }
+
+                is SettingEffect.NavigateToReview -> {
+                    onOpenReview()
+                }
+
+                is SettingEffect.DummyDataInserted -> {
+                    snackbarHostState.showSnackbar(if (effect.success) insertedMessage else failedMessage)
+                }
             }
         }
     }
 
+    if (isDummyDialogShowing) {
+        LottoTwoButtonDialog(
+            title = stringResource(Res.string.dummy_data_confirm_title),
+            content = stringResource(Res.string.dummy_data_confirm_message),
+            confirmText = stringResource(Res.string.dummy_data_confirm),
+            cancelText = stringResource(Res.string.dummy_data_cancel),
+            onConfirm = {
+                isDummyDialogShowing = false
+                viewModel.onClickedInsertDummyData()
+            },
+            onCancel = { isDummyDialogShowing = false },
+            destructive = true,
+        )
+    }
+
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.padding(bottom = LocalTabBarSpace.current),
+            )
+        },
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             Column(
@@ -114,6 +165,21 @@ fun SettingScreen(
                     text = stringResource(Res.string.review_app),
                     onClick = { viewModel.onClickedReview() },
                 )
+
+                // 개발용 도구는 디버그 빌드에서만 보인다(스토어 스크린샷용 예시 데이터).
+                if (showsDeveloperTools) {
+                    SettingSectionLabel(text = stringResource(Res.string.setting_section_developer))
+                    ListItem(
+                        modifier =
+                            Modifier.pressable(
+                                onClick = { isDummyDialogShowing = true },
+                                effect = PressEffect.Highlight,
+                                shape = RectangleShape,
+                            ),
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        headlineContent = { Text(text = stringResource(Res.string.dummy_data_insert)) },
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(LottoSpacing.xl + LocalTabBarSpace.current))
             }

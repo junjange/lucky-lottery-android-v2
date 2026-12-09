@@ -36,6 +36,7 @@ class MainActivity : BaseActivity() {
             LottoTheme {
                 LotteryNavHost(
                     onLaunchQrScanner = ::initiateScan,
+                    showsDeveloperTools = BuildConfig.DEBUG,
                 )
             }
         }

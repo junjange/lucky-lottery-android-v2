@@ -45,6 +45,8 @@ import junjange.feature.splash.SplashViewModel
 import junjange.shared.di.lifecycleViewModel
 import org.koin.core.parameter.parametersOf
 import platform.UIKit.UIViewController
+import kotlin.experimental.ExperimentalNativeApi
+import kotlin.native.Platform
 
 // iOS SwiftUI 셸(TabView/NavigationStack, Liquid Glass)이 embed하는 화면 단위
 // ComposeUIViewController 팩토리. 탭/내비게이션 셸은 Swift가 담당하고,
@@ -203,5 +205,9 @@ fun settingViewController(): UIViewController =
             onOpenUrl = settingActions.openUrl,
             onOpenReview = settingActions.openReview,
             versionName = settingActions.versionName,
+            showsDeveloperTools = isDebugBuild,
         )
     }
+
+@OptIn(ExperimentalNativeApi::class)
+private val isDebugBuild: Boolean = Platform.isDebugBinary

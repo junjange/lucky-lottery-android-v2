@@ -72,8 +72,14 @@ object Routes {
     fun randomGeneration(lottoType: String): String = "random_generation/$lottoType"
 }
 
+/**
+ * @param showsDeveloperTools 설정에 개발용 메뉴(더미 데이터 넣기)를 보일지. 디버그 빌드에서만 true.
+ */
 @Composable
-fun LotteryNavHost(onLaunchQrScanner: (() -> Unit)? = null) {
+fun LotteryNavHost(
+    onLaunchQrScanner: (() -> Unit)? = null,
+    showsDeveloperTools: Boolean = false,
+) {
     val navController = rememberNavController()
 
     NavHost(navController = navController, startDestination = Routes.SPLASH) {
@@ -93,6 +99,7 @@ fun LotteryNavHost(onLaunchQrScanner: (() -> Unit)? = null) {
                 .getStateFlow<String?>(KEY_MY_NUMBER_PAGE, null)
                 .collectAsState()
             MainTabs(
+                showsDeveloperTools = showsDeveloperTools,
                 requestedMyNumberPage = requestedMyNumberPage,
                 onMyNumberPageConsumed = { backStackEntry.savedStateHandle[KEY_MY_NUMBER_PAGE] = null },
                 onLaunchQrScanner = onLaunchQrScanner,
@@ -154,6 +161,7 @@ private val TabSaver: Saver<Tab, String> =
 
 @Composable
 private fun MainTabs(
+    showsDeveloperTools: Boolean,
     requestedMyNumberPage: String?,
     onMyNumberPageConsumed: () -> Unit,
     onLaunchQrScanner: (() -> Unit)?,
@@ -251,6 +259,7 @@ private fun MainTabs(
                         onOpenUrl = settingActions.openUrl,
                         onOpenReview = settingActions.openReview,
                         versionName = settingActions.versionName,
+                        showsDeveloperTools = showsDeveloperTools,
                     )
                 }
             }
