@@ -4,6 +4,12 @@
 <dict>
     <key>CFBundleDevelopmentRegion</key>
     <string>ko</string>
+    <!-- 앱 언어는 한국어 하나다. 이게 있어야 시스템 뒤로 버튼, 알림 창 버튼 같은 시스템 문구가
+         기기 언어와 상관없이 한국어로 나온다. -->
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>ko</string>
+    </array>
     <key>CFBundleDisplayName</key>
     <string>행운복권</string>
     <key>CFBundleExecutable</key>
@@ -35,6 +41,9 @@
             <string>cstr6suwn9.skadnetwork</string>
         </dict>
     </array>
+    <!-- 시스템 HTTPS만 쓴다. 직접 만든 암호화를 넣으면 다시 정한다. -->
+    <key>ITSAppUsesNonExemptEncryption</key>
+    <false/>
     <key>LSRequiresIPhoneOS</key>
     <true/>
     <key>UIApplicationSceneManifest</key>

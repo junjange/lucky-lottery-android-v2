@@ -24,18 +24,18 @@ import androidx.compose.ui.graphics.Color
 import junjange.core.designsystem.theme.LottoSpacing
 import junjange.core.ui.component.LottoLargeTitle
 import junjange.feature.setting.resources.Res
+import junjange.feature.setting.resources.privacy_policy
 import junjange.feature.setting.resources.review_app
 import junjange.feature.setting.resources.setting
 import junjange.feature.setting.resources.setting_opens_externally
 import junjange.feature.setting.resources.setting_section_info
 import junjange.feature.setting.resources.setting_section_notification
-import junjange.feature.setting.resources.usage_term
 import junjange.feature.setting.resources.version_info
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.stringResource
 
-/** 이용 약관 주소. 화면 코드에 흩어져 있으면 바뀔 때 찾기 어려워 한곳에 둔다. */
-private const val USAGE_TERM_URL = "https://fre2-dom.tistory.com/7"
+/** 개인정보처리방침 주소. App Store/Play 모두 앱 안에 이 링크를 요구한다. 화면 코드에 흩어져 있으면 바뀔 때 찾기 어려워 한곳에 둔다. */
+private const val PRIVACY_POLICY_URL = "https://fre2-dom.tistory.com/7"
 
 /**
  * 설정.
@@ -61,7 +61,7 @@ fun SettingScreen(
     LaunchedEffect(viewModel.effect) {
         viewModel.effect.collectLatest { effect ->
             when (effect) {
-                is SettingEffect.NavigateToUsageTerm -> onOpenUrl(USAGE_TERM_URL)
+                is SettingEffect.NavigateToPrivacyPolicy -> onOpenUrl(PRIVACY_POLICY_URL)
                 is SettingEffect.NavigateToReview -> onOpenReview()
             }
         }
@@ -84,7 +84,7 @@ fun SettingScreen(
             notificationSection()
 
             SettingSectionLabel(text = stringResource(Res.string.setting_section_info))
-            // 지금 쓰는 앱이 몇 버전인지가 약관보다 먼저 궁금해지는 정보라 위에 둔다.
+            // 지금 쓰는 앱이 몇 버전인지가 방침보다 먼저 궁금해지는 정보라 위에 둔다.
             ListItem(
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                 headlineContent = { Text(text = stringResource(Res.string.version_info)) },
@@ -98,8 +98,8 @@ fun SettingScreen(
                 },
             )
             SettingExternalLinkItem(
-                text = stringResource(Res.string.usage_term),
-                onClick = { viewModel.onClickedUsageTerm() },
+                text = stringResource(Res.string.privacy_policy),
+                onClick = { viewModel.onClickedPrivacyPolicy() },
             )
             // 리뷰도 앱 밖으로 나가는 것이라 '정보'와 같은 묶음에 둔다. 예전에는 '문의'라는
             // 묶음을 따로 뒀는데, 문의가 아니라 스토어 리뷰인 데다 항목이 하나뿐이라

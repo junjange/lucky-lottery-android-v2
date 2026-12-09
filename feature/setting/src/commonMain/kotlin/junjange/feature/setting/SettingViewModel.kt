@@ -23,9 +23,9 @@ class SettingViewModel
             }
         }
 
-        fun onClickedUsageTerm() {
+        fun onClickedPrivacyPolicy() {
             launch {
-                _effect.send(SettingEffect.NavigateToUsageTerm)
+                _effect.send(SettingEffect.NavigateToPrivacyPolicy)
             }
         }
     }
