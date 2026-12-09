@@ -173,7 +173,8 @@ internal class LotteryRepositoryImpl
                 )
             }
 
-        private fun generateNumbers(): List<Int> = (1..45).shuffled().take(6)
+        // 로또 번호는 늘 작은 수부터 읽는다(용지, 당첨번호, 내 번호 목록 모두 오름차순).
+        private fun generateNumbers(): List<Int> = (1..45).shuffled().take(6).sorted()
 
         override suspend fun getLottoNumber(drwNo: Int): Result<LotteryNumbers> {
             lottery[drwNo]?.let {
