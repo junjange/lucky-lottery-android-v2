@@ -1,6 +1,12 @@
 package junjange.feature.mynumber
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.background
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
@@ -123,6 +129,7 @@ import junjange.feature.mynumber.resources.lotto_number_submitted
 import junjange.feature.mynumber.resources.pension_lottery_insert_failed
 import junjange.feature.mynumber.resources.pension_lottery_number_submitted
 import junjange.feature.mynumber.resources.select_all
+import junjange.feature.mynumber.resources.ticket_numbers_not_found
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
@@ -213,6 +220,7 @@ fun MyNumberScreen(
                             MyNumberMessage.PENSION_LOTTERY_INSERT_SUCCESS -> getString(Res.string.pension_lottery_number_submitted)
                             MyNumberMessage.DELETE_SUCCESS -> getString(Res.string.delete_success)
                             MyNumberMessage.DELETE_FAILED -> getString(Res.string.delete_failed)
+                            MyNumberMessage.TICKET_NUMBERS_NOT_FOUND -> getString(Res.string.ticket_numbers_not_found)
                         }
                     snackbarHostState.showSnackbar(message)
                 }
@@ -355,6 +363,28 @@ fun MyNumberScreen(
                 },
             )
         }
+
+        if (state.isLoading) {
+            TicketReadingOverlay()
+        }
+    }
+}
+
+/**
+ * 사진에서 번호를 읽는 동안(몇 초) 화면을 덮는다. 아무 표시가 없으면 사용자는 사진 고르기가
+ * 실패한 줄 알고 다시 누른다. 덮는 동안 아래 화면은 눌리지 않는다.
+ */
+@Composable
+private fun TicketReadingOverlay() {
+    Box(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f))
+                .pointerInput(Unit) { detectTapGestures { } },
+        contentAlignment = Alignment.Center,
+    ) {
+        CircularProgressIndicator()
     }
 }
 
@@ -484,10 +514,13 @@ private fun DeleteModeBottomBar(
     selectedCount: Int,
     onDeleteClicked: () -> Unit,
 ) {
+    // 탭 바가 내려간 자리에 놓이므로 시스템 내비게이션 바(제스처 바, 3버튼)만큼 띄운다.
+    // 예전에는 띄우지 않아 버튼이 내비게이션 바 밑에 깔렸다. iOS는 셸이 이미 안전 영역을 비워 0이다.
     Surface(color = MaterialTheme.colorScheme.surface) {
         Button(
             modifier =
                 Modifier
+                    .windowInsetsPadding(WindowInsets.navigationBars)
                     .fillMaxWidth()
                     .padding(
                         horizontal = LottoSpacing.screenHorizontal,

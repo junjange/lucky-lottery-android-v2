@@ -94,26 +94,3 @@ fun String?.toRankTitle(): String =
         "NONE" -> "꽝"
         else -> "미발표"
     }
-
-fun String.extractLottoNumbers(): List<List<String>> = this.split("\n").map { it.split(" ") }
-
-fun String.extractPensionLottoNumbers(): List<List<String>> =
-    this.split("\n").map {
-        it.replace(" ", "").replace("조", "").map { it.toString() }
-    }
-
-fun List<List<String>>.isValidLottoNumbers(): Boolean =
-    all { lottoNumbers ->
-        lottoNumbers.size == 6 &&
-            lottoNumbers.all { lottoNumber ->
-                lottoNumber.toIntOrNull() != null && lottoNumber.toInt() in 1..45
-            }
-    }
-
-fun List<List<String>>.isValidPensionLottoNumbers(): Boolean =
-    all { lottoNumbers ->
-        lottoNumbers.size == 7 &&
-            lottoNumbers.all { lottoNumber ->
-                lottoNumber.toIntOrNull() != null && lottoNumber.toInt() in 0..9
-            }
-    }

@@ -11,6 +11,7 @@
 		B70000010000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B70000020000000000000002 /* ContentView.swift */; };
 		B70000010000000000000101 /* Color+Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B70000020000000000000101 /* Color+Theme.swift */; };
 		B7000000000000000000AD03 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = B7000000000000000000AD02 /* GoogleMobileAds */; };
+		B7000000000000000000C003 /* CropViewController in Frameworks */ = {isa = PBXBuildFile; productRef = B7000000000000000000C002 /* CropViewController */; };
 		B70000010000000000000200 /* AdBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = B70000020000000000000200 /* AdBridge.swift */; };
 		B70000010000000000000201 /* QrScannerBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = B70000020000000000000201 /* QrScannerBridge.swift */; };
 		B70000010000000000000202 /* PhotoPickerBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = B70000020000000000000202 /* PhotoPickerBridge.swift */; };
@@ -39,6 +40,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B7000000000000000000AD03 /* GoogleMobileAds in Frameworks */,
+				B7000000000000000000C003 /* CropViewController in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -114,6 +116,7 @@
 			name = iosApp;
 			packageProductDependencies = (
 				B7000000000000000000AD02 /* GoogleMobileAds */,
+				B7000000000000000000C002 /* CropViewController */,
 			);
 			productName = iosApp;
 			productReference = B70000020000000000000010 /* iosApp.app */;
@@ -141,6 +144,7 @@
 			mainGroup = B70000040000000000000001;
 			packageReferences = (
 				B7000000000000000000AD01 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
+				B7000000000000000000C001 /* XCRemoteSwiftPackageReference "TOCropViewController" */,
 			);
 			productRefGroup = B70000040000000000000003 /* Products */;
 			projectDirPath = "";
@@ -348,6 +352,14 @@
 				minimumVersion = 12.0.0;
 			};
 		};
+		B7000000000000000000C001 /* XCRemoteSwiftPackageReference "TOCropViewController" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/TimOliver/TOCropViewController.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.2.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -355,6 +367,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = B7000000000000000000AD01 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
 			productName = GoogleMobileAds;
+		};
+		B7000000000000000000C002 /* CropViewController */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B7000000000000000000C001 /* XCRemoteSwiftPackageReference "TOCropViewController" */;
+			productName = CropViewController;
 		};
 /* End XCSwiftPackageProductDependency section */
 

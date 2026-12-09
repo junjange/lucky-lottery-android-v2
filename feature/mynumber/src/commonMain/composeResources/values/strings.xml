@@ -32,6 +32,7 @@
     <string name="pension_lottery_number_submitted">연금복권 번호가 추가되었습니다.</string>
 
     <!-- Error Messages -->
+    <string name="ticket_numbers_not_found">번호를 찾지 못했어요. 번호 부분만 잘라서 다시 시도해 주세요.</string>
     <string name="lottery_insert_failed">로또 번호 추가에 실패했습니다.</string>
     <string name="pension_lottery_insert_failed">연금복권 번호 추가에 실패했습니다.</string>
 </resources>

@@ -222,24 +222,40 @@ class MyNumberViewModel
         }
 
         private fun getLottoTextOfImage(imagePath: String) {
-            val text = ocrService.getTextOfImage(imagePath)
-
-            val lottoNumbers = text.extractLottoNumbers()
-
-            if (lottoNumbers.isValidLottoNumbers()) {
-                insertLotteries(lotteries = lottoNumbers)
+            readTicket(imagePath, parse = LotteryTicketText::lottoRows) { rows ->
+                insertLotteries(lotteries = rows.toStringRows())
             }
         }
 
         private fun getPensionLottoTextOfImage(imagePath: String) {
-            val text = ocrService.getTextOfImage(imagePath)
-
-            val lottoNumbers = text.extractPensionLottoNumbers()
-
-            if (lottoNumbers.isValidPensionLottoNumbers()) {
-                insertPensionLotteries(pensionLotteries = lottoNumbers)
+            readTicket(imagePath, parse = LotteryTicketText::pensionRows) { rows ->
+                insertPensionLotteries(pensionLotteries = rows.toStringRows())
             }
         }
+
+        /**
+         * 사진에서 번호 줄을 읽는다. 인식은 몇 초 걸려 로딩을 보이고, 하나도 못 찾으면 안내한다.
+         * 예전에는 메인 스레드에서 돌아 화면이 멈췄고, 못 찾으면 아무 반응이 없었다.
+         */
+        private fun readTicket(
+            imagePath: String,
+            parse: (String) -> List<List<Int>>,
+            onFound: (List<List<Int>>) -> Unit,
+        ) {
+            if (state.value.isLoading) return
+            launch {
+                loading(isLoading = true)
+                val rows = runCatching { parse(ocrService.getTextOfImage(imagePath)) }.getOrDefault(emptyList())
+                loading(isLoading = false)
+                if (rows.isEmpty()) {
+                    _effect.send(Effect.ShowMessage(MyNumberMessage.TICKET_NUMBERS_NOT_FOUND))
+                } else {
+                    onFound(rows)
+                }
+            }
+        }
+
+        private fun List<List<Int>>.toStringRows(): List<List<String>> = map { row -> row.map(Int::toString) }
 
         private fun deleteLottery(userRoundIds: List<UserRoundId>) {
             launch {
