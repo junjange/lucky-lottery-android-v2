@@ -61,7 +61,15 @@ coil3 = "3.0.4"
 work = "2.9.0"
 koin-workmanager = "4.0.0"
 
+# 코드 품질 (compose-multiplatform-template와 같은 버전)
+spotless = "8.10.3"
+ktlint = "1.8.0"
+detekt = "1.23.8"
+# 0.4.28 is the last compose-rules release built for detekt 1.23.x; 0.5.0+ requires detekt 2.0.
+composeRules = "0.4.28"
+
 [libraries]
+compose-rules-detekt = { module = "io.nlopez.compose.rules:detekt", version.ref = "composeRules" }
 # default
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin-lang" }
 android-gradle-plugin = { group = "com.android.tools.build", name = "gradle", version.ref = "android-gradle-plugin" }
@@ -161,6 +169,8 @@ common = ["koin-android", "koin-core", "koin-androidx-compose"]
 workmanager = ["work-runtime-ktx", "koin-androidx-workmanager"]
 
 [plugins]
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
+detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 android-application = { id = "com.android.application", version.ref = "android-gradle-plugin" }
 android-library = { id = "com.android.library", version.ref = "android-gradle-plugin" }
 ksp = { id = "com.google.devtools.ksp", version = "2.2.20-2.0.4" }

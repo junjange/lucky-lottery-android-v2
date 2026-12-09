@@ -1,0 +1,82 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ClassOrdering:App.kt$App$override val workManagerConfiguration: Configuration get() = Configuration.Builder().build()</ID>
+    <ID>ClassOrdering:LotteryTicketText.kt$LotteryTicketText$fun lottoRows(text: String): List&lt;List&lt;Int&gt;&gt;</ID>
+    <ID>ClassOrdering:LotteryTicketText.kt$LotteryTicketText$fun pensionRows(text: String): List&lt;List&lt;Int&gt;&gt;</ID>
+    <ID>ClassOrdering:RankRulesTest.kt$RankRulesTest$private val bonus720 = listOf(9, 8, 7, 6, 5, 4)</ID>
+    <ID>ClassOrdering:RankRulesTest.kt$RankRulesTest$private val win720 = listOf(1, 2, 3, 4, 5, 6)</ID>
+    <ID>ComposableParamOrder:MyNumberScreen.kt$MyNumberContent</ID>
+    <ID>ContentSlotReused:TopBarScaffold.kt$content</ID>
+    <ID>EmptyDefaultConstructor:RandomNumberViewModel.kt$RandomNumberViewModel$constructor()</ID>
+    <ID>EmptyDefaultConstructor:SettingViewModel.kt$SettingViewModel$constructor()</ID>
+    <ID>ForEachOnRange:LottoNumberEntry.kt$(1..45).chunked(GRID_COLUMNS)</ID>
+    <ID>ForEachOnRange:PensionLotteryNumberEntry.kt$(0..9).chunked(KEYPAD_COLUMNS)</ID>
+    <ID>LambdaParameterEventTrailing:MyNumberScreen.kt$onDeleteLotteryCancelClicked</ID>
+    <ID>LambdaParameterInRestartableEffect:LotteryNavHost.kt$onMyNumberPageConsumed</ID>
+    <ID>LambdaParameterInRestartableEffect:MyNumberScreen.kt$onChromeHidden</ID>
+    <ID>LambdaParameterInRestartableEffect:MyNumberScreen.kt$onLoadMore</ID>
+    <ID>LambdaParameterInRestartableEffect:RandomNumberGenerationScreen.kt$navigateToMain</ID>
+    <ID>LambdaParameterInRestartableEffect:RandomNumberGenerationScreen.kt$onBack</ID>
+    <ID>LambdaParameterInRestartableEffect:RandomNumberScreen.kt$navigateRandomNumberGeneration</ID>
+    <ID>LambdaParameterInRestartableEffect:SettingScreen.kt$onOpenReview</ID>
+    <ID>LambdaParameterInRestartableEffect:SettingScreen.kt$onOpenUrl</ID>
+    <ID>LambdaParameterInRestartableEffect:SplashScreen.kt$navigateToMain</ID>
+    <ID>ModifierMissing:HomeScreen.kt$HomeScreen</ID>
+    <ID>ModifierMissing:LottoBall.kt$LottoBall</ID>
+    <ID>ModifierMissing:LottoBall.kt$LottoBallPlaceholder</ID>
+    <ID>ModifierMissing:LottoContent.kt$LottoGroupChip</ID>
+    <ID>ModifierMissing:LottoContent.kt$LottoPensionBalls</ID>
+    <ID>ModifierMissing:LottoNumberEntry.kt$LottoNumberEntry</ID>
+    <ID>ModifierMissing:MyNumberScreen.kt$MyLotteryBall</ID>
+    <ID>ModifierMissing:MyNumberScreen.kt$MyLotteryContent</ID>
+    <ID>ModifierMissing:MyNumberScreen.kt$MyLotteryNumber</ID>
+    <ID>ModifierMissing:MyNumberScreen.kt$MyNumberScreen</ID>
+    <ID>ModifierMissing:MyNumberScreen.kt$MyPensionLotteryBall</ID>
+    <ID>ModifierMissing:MyNumberScreen.kt$MyPensionLotteryContent</ID>
+    <ID>ModifierMissing:MyNumberScreen.kt$MyPensionLotteryNumber</ID>
+    <ID>ModifierMissing:NotificationScreen.kt$NotificationSection</ID>
+    <ID>ModifierMissing:PensionLotteryNumberEntry.kt$PensionLotteryNumberEntry</ID>
+    <ID>ModifierMissing:RandomNumberGenerationScreen.kt$RandomNumberGenerationContent</ID>
+    <ID>ModifierMissing:RandomNumberGenerationScreen.kt$RandomNumberGenerationScreen</ID>
+    <ID>ModifierMissing:RandomNumberScreen.kt$RandomNumberScreen</ID>
+    <ID>ModifierMissing:SettingScreen.kt$SettingScreen</ID>
+    <ID>ModifierMissing:SplashScreen.kt$SplashScreen</ID>
+    <ID>ModifierWithoutDefault:LoadingDialog.kt$modifier</ID>
+    <ID>ModifierWithoutDefault:NumberActionFab.kt$modifier</ID>
+    <ID>ModifierWithoutDefault:PlatformComponents.kt$modifier</ID>
+    <ID>MultipleEmitters:LottoNumberEntry.kt$EntrySectionLabel</ID>
+    <ID>MultipleEmitters:RandomNumberGenerationScreen.kt$RandomNumberGenerationContent</ID>
+    <ID>MultipleEmitters:SettingScreen.kt$SettingSectionLabel</ID>
+    <ID>MutableStateAutoboxing:LotteryNavHost.kt$mutableStateOf(0)</ID>
+    <ID>ParameterNaming:LotteryImagePicker.android.kt$onImagePicked</ID>
+    <ID>ParameterNaming:LotteryImagePicker.ios.kt$onImagePicked</ID>
+    <ID>ParameterNaming:LotteryImagePicker.kt$onImagePicked</ID>
+    <ID>ParameterNaming:LotteryNavHost.kt$onMyNumberPageConsumed</ID>
+    <ID>ParameterNaming:MyNumberScreen.kt$onCancelClicked</ID>
+    <ID>ParameterNaming:MyNumberScreen.kt$onChromeHidden</ID>
+    <ID>ParameterNaming:MyNumberScreen.kt$onDeleteClicked</ID>
+    <ID>ParameterNaming:MyNumberScreen.kt$onDeleteLotteryCancelClicked</ID>
+    <ID>ParameterNaming:MyNumberScreen.kt$onDeleteLotteryClicked</ID>
+    <ID>ParameterNaming:MyNumberScreen.kt$onEditClicked</ID>
+    <ID>ParameterNaming:MyNumberScreen.kt$onGalleryClicked</ID>
+    <ID>ParameterNaming:MyNumberScreen.kt$onSelectAllClicked</ID>
+    <ID>ParameterNaming:NumberActionFab.kt$onDeleteClicked</ID>
+    <ID>ParameterNaming:NumberActionFab.kt$onEditClicked</ID>
+    <ID>ParameterNaming:NumberActionFab.kt$onGalleryClicked</ID>
+    <ID>SwallowedException:Lotto645InfoResponse.kt$e: Exception</ID>
+    <ID>SwallowedException:LottoNotificationWorker.kt$LottoNotificationWorker$e: Exception</ID>
+    <ID>SwallowedException:MainActivity.kt$MainActivity$e: ActivityNotFoundException</ID>
+    <ID>SwallowedException:MyNumberViewModel.kt$MyNumberViewModel$e: Exception</ID>
+    <ID>SwallowedException:PensionLottery720PrizeResponse.kt$e: Exception</ID>
+    <ID>SwallowedException:PensionLottoNotificationWorker.kt$PensionLottoNotificationWorker$e: Exception</ID>
+    <ID>UnusedPrivateProperty:Color.kt$private val Grey500 = Color(0xFF8B95A1)</ID>
+    <ID>UseCheckOrError:LotteryDataSourceImpl.kt$LotteryDataSourceImpl$throw IllegalStateException("Lotto 645 information not available for round $drwNo")</ID>
+    <ID>UseCheckOrError:LotteryDataSourceImpl.kt$LotteryDataSourceImpl$throw IllegalStateException("Pension lottery information not available for round $drwNo")</ID>
+    <ID>UseCheckOrError:LotteryDataSourceImpl.kt$LotteryDataSourceImpl$throw IllegalStateException("Unable to fetch latest lotto 645 round")</ID>
+    <ID>UseCheckOrError:LotteryDataSourceImpl.kt$LotteryDataSourceImpl$throw IllegalStateException("Unable to fetch latest pension lottery round")</ID>
+    <ID>VariableNaming:BaseActivity.kt$BaseActivity$protected inline val TAG get() = this::class.java.simpleName</ID>
+    <ID>VariableNaming:BaseViewModel.kt$BaseViewModel$protected inline val TAG get() = this::class.simpleName ?: "ViewModel"</ID>
+  </CurrentIssues>
+</SmellBaseline>
