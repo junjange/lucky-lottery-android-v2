@@ -122,7 +122,10 @@ android {
         }
         release {
             resValue("string", "AD_MOB_APP_ID", adMobAppId)
-            isMinifyEnabled = false
+            // R8 축소/난독화(템플릿 docs/SECURITY.md 1장). 규칙은 proguard-rules.pro.
+            // mapping.txt는 출시마다 Play Console(앱 번들 탐색기)에 올려 크래시 기록을 읽는다.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
