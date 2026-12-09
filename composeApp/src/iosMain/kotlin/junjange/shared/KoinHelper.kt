@@ -11,7 +11,6 @@ import junjange.feature.notification.NotificationViewModel
 import junjange.feature.randomnumber.RandomNumberViewModel
 import junjange.feature.randomnumbergeneration.RandomNumberGenerationViewModel
 import junjange.feature.setting.SettingViewModel
-import junjange.feature.splash.SplashViewModel
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
 import kotlin.experimental.ExperimentalNativeApi
@@ -19,7 +18,6 @@ import kotlin.native.Platform
 
 private val iosViewModelModule =
     module {
-        factory { SplashViewModel() }
         factory { HomeViewModel(get(), get(), get(), get()) }
         factory { SettingViewModel(get()) }
         factory { RandomNumberViewModel() }

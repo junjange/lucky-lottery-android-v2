@@ -19,7 +19,6 @@ import junjange.feature.notification.di.notificationViewModelModule
 import junjange.feature.randomnumber.di.randomNumberViewModelModule
 import junjange.feature.randomnumbergeneration.di.randomNumberGenerationViewModelModule
 import junjange.feature.setting.di.settingViewModelModule
-import junjange.feature.splash.di.splashViewModelModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.androidx.workmanager.koin.workManagerFactory
@@ -59,7 +58,6 @@ class App :
                 randomNumberViewModelModule,
                 randomNumberGenerationViewModelModule,
                 settingViewModelModule,
-                splashViewModelModule,
             )
         }
 

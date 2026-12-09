@@ -13,12 +13,7 @@ def svg(body,bg=None,vb="0 0 1024 1024",w=1024,h=1024):
 mode=sys.argv[1]
 if mode=='icon': print(svg(clover(512,512,2.3),'#FFFFFF'))
 if mode=='raw': print(svg(clover(512,512,1.0)))
-if mode=='logo':  # transparent, clover fills the box (splash / launch)
-    print(svg(clover(512,512,3.6),None))
 if mode=='legacy':  # API 24-25 launchers: rounded square, white, transparent corners
     print(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><defs><clipPath id="c"><rect x="64" y="64" width="896" height="896" rx="180"/></clipPath></defs><g clip-path="url(#c)"><rect width="1024" height="1024" fill="#FFFFFF"/>{clover(512,512,2.0)}</g></svg>')
 if mode=='legacyround':
     print(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><defs><clipPath id="c"><circle cx="512" cy="512" r="448"/></clipPath></defs><g clip-path="url(#c)"><rect width="1024" height="1024" fill="#FFFFFF"/>{clover(512,512,2.0)}</g></svg>')
-if mode=='launch':
-    # 1179x2556 @3x, white; logo box 360px centered (same as the old LaunchLogo)
-    print(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1179 2556" width="1179" height="2556"><rect width="1179" height="2556" fill="#FFFFFF"/>{clover(589.5,1278,360/1024*3.6)}</svg>')

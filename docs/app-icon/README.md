@@ -6,9 +6,7 @@
 | 결과물 | 위치 | 만드는 법 |
 |---|---|---|
 | iOS 아이콘 1024 (알파 없음) | `iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png` | `python3 make.py icon` → 1024로 렌더 |
-| iOS 런치 로고 1179x2556 @3x | `iosApp/iosApp/Assets.xcassets/LaunchLogo.imageset/` | `python3 make.py launch` (로고 상자 360px, 가운데) |
-| 스플래시 로고 512 (투명) | `feature/splash/src/commonMain/composeResources/drawable/app_logo.png` | `python3 make.py logo` |
-| Android 적응형 아이콘 | `composeApp/src/androidMain/res/drawable/ic_launcher_{foreground,background,monochrome}.xml` | `python3 vec.py` (안전 영역 지름 66dp 안) |
+| Android 적응형 아이콘 (시스템 스플래시도 이 전경을 쓴다) | `composeApp/src/androidMain/res/drawable/ic_launcher_{foreground,background,monochrome}.xml` | `python3 vec.py` (안전 영역 지름 66dp 안) |
 | Android 7.x 이하 아이콘 | `composeApp/src/androidMain/res/mipmap-*/ic_launcher{,_round}.png` | `python3 make.py legacy`, `legacyround` |
 | 알림 작은 아이콘 (흰 실루엣) | `composeApp/src/androidMain/res/drawable/ic_notification.xml` | `python3 vec.py` |
 | 알림 큰 아이콘, Play 512 | `composeApp/src/androidMain/res/drawable/app_icon.png` | `python3 make.py icon` → 512로 렌더 |

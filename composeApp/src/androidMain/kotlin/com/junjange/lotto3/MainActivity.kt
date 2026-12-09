@@ -8,6 +8,7 @@ import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
@@ -29,6 +30,8 @@ class MainActivity : BaseActivity() {
     private var mInterstitialAd: InterstitialAd? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // 시스템 스플래시를 설치하고 바로 넘어간다. 기다릴 로딩이 없다(당첨번호는 홈의 스켈레톤이 받는다).
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         setupInterstitialAd()
 

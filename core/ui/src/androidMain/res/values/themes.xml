@@ -12,6 +12,4 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">@bool/light_status_bar</item>
     </style>
-
-    <style name="Theme.Lotto3.Splash" parent="Theme.Lotto3" />
 </resources>

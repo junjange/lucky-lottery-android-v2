@@ -14,7 +14,6 @@ struct ContentView: View {
         case randomGeneration(lottoType: String)
     }
 
-    @SwiftUI.State private var showSplash = true
     @SwiftUI.State private var selectedTab: Tab = .home
     @SwiftUI.State private var myNumberPage: Int32 = 0
     @SwiftUI.State private var myNumberEpoch = 0
@@ -45,18 +44,6 @@ struct ContentView: View {
                     .navigationDestination(for: Route.self) { route in
                         destination(for: route)
                     }
-            }
-
-            if showSplash {
-                ComposeScreen {
-                    IosShellKt.splashViewController {
-                        withAnimation(.easeOut(duration: 0.3)) {
-                            showSplash = false
-                        }
-                    }
-                }
-                .ignoresSafeArea(.all)
-                .transition(.opacity)
             }
         }
         .tint(Color.brandPrimary)

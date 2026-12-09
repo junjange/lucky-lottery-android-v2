@@ -52,8 +52,6 @@ import junjange.feature.randomnumbergeneration.RandomNumberGenerationScreen
 import junjange.feature.randomnumbergeneration.RandomNumberGenerationViewModel
 import junjange.feature.setting.SettingScreen
 import junjange.feature.setting.SettingViewModel
-import junjange.feature.splash.SplashScreen
-import junjange.feature.splash.SplashViewModel
 import junjange.shared.di.lifecycleViewModel
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
@@ -65,7 +63,6 @@ import org.koin.core.parameter.parametersOf
  * Screens are wired in as they migrate to commonMain.
  */
 object Routes {
-    const val SPLASH = "splash"
     const val MAIN = "main"
     const val RANDOM_GENERATION = "random_generation/{lottoType}"
 
@@ -82,18 +79,9 @@ fun LotteryNavHost(
 ) {
     val navController = rememberNavController()
 
-    NavHost(navController = navController, startDestination = Routes.SPLASH) {
-        composable(Routes.SPLASH) {
-            SplashScreen(
-                viewModel = lifecycleViewModel<SplashViewModel>(),
-                navigateToMain = {
-                    navController.navigate(Routes.MAIN) {
-                        popUpTo(Routes.SPLASH) { inclusive = true }
-                    }
-                },
-            )
-        }
-
+    // 별도 스플래시 화면을 두지 않고 바로 홈으로 간다. Android 12+ 시스템 스플래시(core-splashscreen)가
+    // 앱 아이콘을 잠깐 보이고, 당첨번호는 홈의 스켈레톤이 받는다. 공식 가이드는 커스텀 스플래시를 없애라고 권한다.
+    NavHost(navController = navController, startDestination = Routes.MAIN) {
         composable(Routes.MAIN) { backStackEntry ->
             val requestedMyNumberPage by backStackEntry.savedStateHandle
                 .getStateFlow<String?>(KEY_MY_NUMBER_PAGE, null)

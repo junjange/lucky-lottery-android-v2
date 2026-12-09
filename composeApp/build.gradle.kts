@@ -41,7 +41,6 @@ kotlin {
             export(projects.core.data)
             export(projects.core.remote)
             export(projects.core.ui)
-            export(projects.feature.splash)
             export(projects.feature.home)
         }
     }
@@ -66,7 +65,6 @@ kotlin {
             api(libs.navigation.compose.multiplatform)
             implementation(projects.core.local)
             implementation(projects.core.ocr)
-            api(projects.feature.splash)
             api(projects.feature.home)
             implementation(projects.feature.mynumber)
             implementation(projects.feature.notification)
@@ -75,6 +73,8 @@ kotlin {
             implementation(projects.feature.setting)
         }
         androidMain.dependencies {
+            // Android 12+ 시스템 스플래시를 하위 버전에도 같게 보인다(공식 가이드 권장).
+            implementation(libs.core.splashscreen)
             implementation(libs.koin.android)
             implementation(libs.koin.androidx.compose)
             implementation(libs.koin.compose.viewmodel)

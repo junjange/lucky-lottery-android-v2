@@ -40,8 +40,6 @@ import junjange.feature.randomnumbergeneration.RandomNumberGenerationViewModel
 import junjange.feature.setting.SettingScreen
 import junjange.feature.setting.SettingViewModel
 import junjange.feature.setting.rememberSettingActions
-import junjange.feature.splash.SplashScreen
-import junjange.feature.splash.SplashViewModel
 import junjange.shared.di.lifecycleViewModel
 import org.koin.core.parameter.parametersOf
 import platform.UIKit.UIViewController
@@ -112,14 +110,6 @@ private fun ScreenViewModelStore(content: @Composable () -> Unit) {
     }
     CompositionLocalProvider(LocalViewModelStoreOwner provides owner, content = content)
 }
-
-fun splashViewController(onFinished: () -> Unit): UIViewController =
-    themed(isTab = false) {
-        SplashScreen(
-            viewModel = lifecycleViewModel<SplashViewModel>(),
-            navigateToMain = onFinished,
-        )
-    }
 
 fun homeViewController(): UIViewController =
     themed {

@@ -14,7 +14,6 @@ import junjange.feature.notification.di.notificationViewModelModule
 import junjange.feature.randomnumber.di.randomNumberViewModelModule
 import junjange.feature.randomnumbergeneration.di.randomNumberGenerationViewModelModule
 import junjange.feature.setting.di.settingViewModelModule
-import junjange.feature.splash.di.splashViewModelModule
 import org.junit.After
 import org.junit.Test
 import org.koin.core.annotation.KoinExperimentalAPI
@@ -62,7 +61,6 @@ class KoinModulesTest : KoinTest {
                 randomNumberViewModelModule,
                 randomNumberGenerationViewModelModule,
                 settingViewModelModule,
-                splashViewModelModule,
             )
         }.verify(
             extraTypes =
