@@ -20,6 +20,7 @@ import androidx.compose.ui.viewinterop.UIKitView
  */
 @Composable
 actual fun PlatformAdBanner(modifier: Modifier) {
+    if (StoreScreenshotMode.enabled) return
     val factory = IosAdBridge.bannerFactory
     var failed by remember { mutableStateOf(false) }
     if (factory != null && !failed) {

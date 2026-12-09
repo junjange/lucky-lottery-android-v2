@@ -18,6 +18,7 @@ import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.google.zxing.integration.android.IntentIntegrator
 import junjange.core.designsystem.theme.LottoTheme
 import junjange.core.ui.base.BaseActivity
+import junjange.core.ui.platform.StoreScreenshotMode
 import junjange.feature.home.lotteryQrUrlOrNull
 import junjange.shared.navigation.LotteryNavHost
 
@@ -33,13 +34,17 @@ class MainActivity : BaseActivity() {
         // 시스템 스플래시를 설치하고 바로 넘어간다. 기다릴 로딩이 없다(당첨번호는 홈의 스켈레톤이 받는다).
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        // 스토어 스크린샷용(디버그 빌드만): adb shell am start ... --ez store_screenshots true
+        if (BuildConfig.DEBUG && intent.getBooleanExtra("store_screenshots", false)) {
+            StoreScreenshotMode.enabled = true
+        }
         setupInterstitialAd()
 
         setContent {
             LottoTheme {
                 LotteryNavHost(
                     onLaunchQrScanner = ::initiateScan,
-                    showsDeveloperTools = BuildConfig.DEBUG,
+                    showsDeveloperTools = BuildConfig.DEBUG && !StoreScreenshotMode.enabled,
                 )
             }
         }

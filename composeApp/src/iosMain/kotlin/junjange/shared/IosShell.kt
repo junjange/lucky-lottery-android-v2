@@ -26,6 +26,7 @@ import junjange.core.ui.component.LocalTabBarSpace
 import junjange.core.ui.component.LottoNumberEntry
 import junjange.core.ui.component.PensionLotteryNumberEntry
 import junjange.core.ui.image.configureImageLoader
+import junjange.core.ui.platform.StoreScreenshotMode
 import junjange.feature.home.HomeScreen
 import junjange.feature.home.HomeViewModel
 import junjange.feature.home.rememberQrScanAndOpen
@@ -195,7 +196,7 @@ fun settingViewController(): UIViewController =
             onOpenUrl = settingActions.openUrl,
             onOpenReview = settingActions.openReview,
             versionName = settingActions.versionName,
-            showsDeveloperTools = isDebugBuild,
+            showsDeveloperTools = isDebugBuild && !StoreScreenshotMode.enabled,
         )
     }
 

@@ -10,6 +10,12 @@ struct LuckyLotteryApp: App {
     init() {
         AppFonts.registerAndApply()
         KoinHelperKt.startKoinApp()
+        #if DEBUG
+        // 스토어 스크린샷용: xcrun simctl launch <기기> <번들> -StoreScreenshots
+        if ProcessInfo.processInfo.arguments.contains("-StoreScreenshots") {
+            StoreScreenshotMode.shared.enabled = true
+        }
+        #endif
         AdBridgeSetup.register()
         QrScannerBridgeSetup.register()
         PhotoPickerBridgeSetup.register()
