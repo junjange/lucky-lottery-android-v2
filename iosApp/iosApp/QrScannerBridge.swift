@@ -7,7 +7,8 @@ import UIKit
 enum QrScannerBridgeSetup {
     static func register() {
         IosQrScannerBridge.shared.scan = { onResult in
-            guard let root = topViewController() else {
+            // 버튼을 연달아 누르면 스캐너가 두 번 뜨려다 두 번째 present가 무시되고 콜백이 꼬인다.
+            guard let root = topViewController(), !(root is QrScannerViewController) else {
                 onResult(nil)
                 return
             }
@@ -40,19 +41,29 @@ final class QrScannerViewController: UIViewController, AVCaptureMetadataOutputOb
 
     private let session = AVCaptureSession()
     private var didFinish = false
+    private var didRequestAccess = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .black
         setupCloseButton()
+    }
 
+    /// 권한 요청은 화면이 붙은 뒤에 한다. 이미 거부된 상태면 콜백이 바로 오는데,
+    /// viewDidLoad 시점에는 아직 화면 계층에 없어 알림 창을 띄우지 못한다.
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        guard !didRequestAccess else { return }
+        didRequestAccess = true
         AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
             DispatchQueue.main.async {
                 guard let self else { return }
                 if granted {
                     self.startSession()
                 } else {
-                    self.finish(with: nil)
+                    // 예전에는 말없이 닫혀서, 다시 눌러도 아무 반응이 없는 버튼처럼 보였다.
+                    // 한 번 거부하면 시스템은 다시 묻지 않으므로 설정으로 보내는 길을 알려 준다.
+                    self.showPermissionDeniedAlert()
                 }
             }
         }
@@ -104,6 +115,24 @@ final class QrScannerViewController: UIViewController, AVCaptureMetadataOutputOb
 
     @objc private func closeTapped() {
         finish(with: nil)
+    }
+
+    private func showPermissionDeniedAlert() {
+        let alert = UIAlertController(
+            title: "카메라 권한이 필요해요",
+            message: "복권 QR 코드를 읽으려면 설정에서 카메라 접근을 허용해 주세요.",
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "닫기", style: .cancel) { [weak self] _ in
+            self?.finish(with: nil)
+        })
+        alert.addAction(UIAlertAction(title: "설정 열기", style: .default) { [weak self] _ in
+            if let url = URL(string: UIApplication.openSettingsURLString) {
+                UIApplication.shared.open(url)
+            }
+            self?.finish(with: nil)
+        })
+        present(alert, animated: true)
     }
 
     /// 시뮬레이터 등 카메라가 없는 환경 안내

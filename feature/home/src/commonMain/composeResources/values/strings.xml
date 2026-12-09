@@ -4,6 +4,9 @@
     <string name="pension_number_not_found_message">해당 회차의 연금복권 당첨 번호를 찾을 수 없어요.</string>
 
     <string name="qr_scan_description">QR 코드로 당첨 확인</string>
+    <string name="qr_not_lottery_title">복권 QR 코드가 아니에요</string>
+    <string name="qr_not_lottery_message">로또 6/45나 연금복권 720+ 용지의 QR 코드를 비춰 주세요.</string>
+    <string name="qr_alert_confirm">확인</string>
 
     <!-- Error Screen -->
     <string name="error_network_title">인터넷 연결이 불안정해요.</string>
