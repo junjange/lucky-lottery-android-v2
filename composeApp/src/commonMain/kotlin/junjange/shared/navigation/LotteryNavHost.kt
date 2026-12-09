@@ -42,6 +42,7 @@ import junjange.core.ui.resources.ic_settings
 import junjange.feature.home.HomeScreen
 import junjange.feature.home.HomeViewModel
 import junjange.feature.mynumber.MyNumberScreen
+import junjange.feature.mynumber.MyNumberViewModel
 import junjange.feature.notification.NotificationRoute
 import junjange.feature.notification.NotificationViewModel
 import junjange.feature.randomnumber.RandomNumberScreen
@@ -54,7 +55,8 @@ import junjange.feature.splash.SplashScreen
 import junjange.feature.splash.SplashViewModel
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
-import org.koin.compose.koinInject
+import androidx.lifecycle.viewmodel.compose.viewModel
+import junjange.shared.di.lifecycleViewModel
 import org.koin.core.parameter.parametersOf
 
 /**
@@ -79,7 +81,7 @@ fun LotteryNavHost(
     NavHost(navController = navController, startDestination = Routes.SPLASH) {
         composable(Routes.SPLASH) {
             SplashScreen(
-                viewModel = koinInject<SplashViewModel>(),
+                viewModel = lifecycleViewModel<SplashViewModel>(),
                 navigateToMain = {
                     navController.navigate(Routes.MAIN) {
                         popUpTo(Routes.SPLASH) { inclusive = true }
@@ -112,7 +114,7 @@ fun LotteryNavHost(
         ) { backStackEntry ->
             val lottoType = backStackEntry.arguments?.read { getStringOrNull("lottoType") }.orEmpty()
             RandomNumberGenerationScreen(
-                viewModel = koinInject<RandomNumberGenerationViewModel> { parametersOf(lottoType) },
+                viewModel = lifecycleViewModel<RandomNumberGenerationViewModel>(key = lottoType) { parametersOf(lottoType) },
                 navigateToMain = { initialPage ->
                     runCatching { navController.getBackStackEntry(Routes.MAIN) }
                         .getOrNull()
@@ -220,31 +222,31 @@ private fun MainTabs(
                 Tab.HOME -> {
                     val qrScanAndOpen = junjange.feature.home.rememberQrScanAndOpen()
                     HomeScreen(
-                        viewModel = koinInject<HomeViewModel>(),
+                        viewModel = lifecycleViewModel<HomeViewModel>(),
                         navigateToQRScanner = onLaunchQrScanner ?: qrScanAndOpen ?: {},
                     )
                 }
 
                 Tab.MY_NUMBER ->
                     MyNumberScreen(
-                        viewModel = koinInject(),
+                        viewModel = lifecycleViewModel<MyNumberViewModel>(),
                         initialPage = myNumberInitialPage,
                         onChromeHidden = { isChromeHidden = it },
                     )
 
                 Tab.RANDOM_NUMBER ->
                     RandomNumberScreen(
-                        viewModel = remember { RandomNumberViewModel() },
+                        viewModel = viewModel { RandomNumberViewModel() },
                         navigateRandomNumberGeneration = onNavigateToRandomGeneration,
                     )
 
                 Tab.SETTING -> {
                     val settingActions = junjange.feature.setting.rememberSettingActions()
                     SettingScreen(
-                        viewModel = koinInject<SettingViewModel>(),
+                        viewModel = lifecycleViewModel<SettingViewModel>(),
                         // 알림 권한 요청이 플랫폼마다 달라 셸이 래퍼를 넣어 준다.
                         notificationSection = {
-                            NotificationRoute(viewModel = koinInject<NotificationViewModel>())
+                            NotificationRoute(viewModel = lifecycleViewModel<NotificationViewModel>())
                         },
                         onOpenUrl = settingActions.openUrl,
                         onOpenReview = settingActions.openReview,

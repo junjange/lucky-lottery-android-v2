@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.ComposeUIViewController
@@ -19,6 +21,7 @@ import junjange.feature.home.HomeScreen
 import junjange.feature.home.HomeViewModel
 import junjange.feature.home.rememberQrScanAndOpen
 import junjange.feature.mynumber.MyNumberScreen
+import junjange.feature.mynumber.MyNumberViewModel
 import junjange.feature.notification.NotificationRoute
 import junjange.feature.notification.NotificationViewModel
 import junjange.feature.randomnumber.RandomNumberScreen
@@ -30,7 +33,11 @@ import junjange.feature.setting.SettingViewModel
 import junjange.feature.setting.rememberSettingActions
 import junjange.feature.splash.SplashScreen
 import junjange.feature.splash.SplashViewModel
-import org.koin.compose.koinInject
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.viewModel
+import junjange.shared.di.lifecycleViewModel
 import org.koin.core.parameter.parametersOf
 import platform.UIKit.UIViewController
 
@@ -45,25 +52,46 @@ private fun themed(content: @Composable () -> Unit): UIViewController =
             configureImageLoader()
             Unit
         }
-        LottoTheme {
-            Surface(modifier = Modifier.fillMaxSize()) {
-                // SwiftUI 탭바/홈 인디케이터와 겹치지 않도록 하단 safe area만 패딩
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)),
-                ) {
-                    content()
+        ScreenViewModelStore {
+            LottoTheme {
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    // SwiftUI 탭바/홈 인디케이터와 겹치지 않도록 하단 safe area만 패딩
+                    Box(
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)),
+                    ) {
+                        content()
+                    }
                 }
             }
         }
     }
 
+/**
+ * 화면 컨트롤러마다 ViewModel 저장소를 하나 둔다. 컨트롤러의 컴포지션이 사라질 때 비워서
+ * ViewModel의 `onCleared`(= viewModelScope 취소)가 불리게 한다. Compose Multiplatform이 기본으로
+ * 주는 주인에 기대지 않고 직접 두어, 언제 비워지는지를 이 파일에서 바로 읽을 수 있게 했다.
+ */
+@Composable
+private fun ScreenViewModelStore(content: @Composable () -> Unit) {
+    val owner =
+        remember {
+            object : ViewModelStoreOwner {
+                override val viewModelStore = ViewModelStore()
+            }
+        }
+    DisposableEffect(owner) {
+        onDispose { owner.viewModelStore.clear() }
+    }
+    CompositionLocalProvider(LocalViewModelStoreOwner provides owner, content = content)
+}
+
 fun splashViewController(onFinished: () -> Unit): UIViewController =
     themed {
         SplashScreen(
-            viewModel = koinInject<SplashViewModel>(),
+            viewModel = lifecycleViewModel<SplashViewModel>(),
             navigateToMain = onFinished,
         )
     }
@@ -72,7 +100,7 @@ fun homeViewController(): UIViewController =
     themed {
         val qrScanAndOpen = rememberQrScanAndOpen()
         HomeScreen(
-            viewModel = koinInject<HomeViewModel>(),
+            viewModel = lifecycleViewModel<HomeViewModel>(),
             navigateToQRScanner = qrScanAndOpen ?: {},
         )
     }
@@ -87,7 +115,7 @@ fun myNumberViewController(
 ): UIViewController =
     themed {
         MyNumberScreen(
-            viewModel = koinInject(),
+            viewModel = lifecycleViewModel<MyNumberViewModel>(),
             initialPage = initialPage,
             onChromeHidden = onChromeHidden,
         )
@@ -96,7 +124,7 @@ fun myNumberViewController(
 fun randomNumberViewController(navigateToGeneration: (String) -> Unit): UIViewController =
     themed {
         RandomNumberScreen(
-            viewModel = remember { RandomNumberViewModel() },
+            viewModel = viewModel { RandomNumberViewModel() },
             navigateRandomNumberGeneration = { lottoType: LottoType -> navigateToGeneration(lottoType.name) },
         )
     }
@@ -108,7 +136,7 @@ fun randomNumberGenerationViewController(
 ): UIViewController =
     themed {
         RandomNumberGenerationScreen(
-            viewModel = koinInject<RandomNumberGenerationViewModel> { parametersOf(lottoType) },
+            viewModel = lifecycleViewModel<RandomNumberGenerationViewModel>(key = lottoType) { parametersOf(lottoType) },
             navigateToMain = navigateToMyNumber,
             onBack = onBack,
         )
@@ -118,10 +146,10 @@ fun settingViewController(): UIViewController =
     themed {
         val settingActions = rememberSettingActions()
         SettingScreen(
-            viewModel = koinInject<SettingViewModel>(),
+            viewModel = lifecycleViewModel<SettingViewModel>(),
             // 알림 권한 요청이 플랫폼마다 달라 셸이 래퍼를 넣어 준다.
             notificationSection = {
-                NotificationRoute(viewModel = koinInject<NotificationViewModel>())
+                NotificationRoute(viewModel = lifecycleViewModel<NotificationViewModel>())
             },
             onOpenUrl = settingActions.openUrl,
             onOpenReview = settingActions.openReview,
