@@ -1142,7 +1142,7 @@ private fun SavedNumberRow(
 
 /** 당첨으로 볼 등수 코드. 이 목록에 없으면 낙첨이거나 아직 추첨 전이다. */
 private val WinningRanks =
-    setOf("FIRST", "SECOND", "THIRD", "FOURTH", "FIFTH", "SIXTH", "SEVENTH")
+    setOf("FIRST", "SECOND", "THIRD", "FOURTH", "FIFTH", "SIXTH", "SEVENTH", "BONUS")
 
 /**
  * 등수 배지. 당첨된 건만 브랜드 색으로 올리고 나머지는 뉴트럴로 눕힌다.

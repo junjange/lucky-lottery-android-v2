@@ -3,6 +3,7 @@ package junjange.core.data.repository
 import junjange.core.data.datasource.LotteryDataSource
 import junjange.core.data.datasource.PensionLotteryRoomDataSource
 import junjange.core.data.mapper.toBonusCorrectNumbers
+import junjange.core.data.mapper.pensionRank
 import junjange.core.data.mapper.toCorrectNumbers
 import junjange.core.data.mapper.toDomain
 import junjange.core.data.mapper.toWinningPensionLotteryBonusNumbers
@@ -171,24 +172,43 @@ internal class PensionLotteryRepositoryImpl
                                     )
                                 val checkWinningBonus = bonusCorrectNumbers?.all { it } ?: false
 
+                                // 추첨 전 회차는 당첨번호가 없다.
                                 val rank =
-                                    when (correctNumbers?.count { it }) {
-                                        6 -> {
-                                            if (winningLotteryNumbers.group == pensionLottery.group) {
-                                                "FIRST"
-                                            } else {
-                                                "SECOND"
-                                            }
-                                        }
-
-                                        5 -> "THIRD"
-                                        4 -> "FOURTH"
-                                        3 -> "FIFTH"
-                                        2 -> "SIXTH"
-                                        1 -> "SEVENTH"
-                                        0 -> "NONE"
-                                        else -> "미발표"
-                                    }
+                                    winningLotteryNumbers?.let { winning ->
+                                        pensionRank(
+                                            group = pensionLottery.group,
+                                            digits =
+                                                listOf(
+                                                    pensionLottery.firstNum,
+                                                    pensionLottery.secondNum,
+                                                    pensionLottery.thirdNum,
+                                                    pensionLottery.fourthNum,
+                                                    pensionLottery.fifthNum,
+                                                    pensionLottery.sixthNum,
+                                                ),
+                                            winningGroup = winning.group,
+                                            winningDigits =
+                                                listOf(
+                                                    winning.firstNum,
+                                                    winning.secondNum,
+                                                    winning.thirdNum,
+                                                    winning.fourthNum,
+                                                    winning.fifthNum,
+                                                    winning.sixthNum,
+                                                ),
+                                            bonusDigits =
+                                                winningPensionLotteryBonusNumbers?.let { bonus ->
+                                                    listOf(
+                                                        bonus.firstNum,
+                                                        bonus.secondNum,
+                                                        bonus.thirdNum,
+                                                        bonus.fourthNum,
+                                                        bonus.fifthNum,
+                                                        bonus.sixthNum,
+                                                    )
+                                                },
+                                        )
+                                    } ?: "미발표"
 
                                 PensionLotteryNumbers(
                                     id = pensionLottery.id,

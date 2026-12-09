@@ -2,6 +2,7 @@ package junjange.core.data.repository
 
 import junjange.core.data.datasource.LotteryDataSource
 import junjange.core.data.datasource.LotteryRoomDataSource
+import junjange.core.data.mapper.lottoRank
 import junjange.core.data.mapper.toCorrectNumbers
 import junjange.core.data.mapper.toDomain
 import junjange.core.data.mapper.toWinningLotteryNumbers
@@ -107,25 +108,31 @@ internal class LotteryRepositoryImpl
                                         false,
                                     )
 
-                                winningLotteryNumbers?.bonusNum
+                                // 추첨 전 회차는 당첨번호가 없다.
                                 val rank =
-                                    when (correctNumbers?.count { it }) {
-                                        6 -> "FIRST"
-                                        5 -> {
-                                            if (checkWinningBonus) {
-                                                "SECOND"
-                                            } else {
-                                                "THIRD"
-                                            }
-                                        }
-
-                                        4 -> "FOURTH"
-                                        3 -> "FIFTH"
-                                        2 -> "SIXTH"
-                                        1 -> "SEVENTH"
-                                        0 -> "NONE"
-                                        else -> "미발표"
-                                    }
+                                    winningLotteryNumbers?.let { winning ->
+                                        lottoRank(
+                                            numbers =
+                                                listOf(
+                                                    lottery.firstNum,
+                                                    lottery.secondNum,
+                                                    lottery.thirdNum,
+                                                    lottery.fourthNum,
+                                                    lottery.fifthNum,
+                                                    lottery.sixthNum,
+                                                ),
+                                            winning =
+                                                listOf(
+                                                    winning.firstNum,
+                                                    winning.secondNum,
+                                                    winning.thirdNum,
+                                                    winning.fourthNum,
+                                                    winning.fifthNum,
+                                                    winning.sixthNum,
+                                                ),
+                                            bonus = winning.bonusNum,
+                                        )
+                                    } ?: "미발표"
 
                                 LotteryGetNumbers(
                                     id = lottery.id,
