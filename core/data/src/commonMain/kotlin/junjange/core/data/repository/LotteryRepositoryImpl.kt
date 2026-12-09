@@ -6,6 +6,7 @@ import junjange.core.data.mapper.toCorrectNumbers
 import junjange.core.data.mapper.toDomain
 import junjange.core.data.mapper.toWinningLotteryNumbers
 import junjange.core.data.model.local.LotteryNumberDto
+import junjange.core.data.util.suspendRunCatching
 import junjange.core.domain.model.LotteryGetContent
 import junjange.core.domain.model.LotteryGetNumbers
 import junjange.core.domain.model.LotteryNumbers
@@ -18,7 +19,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
-import junjange.core.data.util.suspendRunCatching
 
 internal class LotteryRepositoryImpl
     

@@ -3,9 +3,9 @@ package junjange.core.remote.datasource
 import junjange.core.data.datasource.LotteryDataSource
 import junjange.core.data.model.remote.LottoEntity
 import junjange.core.data.model.remote.PensionLotteryHomeEntity
+import junjange.core.data.util.suspendRunCatching
 import junjange.core.remote.api.LotteryService
 import junjange.core.remote.model.response.toData
-import junjange.core.data.util.suspendRunCatching
 
 internal class LotteryDataSourceImpl
     constructor(

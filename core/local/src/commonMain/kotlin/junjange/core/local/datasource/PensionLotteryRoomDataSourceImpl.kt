@@ -2,10 +2,10 @@ package junjange.core.local.datasource
 
 import junjange.core.data.datasource.PensionLotteryRoomDataSource
 import junjange.core.data.model.local.PensionLotteryNumberDto
+import junjange.core.data.util.suspendRunCatching
 import junjange.core.local.dao.PensionLotteryDao
 import junjange.core.local.model.toData
 import junjange.core.local.model.toLocal
-import junjange.core.data.util.suspendRunCatching
 
 internal class PensionLotteryRoomDataSourceImpl(
     private val dao: PensionLotteryDao,

@@ -2,6 +2,7 @@ package junjange.shared
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Surface
@@ -9,10 +10,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.ComposeUIViewController
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.viewModel
+import junjange.core.designsystem.components.LocalSystemTopBar
+import junjange.core.designsystem.components.SystemTopBar
 import junjange.core.designsystem.theme.LottoTheme
 import junjange.core.domain.model.LottoType
+import junjange.core.ui.component.EdgeFade
+import junjange.core.ui.component.LocalTabBarSpace
+import junjange.core.ui.component.LottoNumberEntry
+import junjange.core.ui.component.PensionLotteryNumberEntry
 import junjange.core.ui.image.configureImageLoader
 import junjange.feature.home.HomeScreen
 import junjange.feature.home.HomeViewModel
@@ -30,21 +42,9 @@ import junjange.feature.setting.SettingViewModel
 import junjange.feature.setting.rememberSettingActions
 import junjange.feature.splash.SplashScreen
 import junjange.feature.splash.SplashViewModel
-import androidx.lifecycle.ViewModelStore
-import androidx.lifecycle.ViewModelStoreOwner
-import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
-import androidx.lifecycle.viewmodel.compose.viewModel
 import junjange.shared.di.lifecycleViewModel
 import org.koin.core.parameter.parametersOf
 import platform.UIKit.UIViewController
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.ui.Alignment
-import junjange.core.ui.component.EdgeFade
-import junjange.core.ui.component.LocalTabBarSpace
-import junjange.core.designsystem.components.LocalSystemTopBar
-import junjange.core.designsystem.components.SystemTopBar
-import junjange.core.ui.component.LottoNumberEntry
-import junjange.core.ui.component.PensionLotteryNumberEntry
 
 /**
  * iOS SwiftUI 셸(TabView/NavigationStack, Liquid Glass)이 embed하는 화면 단위

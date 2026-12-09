@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -53,10 +54,9 @@ import junjange.feature.setting.SettingScreen
 import junjange.feature.setting.SettingViewModel
 import junjange.feature.splash.SplashScreen
 import junjange.feature.splash.SplashViewModel
+import junjange.shared.di.lifecycleViewModel
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
-import androidx.lifecycle.viewmodel.compose.viewModel
-import junjange.shared.di.lifecycleViewModel
 import org.koin.core.parameter.parametersOf
 
 /**

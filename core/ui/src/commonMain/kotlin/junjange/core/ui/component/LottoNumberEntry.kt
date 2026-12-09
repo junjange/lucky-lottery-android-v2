@@ -1,6 +1,5 @@
 package junjange.core.ui.component
 
-import junjange.core.designsystem.components.LottoIconButton
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +14,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -33,6 +31,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import junjange.core.designsystem.components.LottoIconButton
 import junjange.core.designsystem.theme.LottoSpacing
 import junjange.core.designsystem.theme.toLotteryColor
 import junjange.core.domain.model.LottoType

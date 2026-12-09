@@ -5,8 +5,8 @@ import junjange.core.local.di.localModules
 import junjange.core.ocr.di.ocrModule
 import junjange.core.remote.di.RemoteConfig
 import junjange.core.ui.base.BaseViewModel
-import junjange.feature.mynumber.di.myNumberViewModelModule
 import junjange.feature.home.HomeViewModel
+import junjange.feature.mynumber.di.myNumberViewModelModule
 import junjange.feature.notification.NotificationViewModel
 import junjange.feature.randomnumber.RandomNumberViewModel
 import junjange.feature.randomnumbergeneration.RandomNumberGenerationViewModel

@@ -1,6 +1,5 @@
 package junjange.core.ui.component
 
-import junjange.core.designsystem.components.LottoButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
@@ -14,15 +13,11 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,19 +29,19 @@ import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
+import junjange.core.designsystem.components.LottoButton
+import junjange.core.designsystem.components.TopBarAction
+import junjange.core.designsystem.components.TopBarNav
+import junjange.core.designsystem.components.TopBarScaffold
 import junjange.core.designsystem.components.dialog.LottoTwoButtonDialog
 import junjange.core.designsystem.theme.LottoShapeTokens
 import junjange.core.designsystem.theme.LottoSpacing
 import junjange.core.ui.resources.Res
-import junjange.core.ui.resources.close
 import junjange.core.ui.resources.entry_discard_cancel
 import junjange.core.ui.resources.entry_discard_confirm
 import junjange.core.ui.resources.entry_discard_message
 import junjange.core.ui.resources.entry_discard_title
 import org.jetbrains.compose.resources.stringResource
-import junjange.core.designsystem.components.TopBarScaffold
-import junjange.core.designsystem.components.TopBarNav
-import junjange.core.designsystem.components.TopBarAction
 
 /** 하단 고정 버튼 높이. 화면 폭을 다 쓰는 주 동작이므로 목록 안 버튼보다 크게 둔다. */
 private val CtaHeight = 56.dp
@@ -95,6 +90,10 @@ internal fun NumberEntryScaffold(
     // 이 화면이 떠 있는 동안에는 시스템 뒤로 가기도 닫기와 같게 다룬다. 이 핸들러가 상위
     // 화면의 것보다 안쪽에 있으므로 여기서 먼저 소비된다.
     // iOS에서는 활성 핸들러가 있으면 왼쪽 엣지 스와이프가 여기로 들어온다.
+    // CMP 1.10의 BackHandler는 NavigationEventHandler로 옮기라고 deprecated다. 그런데 그 API가 Android에서
+    // 뒤로 가기를 받으려면 activity 1.12 이상이 필요하고, 지금은 1.10.1이다. 바꾸면 Android 뒤로 가기가
+    // 이 핸들러에 오지 않을 수 있어 activity를 올릴 때 함께 옮긴다.
+    @Suppress("DEPRECATION")
     BackHandler { requestClose() }
 
     if (isDiscardDialogShowing) {

@@ -47,6 +47,12 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
                 iosArm64()
                 iosSimulatorArm64()
 
+                // Room KMP의 @ConstructedBy가 expect object(RoomDatabaseConstructor)를 요구한다.
+                // expect/actual 클래스는 아직 Beta라 매 빌드 경고가 나므로, 쓰고 있음을 밝혀 끈다.
+                compilerOptions {
+                    freeCompilerArgs.add("-Xexpect-actual-classes")
+                }
+
                 applyDefaultHierarchyTemplate()
 
                 sourceSets.commonMain.dependencies {

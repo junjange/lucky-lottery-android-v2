@@ -3,8 +3,8 @@ package junjange.core.local.datasource
 import com.russhwolf.settings.Settings
 import junjange.core.data.datasource.NotificationLocalDataSource
 import junjange.core.data.model.local.LuckyLotteryNotificationDto
-import junjange.core.local.notification.NotificationScheduler
 import junjange.core.data.util.suspendRunCatching
+import junjange.core.local.notification.NotificationScheduler
 
 internal class NotificationLocalDataSourceImpl(
     private val settings: Settings,

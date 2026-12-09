@@ -1,7 +1,5 @@
 package junjange.feature.mynumber
 
-import junjange.core.domain.model.LotteryGetContent
-import junjange.core.domain.model.PensionLotteryGetContent
 import junjange.core.domain.usecase.DeleteAllLotteryUseCase
 import junjange.core.domain.usecase.DeleteAllPensionLotteryUseCase
 import junjange.core.domain.usecase.DeleteLotteryByRoundAndIdUseCase

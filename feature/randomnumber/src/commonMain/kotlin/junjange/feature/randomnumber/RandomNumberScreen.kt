@@ -1,8 +1,8 @@
 package junjange.feature.randomnumber
 
-import junjange.core.designsystem.components.LottoCard
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,9 +12,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -25,10 +26,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import junjange.core.designsystem.components.LottoCard
 import junjange.core.designsystem.theme.LottoShapeTokens
 import junjange.core.designsystem.theme.LottoSpacing
-import junjange.core.ui.component.LottoLargeTitle
 import junjange.core.domain.model.LottoType
+import junjange.core.ui.component.LocalTabBarSpace
+import junjange.core.ui.component.LottoLargeTitle
+import junjange.core.ui.component.StatusBarFade
 import junjange.feature.randomnumber.RandomNumberContract.*
 import junjange.feature.randomnumber.resources.Res
 import junjange.feature.randomnumber.resources.ic_lotto645_random
@@ -44,11 +48,6 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import junjange.core.ui.component.LocalTabBarSpace
-import junjange.core.ui.component.StatusBarFade
 
 /** 카드 안 일러스트 크기. 카드가 내용 높이를 따르므로 이 값이 카드 높이를 정한다. */
 private val CardImageSize = 72.dp

@@ -9,10 +9,10 @@ import junjange.core.domain.di.useCaseModule
 import junjange.core.local.di.localDataSourceModule
 import junjange.core.local.di.localPlatformModule
 import junjange.core.ocr.di.ocrModule
-import junjange.core.ui.base.BaseViewModel
 import junjange.core.remote.di.RemoteConfig
 import junjange.core.remote.di.remoteDataSourceModule
 import junjange.core.remote.di.remoteModule
+import junjange.core.ui.base.BaseViewModel
 import junjange.feature.home.di.homeViewModelModule
 import junjange.feature.mynumber.di.myNumberViewModelModule
 import junjange.feature.notification.di.notificationViewModelModule

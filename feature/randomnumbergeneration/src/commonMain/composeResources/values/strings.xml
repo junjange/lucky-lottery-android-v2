@@ -7,7 +7,6 @@
     <string name="save_title">저장</string>
     <string name="random_generate">번호 만들기</string>
     <string name="random_regenerate">다시 만들기</string>
-    <string name="action_back">뒤로</string>
     <string name="group_title">조</string>
     <string name="addition">번호 관리</string>
     <string name="write_directly">직접 작성하기</string>
@@ -15,7 +14,6 @@
     <string name="action_check_number">번호 확인</string>
 
     <string name="lotto_number_submitted">로또 번호를 담았어요</string>
-    <string name="lotto_duplicate_error">로또 번호가 겹쳐요</string>
 
     <string name="random_save_failed">저장하지 못했어요. 다시 시도해 주세요</string>
     <string name="random_generate_failed">번호를 만들지 못했어요. 다시 시도해 주세요</string>

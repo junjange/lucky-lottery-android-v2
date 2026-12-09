@@ -8,6 +8,7 @@ import junjange.core.data.mapper.toDomain
 import junjange.core.data.mapper.toWinningPensionLotteryBonusNumbers
 import junjange.core.data.mapper.toWinningPensionLotteryNumbers
 import junjange.core.data.model.local.PensionLotteryNumberDto
+import junjange.core.data.util.suspendRunCatching
 import junjange.core.domain.model.PensionLotteryGetContent
 import junjange.core.domain.model.PensionLotteryHome
 import junjange.core.domain.model.PensionLotteryNumbers
@@ -20,7 +21,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
-import junjange.core.data.util.suspendRunCatching
 
 internal class PensionLotteryRepositoryImpl
     

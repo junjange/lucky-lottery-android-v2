@@ -1,8 +1,5 @@
 package junjange.feature.randomnumbergeneration
 
-import junjange.core.designsystem.components.LottoIconButton
-import junjange.core.designsystem.components.LottoTextButton
-import junjange.core.designsystem.components.LottoButton
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,10 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
@@ -31,18 +25,18 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.runtime.collectAsState
+import junjange.core.designsystem.components.LottoButton
+import junjange.core.designsystem.components.TopBarAction
+import junjange.core.designsystem.components.TopBarNav
+import junjange.core.designsystem.components.TopBarScaffold
 import junjange.core.designsystem.theme.LottoShapeTokens
 import junjange.core.designsystem.theme.LottoSpacing
 import junjange.core.designsystem.theme.toLotteryColor
@@ -56,9 +50,8 @@ import junjange.core.ui.platform.PlatformAdBanner
 import junjange.feature.randomnumbergeneration.RandomNumberGenerationContract.*
 import junjange.feature.randomnumbergeneration.resources.*
 import kotlinx.coroutines.flow.collectLatest
-import junjange.core.designsystem.components.TopBarScaffold
-import junjange.core.designsystem.components.TopBarNav
-import junjange.core.designsystem.components.TopBarAction
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

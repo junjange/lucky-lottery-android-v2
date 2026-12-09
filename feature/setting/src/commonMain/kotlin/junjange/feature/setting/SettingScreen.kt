@@ -1,9 +1,6 @@
 package junjange.feature.setting
 
-import androidx.compose.ui.graphics.RectangleShape
-import junjange.core.designsystem.components.PressEffect
-import junjange.core.designsystem.components.pressable
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -22,10 +19,16 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import junjange.core.designsystem.components.PressEffect
+import junjange.core.designsystem.components.pressable
 import junjange.core.designsystem.theme.LottoSpacing
+import junjange.core.ui.component.LocalTabBarSpace
 import junjange.core.ui.component.LottoLargeTitle
+import junjange.core.ui.component.StatusBarFade
 import junjange.feature.setting.resources.Res
 import junjange.feature.setting.resources.privacy_policy
 import junjange.feature.setting.resources.review_app
@@ -36,10 +39,6 @@ import junjange.feature.setting.resources.setting_section_notification
 import junjange.feature.setting.resources.version_info
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.foundation.layout.Box
-import androidx.compose.ui.Alignment
-import junjange.core.ui.component.LocalTabBarSpace
-import junjange.core.ui.component.StatusBarFade
 
 /** 개인정보처리방침 주소. App Store/Play 모두 앱 안에 이 링크를 요구한다. 화면 코드에 흩어져 있으면 바뀔 때 찾기 어려워 한곳에 둔다. */
 private const val PRIVACY_POLICY_URL = "https://fre2-dom.tistory.com/7"

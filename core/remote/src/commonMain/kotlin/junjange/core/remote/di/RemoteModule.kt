@@ -9,6 +9,7 @@ import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logging
 import io.ktor.serialization.kotlinx.json.json
 import junjange.core.remote.api.LotteryService
+import junjange.core.remote.api.createLotteryService
 import junjange.core.remote.engine.platformEngine
 import kotlinx.serialization.json.Json
 import org.koin.dsl.module
@@ -71,6 +72,6 @@ val remoteModule = module {
         Ktorfit.Builder()
             .httpClient(lotteryHttpClient)
             .build()
-            .create()
+            .createLotteryService()
     }
 }

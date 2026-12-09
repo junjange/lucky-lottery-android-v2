@@ -1,17 +1,11 @@
 package junjange.feature.mynumber
 
-import junjange.core.designsystem.components.LottoIconButton
-import junjange.core.designsystem.components.LottoTextButton
-import junjange.core.designsystem.components.LottoButton
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.background
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -21,12 +15,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -37,13 +35,13 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
@@ -53,7 +51,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.Indicator
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -74,12 +71,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import junjange.core.designsystem.components.ErrorRetryScreen
+import junjange.core.designsystem.components.LottoButton
+import junjange.core.designsystem.components.LottoIconButton
+import junjange.core.designsystem.components.LottoTextButton
 import junjange.core.designsystem.theme.LottoShapeTokens
 import junjange.core.designsystem.theme.LottoShapes
 import junjange.core.designsystem.theme.LottoSpacing
@@ -90,7 +93,7 @@ import junjange.core.domain.model.LottoType
 import junjange.core.domain.model.PensionLotteryGetContent
 import junjange.core.domain.model.PensionLotteryNumbers
 import junjange.core.ui.component.EmptyScreen
-import junjange.core.ui.component.NumberActionFab
+import junjange.core.ui.component.LocalTabBarSpace
 import junjange.core.ui.component.LotteryCard
 import junjange.core.ui.component.Lotto645WinningSection
 import junjange.core.ui.component.LottoGroupChip
@@ -98,13 +101,14 @@ import junjange.core.ui.component.LottoLargeTitle
 import junjange.core.ui.component.LottoNumberEntry
 import junjange.core.ui.component.LottoNumberSection
 import junjange.core.ui.component.LottoPensionBalls
+import junjange.core.ui.component.NumberActionFab
 import junjange.core.ui.component.PensionLotteryNumberEntry
 import junjange.core.ui.component.lotteryRoundSubtitle
 import junjange.core.ui.component.pensionBallColors
 import junjange.feature.mynumber.MyNumberContract.Effect.*
 import junjange.feature.mynumber.MyNumberContract.Event.*
-import junjange.feature.mynumber.MyNumberContract.PagedContent
 import junjange.feature.mynumber.MyNumberContract.PageLoadState
+import junjange.feature.mynumber.MyNumberContract.PagedContent
 import junjange.feature.mynumber.MyNumberContract.UserRoundId
 import junjange.feature.mynumber.dialog.LotteryDeleteDialog
 import junjange.feature.mynumber.resources.Res
@@ -120,29 +124,21 @@ import junjange.feature.mynumber.resources.empty_lotto_description
 import junjange.feature.mynumber.resources.empty_lotto_title
 import junjange.feature.mynumber.resources.empty_pension_lotto_description
 import junjange.feature.mynumber.resources.empty_pension_lotto_title
-import junjange.feature.mynumber.resources.group_title
-import junjange.feature.mynumber.resources.my_numbers_title
-import junjange.feature.mynumber.resources.winning_numbers_title
 import junjange.feature.mynumber.resources.lottery_insert_failed
 import junjange.feature.mynumber.resources.lotto_645_title
 import junjange.feature.mynumber.resources.lotto_720_title
 import junjange.feature.mynumber.resources.lotto_number_submitted
+import junjange.feature.mynumber.resources.my_numbers_title
 import junjange.feature.mynumber.resources.pension_lottery_insert_failed
 import junjange.feature.mynumber.resources.pension_lottery_number_submitted
 import junjange.feature.mynumber.resources.select_all
 import junjange.feature.mynumber.resources.ticket_numbers_not_found
+import junjange.feature.mynumber.resources.winning_numbers_title
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
-import junjange.core.ui.component.LocalTabBarSpace
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.text.font.FontWeight
 
 /**
  * @param onChromeHidden 하단 탭 바를 감출지 셸에 알린다. 하단 내비게이션은 Android는 상위 Scaffold,
@@ -189,6 +185,10 @@ fun MyNumberScreen(
 
     // 삭제 모드에서 뒤로 가면 모드만 벗어난다. 걸어두지 않으면 Android에서 앱이 그대로 종료된다.
     // 번호를 담는 화면은 저장하지 않은 것을 되물어야 해서 그 화면이 직접 뒤로 가기를 받는다.
+    // CMP 1.10의 BackHandler는 NavigationEventHandler로 옮기라고 deprecated다. 그런데 그 API가 Android에서
+    // 뒤로 가기를 받으려면 activity 1.12 이상이 필요하고, 지금은 1.10.1이다. 바꾸면 Android 뒤로 가기가
+    // 이 핸들러에 오지 않을 수 있어 activity를 올릴 때 함께 옮긴다.
+    @Suppress("DEPRECATION")
     BackHandler(enabled = isDeleteMode) {
         isDeleteMode = false
         isAllSelected = false
