@@ -1,5 +1,6 @@
 package junjange.core.ui.component
 
+import junjange.core.designsystem.components.LottoButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,7 +14,7 @@ fun LottoRoundedCornerButton(
     isEnabled: Boolean = true,
     onClick: () -> Unit,
 ) {
-    Button(
+    LottoButton(
         onClick = onClick,
         modifier = modifier,
         enabled = isEnabled,

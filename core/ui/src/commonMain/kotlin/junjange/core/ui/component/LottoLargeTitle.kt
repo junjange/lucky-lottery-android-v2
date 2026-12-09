@@ -1,5 +1,6 @@
 package junjange.core.ui.component
 
+import junjange.core.designsystem.components.LottoIconButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -62,7 +63,7 @@ fun LottoLargeTitle(
             color = MaterialTheme.colorScheme.onSurface,
         )
         actionIconRes?.let {
-            IconButton(onClick = onActionClick) {
+            LottoIconButton(onClick = onActionClick) {
                 Icon(
                     painter = painterResource(it),
                     contentDescription = actionDescription,

@@ -2,11 +2,8 @@ package junjange.shared
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -40,13 +37,25 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import junjange.shared.di.lifecycleViewModel
 import org.koin.core.parameter.parametersOf
 import platform.UIKit.UIViewController
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.ui.Alignment
+import junjange.core.ui.component.EdgeFade
+import junjange.core.ui.component.LocalTabBarSpace
 
 /**
  * iOS SwiftUI 셸(TabView/NavigationStack, Liquid Glass)이 embed하는 화면 단위
  * ComposeUIViewController 팩토리. 탭/내비게이션 셸은 Swift가 담당하고,
  * 콘텐츠는 commonMain의 Compose 화면을 그대로 사용한다.
  */
-private fun themed(content: @Composable () -> Unit): UIViewController =
+/**
+ * @param isTab 탭 화면인지. 탭 화면은 SwiftUI 탭 바 밑까지 그리고, 바 높이를 [LocalTabBarSpace]로 넘겨
+ *   스크롤 안쪽 여백으로 쓰게 한다(템플릿 docs/DESIGN.md 4장 iOS). 예전에는 화면 전체를 바 높이만큼
+ *   줄여서 내용이 바 위에서 뚝 끊겼다. 탭 밖 화면(랜덤 생성)은 아래 버튼이 직접 안전 영역을 비운다.
+ */
+private fun themed(
+    isTab: Boolean = true,
+    content: @Composable () -> Unit,
+): UIViewController =
     ComposeUIViewController {
         remember {
             configureImageLoader()
@@ -55,13 +64,22 @@ private fun themed(content: @Composable () -> Unit): UIViewController =
         ScreenViewModelStore {
             LottoTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    // SwiftUI 탭바/홈 인디케이터와 겹치지 않도록 하단 safe area만 패딩
-                    Box(
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)),
-                    ) {
+                    if (isTab) {
+                        // 탭 바가 숨으면(내 번호 삭제 모드) 안전 영역이 홈 인디케이터만큼으로 줄어 함께 바뀐다.
+                        val tabBarSpace = WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding()
+                        CompositionLocalProvider(LocalTabBarSpace provides tabBarSpace) {
+                            Box(modifier = Modifier.fillMaxSize()) {
+                                content()
+                                // 탭 바 자리에 바탕색 그라데이션. UIKit이 자기 스크롤 뷰에만 주는
+                                // scroll edge effect를 흉내 낸다.
+                                EdgeFade(
+                                    height = tabBarSpace,
+                                    fromTop = false,
+                                    modifier = Modifier.align(Alignment.BottomCenter),
+                                )
+                            }
+                        }
+                    } else {
                         content()
                     }
                 }
@@ -89,7 +107,7 @@ private fun ScreenViewModelStore(content: @Composable () -> Unit) {
 }
 
 fun splashViewController(onFinished: () -> Unit): UIViewController =
-    themed {
+    themed(isTab = false) {
         SplashScreen(
             viewModel = lifecycleViewModel<SplashViewModel>(),
             navigateToMain = onFinished,
@@ -134,7 +152,7 @@ fun randomNumberGenerationViewController(
     navigateToMyNumber: (String) -> Unit,
     onBack: () -> Unit,
 ): UIViewController =
-    themed {
+    themed(isTab = false) {
         RandomNumberGenerationScreen(
             viewModel = lifecycleViewModel<RandomNumberGenerationViewModel>(key = lottoType) { parametersOf(lottoType) },
             navigateToMain = navigateToMyNumber,

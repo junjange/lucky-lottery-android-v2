@@ -1,10 +1,12 @@
 package junjange.feature.mynumber
 
+import junjange.core.designsystem.components.LottoIconButton
+import junjange.core.designsystem.components.LottoTextButton
+import junjange.core.designsystem.components.LottoButton
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.background
 import androidx.compose.animation.slideInVertically
@@ -135,6 +137,10 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
+import junjange.core.ui.component.LocalTabBarSpace
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.WindowInsetsSides
 
 /**
  * @param onChromeHidden 하단 탭 바를 감출지 셸에 알린다. 하단 내비게이션은 Android는 상위 Scaffold,
@@ -483,7 +489,7 @@ private fun DeleteModeTopBar(
             )
         },
         navigationIcon = {
-            IconButton(onClick = onCancelClicked) {
+            LottoIconButton(onClick = onCancelClicked) {
                 Icon(
                     imageVector = Icons.Filled.Close,
                     contentDescription = stringResource(Res.string.delete_close),
@@ -491,7 +497,7 @@ private fun DeleteModeTopBar(
             }
         },
         actions = {
-            TextButton(onClick = onSelectAllClicked) {
+            LottoTextButton(onClick = onSelectAllClicked) {
                 Text(
                     text =
                         stringResource(
@@ -514,18 +520,18 @@ private fun DeleteModeBottomBar(
     selectedCount: Int,
     onDeleteClicked: () -> Unit,
 ) {
-    // 탭 바가 내려간 자리에 놓이므로 시스템 내비게이션 바(제스처 바, 3버튼)만큼 띄운다.
-    // 예전에는 띄우지 않아 버튼이 내비게이션 바 밑에 깔렸다. iOS는 셸이 이미 안전 영역을 비워 0이다.
+    // 탭 바가 내려간 자리에 놓이므로 시스템 영역(Android 내비게이션 바, iOS 홈 인디케이터)만큼 띄운다.
+    // 예전에는 띄우지 않아 Android에서 버튼이 내비게이션 바 밑에 깔렸다.
     Surface(color = MaterialTheme.colorScheme.surface) {
-        Button(
+        LottoButton(
             modifier =
                 Modifier
-                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
                     .fillMaxWidth()
                     .padding(
                         horizontal = LottoSpacing.screenHorizontal,
                         vertical = LottoSpacing.md,
-                    ).height(52.dp),
+                    ).height(56.dp),
             onClick = onDeleteClicked,
             enabled = selectedCount > 0,
             shape = LottoShapeTokens.button,
@@ -595,7 +601,12 @@ fun MyNumberContent(
         // 위는 각 상단 바가, 아래는 상위 Scaffold의 내비게이션 바(iOS는 셸의 safe area)가
         // 이미 시스템 영역을 비워 둔다. 여기서 또 넣으면 목록 아래에 빈 띠가 생긴다.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.padding(bottom = LocalTabBarSpace.current),
+            )
+        },
         topBar = {
             if (isDeleteMode) {
                 DeleteModeTopBar(
@@ -771,8 +782,9 @@ fun MyLotteryContent(
                     }
                 }
 
+                // FAB에 마지막 카드가 가리지 않을 여유. iOS는 탭 바 밑으로 스크롤되므로 바 높이도 더한다.
                 item {
-                    Spacer(modifier = Modifier.height(80.dp))
+                    Spacer(modifier = Modifier.height(80.dp + LocalTabBarSpace.current))
                 }
             }
         }
@@ -782,7 +794,7 @@ fun MyLotteryContent(
                 modifier =
                     Modifier
                         .align(Alignment.BottomEnd)
-                        .padding(bottom = LottoSpacing.base, end = LottoSpacing.base),
+                        .padding(bottom = LottoSpacing.base + LocalTabBarSpace.current, end = LottoSpacing.base),
                 onEditClicked = onEditClicked,
                 onGalleryClicked = onGalleryClicked,
                 expanded = firstVisibleItemScrollOffset.value == 0,
@@ -940,8 +952,9 @@ fun MyPensionLotteryContent(
                     }
                 }
 
+                // FAB에 마지막 카드가 가리지 않을 여유. iOS는 탭 바 밑으로 스크롤되므로 바 높이도 더한다.
                 item {
-                    Spacer(modifier = Modifier.height(80.dp))
+                    Spacer(modifier = Modifier.height(80.dp + LocalTabBarSpace.current))
                 }
             }
         }
@@ -951,7 +964,7 @@ fun MyPensionLotteryContent(
                 modifier =
                     Modifier
                         .align(Alignment.BottomEnd)
-                        .padding(bottom = LottoSpacing.base, end = LottoSpacing.base),
+                        .padding(bottom = LottoSpacing.base + LocalTabBarSpace.current, end = LottoSpacing.base),
                 onEditClicked = onEditClicked,
                 onGalleryClicked = onGalleryClicked,
                 deleteEnabled = contents.items.isNotEmpty(),
@@ -1058,10 +1071,13 @@ private fun SavedNumberRow(
 ) {
     Surface(
         modifier =
-            // 잘라 두지 않으면 리플이 둥근 모서리를 넘어 각진 사각형으로 번진다.
+            // 고른 줄의 배경이 둥근 모서리를 넘지 않게 자른다.
             Modifier.fillMaxWidth().clip(LottoShapes.small).then(
                 if (isDeleteMode) {
                     Modifier.toggleable(
+                        // 누르면 바로 고른 표시가 바뀌므로 따로 누름 효과를 두지 않는다(템플릿 DESIGN.md 3장).
+                        interactionSource = null,
+                        indication = null,
                         value = checked,
                         role = Role.Checkbox,
                         onValueChange = { onCheckedChange() },
@@ -1091,7 +1107,7 @@ private fun SavedNumberRow(
             ) {
                 if (isDeleteMode) {
                     // 행이 토글을 맡으므로 체크박스는 상태만 보여준다. 둘 다 누를 수 있으면
-                    // 체크박스 위에서만 리플이 따로 튀고 접근성 노드도 두 개가 된다.
+                    // 체크박스 위에서만 누름이 따로 잡히고 접근성 노드도 두 개가 된다.
                     Checkbox(
                         checked = checked,
                         onCheckedChange = null,
@@ -1105,7 +1121,7 @@ private fun SavedNumberRow(
     }
 }
 
-/** 당첨으로 볼 등수 코드. 이 목록에 없으면 꽝이거나 아직 추첨 전이다. */
+/** 당첨으로 볼 등수 코드. 이 목록에 없으면 낙첨이거나 아직 추첨 전이다. */
 private val WinningRanks =
     setOf("FIRST", "SECOND", "THIRD", "FOURTH", "FIFTH", "SIXTH", "SEVENTH")
 
@@ -1135,7 +1151,7 @@ private fun RankBadge(rank: String?) {
         Text(
             modifier =
                 Modifier.padding(
-                    horizontal = LottoSpacing.sm,
+                    horizontal = RankBadgeHorizontalPadding,
                     vertical = LottoSpacing.xs,
                 ),
             text = rank.toRankTitle(),
@@ -1150,11 +1166,15 @@ private fun RankBadge(rank: String?) {
 /**
  * 등수 배지 자리 폭.
  *
- * "미발표"가 가장 긴 값이다. labelMedium(12sp) 세 글자 36dp에 배지 좌우 여백 8dp씩을 더한 52dp가
- * 정확한 크기다. 삭제 모드에 들어가는 체크박스(48dp)도 이 안에 들어간다.
- * 예전 56dp는 4dp가 남는 자리였고, 그만큼 오른쪽 볼 사이 간격을 못 벌리고 있었다.
+ * "미발표"가 가장 긴 값이다. labelMedium은 13sp라 한글 세 글자가 약 39dp, 배지 좌우 여백 6dp씩을 더하면
+ * 51dp로 이 52dp 안에 들어간다. 예전에는 12sp로 계산하고 여백을 8dp씩 둬서 실제로는 55dp가 필요했고
+ * "미발…"로 잘렸다. 삭제 모드에 들어가는 체크박스(48dp)도 이 안에 들어간다.
+ * 폭을 56dp로 되돌리지 않은 것은 그만큼 오른쪽 볼 사이 간격이 줄기 때문이다(360dp 화면 기준).
  */
 private val RankSlotWidth = 52.dp
+
+/** 등수 배지 좌우 여백. [RankSlotWidth] 주석의 계산을 따른다. */
+private val RankBadgeHorizontalPadding = 6.dp
 
 /** 저장한 6/45 번호 볼 크기. 두 자리 숫자가 들어가므로 연금복권보다 크다. */
 private val SavedBallSize = 30.dp

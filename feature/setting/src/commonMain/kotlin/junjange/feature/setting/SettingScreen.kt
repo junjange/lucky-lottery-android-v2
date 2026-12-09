@@ -1,5 +1,8 @@
 package junjange.feature.setting
 
+import androidx.compose.ui.graphics.RectangleShape
+import junjange.core.designsystem.components.PressEffect
+import junjange.core.designsystem.components.pressable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -33,6 +36,10 @@ import junjange.feature.setting.resources.setting_section_notification
 import junjange.feature.setting.resources.version_info
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.Alignment
+import junjange.core.ui.component.LocalTabBarSpace
+import junjange.core.ui.component.StatusBarFade
 
 /** 개인정보처리방침 주소. App Store/Play 모두 앱 안에 이 링크를 요구한다. 화면 코드에 흩어져 있으면 바뀔 때 찾기 어려워 한곳에 둔다. */
 private const val PRIVACY_POLICY_URL = "https://fre2-dom.tistory.com/7"
@@ -70,11 +77,11 @@ fun SettingScreen(
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
     ) { innerPadding ->
+        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
         Column(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(innerPadding)
                     .verticalScroll(rememberScrollState()),
         ) {
             // 탭 루트라 큰 제목을 쓴다. 목록과 함께 스크롤되어 올라간다.
@@ -109,7 +116,9 @@ fun SettingScreen(
                 onClick = { viewModel.onClickedReview() },
             )
 
-            Spacer(modifier = Modifier.height(LottoSpacing.xl))
+            Spacer(modifier = Modifier.height(LottoSpacing.xl + LocalTabBarSpace.current))
+        }
+            StatusBarFade(modifier = Modifier.align(Alignment.TopCenter))
         }
     }
 }
@@ -148,7 +157,8 @@ private fun SettingExternalLinkItem(
     onClick: () -> Unit,
 ) {
     ListItem(
-        modifier = Modifier.clickable(onClick = onClick),
+        // 화면 폭을 다 쓰는 줄이라 모서리 없는 면으로 누름을 보인다.
+        modifier = Modifier.pressable(onClick = onClick, effect = PressEffect.Highlight, shape = RectangleShape),
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         headlineContent = { Text(text = text) },
         trailingContent = {

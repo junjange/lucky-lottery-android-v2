@@ -1,5 +1,6 @@
 package junjange.core.ui.component
 
+import junjange.core.designsystem.components.LottoIconButton
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -282,7 +283,7 @@ internal fun CommittedGameRow(
 
         Spacer(modifier = Modifier.weight(1f))
 
-        IconButton(onClick = onRemove) {
+        LottoIconButton(onClick = onRemove) {
             Icon(
                 imageVector = Icons.Filled.Close,
                 contentDescription = stringResource(Res.string.lotto_entry_remove_game, label),
@@ -340,7 +341,7 @@ internal fun PickingSlot(
         modifier =
             Modifier
                 .size(LottoSpacing.minTouchTarget)
-                // 잘라 두지 않으면 리플이 48dp 정사각형으로 번져 안에 든 볼과 모양이 어긋난다.
+                // 테두리와 터치 영역을 볼과 같은 원으로 맞춘다.
                 .clip(CircleShape)
                 .then(
                     if (isActive) {
@@ -353,6 +354,9 @@ internal fun PickingSlot(
                         Modifier
                     },
                 ).toggleable(
+                    // 누르면 바로 고른 표시가 바뀌므로 따로 누름 효과를 두지 않는다(템플릿 DESIGN.md 3장).
+                    interactionSource = null,
+                    indication = null,
                     value = isActive,
                     role = Role.RadioButton,
                     onValueChange = { onClick() },
@@ -442,9 +446,12 @@ internal fun NumberCell(
             Modifier
                 .size(size)
                 // Surface에 넘긴 modifier가 Surface 안쪽 clip보다 바깥에 놓여서, 여기서 잘라 두지 않으면
-                // 리플이 원을 벗어나 정사각형으로 번진다. 누름 표시를 담을 모양을 먼저 정한다.
+                // 터치 영역을 볼과 같은 원으로 맞춘다.
                 .clip(CircleShape)
                 .toggleable(
+                    // 누르면 바로 고른 표시가 바뀌므로 따로 누름 효과를 두지 않는다(템플릿 DESIGN.md 3장).
+                    interactionSource = null,
+                    indication = null,
                     value = isPicked,
                     enabled = enabled,
                     role = Role.Checkbox,

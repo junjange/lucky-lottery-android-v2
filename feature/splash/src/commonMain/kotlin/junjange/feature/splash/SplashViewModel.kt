@@ -17,6 +17,7 @@ class SplashViewModel : BaseViewModel() {
     }
 
     companion object {
-        private const val SPLASH_TIME = 2000L
+        // 로고를 알아볼 만큼만 보인다. iOS는 런치 스크린 뒤에 이 시간이 더 붙어서 2초는 길었다.
+        private const val SPLASH_TIME = 1000L
     }
 }

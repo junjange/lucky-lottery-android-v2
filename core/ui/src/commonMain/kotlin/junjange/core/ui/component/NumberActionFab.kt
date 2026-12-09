@@ -1,5 +1,9 @@
 package junjange.core.ui.component
 
+import androidx.compose.ui.graphics.RectangleShape
+import junjange.core.designsystem.components.PressEffect
+import junjange.core.designsystem.components.pressable
+import junjange.core.designsystem.components.LottoExtendedFloatingActionButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -62,7 +66,7 @@ fun NumberActionFab(
 ) {
     var isSheetOpen by remember { mutableStateOf(false) }
 
-    ExtendedFloatingActionButton(
+    LottoExtendedFloatingActionButton(
         modifier = modifier,
         onClick = { isSheetOpen = true },
         expanded = expanded,
@@ -170,7 +174,8 @@ private fun ActionRow(
     val contentColor = if (enabled) tint else tint.copy(alpha = DISABLED_ROW_ALPHA)
 
     ListItem(
-        modifier = modifier.clickable(enabled = enabled, onClick = onClick),
+        // 시트 안의 줄은 눌러도 바로 다른 화면이 뜨므로 효과는 옅은 면 하나로 충분하다.
+        modifier = modifier.pressable(onClick = onClick, effect = PressEffect.Highlight, shape = RectangleShape, enabled = enabled),
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         leadingContent = {
             Icon(

@@ -1,5 +1,8 @@
 package junjange.feature.randomnumbergeneration
 
+import junjange.core.designsystem.components.LottoIconButton
+import junjange.core.designsystem.components.LottoTextButton
+import junjange.core.designsystem.components.LottoButton
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -94,7 +97,7 @@ fun RandomNumberGenerationScreen(
         if (state.isLotto645) {
             stringResource(Res.string.lotto_645_random_title)
         } else {
-            stringResource(Res.string.lotto_720_title)
+            stringResource(Res.string.lotto_720_random_title)
         }
     val hasNumbers = state.lotteryRandomNumbers != null || state.pensionLotteryRandom != null
 
@@ -104,7 +107,7 @@ fun RandomNumberGenerationScreen(
             TopAppBar(
                 title = { Text(text = title, maxLines = 1) },
                 navigationIcon = {
-                    IconButton(onClick = { viewModel.event(Event.Back) }) {
+                    LottoIconButton(onClick = { viewModel.event(Event.Back) }) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_chevron_left),
                             contentDescription = stringResource(Res.string.action_back),
@@ -114,7 +117,7 @@ fun RandomNumberGenerationScreen(
                 // 번호 담기 화면과 같은 자리 나눔이다. 반복하는 동작은 하단 고정,
                 // 마지막 동작(저장)은 상단 오른쪽에 둔다.
                 actions = {
-                    TextButton(
+                    LottoTextButton(
                         onClick = {
                             if (state.isLotto645) {
                                 viewModel.event(Event.SaveLottery)
@@ -134,7 +137,7 @@ fun RandomNumberGenerationScreen(
         },
         bottomBar = {
             Surface(color = MaterialTheme.colorScheme.surface) {
-                Button(
+                LottoButton(
                     modifier =
                         Modifier
                             .fillMaxWidth()

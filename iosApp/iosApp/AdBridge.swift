@@ -19,11 +19,15 @@ enum AdBridgeSetup {
     static func register() {
         MobileAds.shared.start(completionHandler: nil)
 
-        IosAdBridge.shared.bannerFactory = {
+        IosAdBridge.shared.bannerFactory = { onFailed in
             let banner = BannerView(adSize: AdSizeBanner)
             banner.backgroundColor = .clear
             banner.adUnitID = AdConfig.bannerAdUnitID
             banner.rootViewController = rootViewController()
+            let delegate = BannerLoadDelegate(onFailed: { onFailed() })
+            banner.delegate = delegate
+            // BannerView.delegate는 weak라 배너가 살아 있는 동안 delegate를 붙잡아 둔다.
+            objc_setAssociatedObject(banner, &BannerLoadDelegate.key, delegate, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
             banner.load(Request())
             return banner
         }
@@ -46,6 +50,20 @@ enum AdBridgeSetup {
             top = presented
         }
         return top
+    }
+}
+
+/// 배너 로드 실패를 Kotlin에 알린다(배너 자리를 접는다).
+private final class BannerLoadDelegate: NSObject, BannerViewDelegate {
+    static var key: UInt8 = 0
+    private let onFailed: () -> Void
+
+    init(onFailed: @escaping () -> Void) {
+        self.onFailed = onFailed
+    }
+
+    func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: Error) {
+        onFailed()
     }
 }
 

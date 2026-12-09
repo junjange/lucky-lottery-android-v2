@@ -1,5 +1,6 @@
 package junjange.core.designsystem.components
 
+import junjange.core.designsystem.components.LottoButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -61,7 +62,7 @@ fun ErrorRetryScreen(
         Spacer(modifier = Modifier.height(LottoSpacing.xl))
 
         // 폭을 못 박지 않는다. 글자가 길어지거나 시스템 글꼴이 커지면 120dp 안에서 잘렸다.
-        Button(
+        LottoButton(
             onClick = onRetry,
             shape = LottoShapeTokens.button,
         ) {

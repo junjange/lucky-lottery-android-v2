@@ -1,5 +1,7 @@
 package junjange.core.designsystem.components.dialog
 
+import junjange.core.designsystem.components.LottoTextButton
+import junjange.core.designsystem.components.LottoButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -74,7 +76,7 @@ fun LottoTwoButtonDialog(
 
                 Spacer(modifier = Modifier.height(LottoSpacing.xl))
 
-                Button(
+                LottoButton(
                     modifier =
                         Modifier
                             .fillMaxWidth()
@@ -85,7 +87,7 @@ fun LottoTwoButtonDialog(
                     Text(text = confirmText, style = MaterialTheme.typography.titleMedium)
                 }
 
-                TextButton(
+                LottoTextButton(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = onCancel,
                 ) {

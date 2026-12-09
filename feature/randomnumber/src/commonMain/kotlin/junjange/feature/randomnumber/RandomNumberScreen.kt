@@ -1,5 +1,6 @@
 package junjange.feature.randomnumber
 
+import junjange.core.designsystem.components.LottoCard
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -43,6 +44,11 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import junjange.core.ui.component.LocalTabBarSpace
+import junjange.core.ui.component.StatusBarFade
 
 /** 카드 안 일러스트 크기. 카드가 내용 높이를 따르므로 이 값이 카드 높이를 정한다. */
 private val CardImageSize = 72.dp
@@ -71,7 +77,9 @@ fun RandomNumberScreen(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
     ) { innerPadding ->
-        Column(modifier = Modifier.padding(innerPadding)) {
+        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+        // 글자를 크게 키운 기기에서 카드가 화면을 넘을 수 있어 스크롤되게 둔다.
+        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             // 탭 루트라 큰 제목을 쓴다. 뒤로 가기가 있는 번호 생성 화면은 M3 앱바를 그대로 둔다.
             LottoLargeTitle(title = stringResource(Res.string.random_number_generation))
 
@@ -101,7 +109,10 @@ fun RandomNumberScreen(
                     description = Res.string.lotto_720_random_description,
                     onClick = { viewModel.event(Event.OnRandomNumberGenerationClick(LottoType.LOTTO720)) },
                 )
+                Spacer(modifier = Modifier.height(LottoSpacing.xl + LocalTabBarSpace.current))
             }
+        }
+            StatusBarFade(modifier = Modifier.align(Alignment.TopCenter))
         }
     }
 }
@@ -111,7 +122,7 @@ fun RandomNumberScreen(
  *
  * 예전에는 바깥에서 받은 `modifier`를 Card에 준 뒤 카드 안 Row에도 똑같이 한 번 더 줬다.
  * 그래서 클릭 핸들러와 접근성 노드가 두 개가 되고, 카드를 덮은 안쪽 Row가 탭을 가로채
- * 카드의 리플이 나오지 않았다. 클릭은 `Card(onClick=)`이 한 번만 받는다.
+ * 카드의 누름 표시가 나오지 않았다. 클릭은 `LottoCard(onClick=)`이 한 번만 받는다.
  */
 @Composable
 private fun RandomNumberCard(
@@ -120,7 +131,7 @@ private fun RandomNumberCard(
     description: StringResource,
     onClick: () -> Unit,
 ) {
-    Card(
+    LottoCard(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = LottoShapeTokens.card,

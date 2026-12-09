@@ -91,6 +91,6 @@ fun String?.toRankTitle(): String =
         "FIFTH" -> "5등"
         "SIXTH" -> "6등"
         "SEVENTH" -> "7등"
-        "NONE" -> "꽝"
+        "NONE" -> "낙첨"
         else -> "미발표"
     }

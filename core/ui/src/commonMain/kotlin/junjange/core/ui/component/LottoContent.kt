@@ -1,5 +1,7 @@
 package junjange.core.ui.component
 
+import junjange.core.designsystem.components.LottoTextButton
+import junjange.core.designsystem.components.LottoFilledIconButton
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -297,7 +299,7 @@ private fun LotteryCardFailed(
         title = title,
         subtitle = stringResource(Res.string.lottery_card_failed),
         trailing = {
-            TextButton(onClick = onRetry) {
+            LottoTextButton(onClick = onRetry) {
                 Text(text = stringResource(Res.string.error_retry_button))
             }
         },
@@ -503,7 +505,7 @@ private fun RoundStepButton(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    FilledIconButton(
+    LottoFilledIconButton(
         onClick = onClick,
         modifier = Modifier.size(36.dp),
         enabled = enabled,
@@ -557,13 +559,23 @@ private fun PrizeSummary(
     }
 }
 
-// 단위를 붙인 뒤 항상 '원'으로 끝나게 한다.
-private fun Long.formatPrizeAmount(): String =
-    when {
-        this >= 100_000_000 -> "${this / 100_000_000}억원"
-        this >= 10_000 -> "${this / 10_000}만원"
-        else -> "${this}원"
+/**
+ * 당첨금을 "23억 4,567만원"처럼 읽는다. 만 단위 아래는 버린다(당첨금 안내에서 원 단위까지 읽을 일이 없다).
+ * 예전에는 억 단위 아래를 통째로 버려 23억 4,567만원이 "23억원"으로, 1,234만원이 쉼표 없이 "1234만원"으로 보였다.
+ */
+fun Long.formatPrizeAmount(): String {
+    val eok = this / 100_000_000
+    val man = this % 100_000_000 / 10_000
+    return when {
+        eok > 0 && man > 0 -> "${eok.withComma()}억 ${man.withComma()}만원"
+        eok > 0 -> "${eok.withComma()}억원"
+        man > 0 -> "${man.withComma()}만원"
+        else -> "${withComma()}원"
     }
+}
+
+private fun Long.withComma(): String =
+    toString().reversed().chunked(3).joinToString(",").reversed()
 
 /** 6/45 골격의 볼 수. 당첨번호 여섯 개 + 보너스. */
 private const val LOTTO_SKELETON_BALLS = 7

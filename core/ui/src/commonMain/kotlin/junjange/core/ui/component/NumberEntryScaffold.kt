@@ -1,5 +1,8 @@
 package junjange.core.ui.component
 
+import junjange.core.designsystem.components.LottoIconButton
+import junjange.core.designsystem.components.LottoTextButton
+import junjange.core.designsystem.components.LottoButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
@@ -117,7 +120,7 @@ internal fun NumberEntryScaffold(
             TopAppBar(
                 title = { Text(text = title, maxLines = 1) },
                 navigationIcon = {
-                    IconButton(onClick = { requestClose() }) {
+                    LottoIconButton(onClick = { requestClose() }) {
                         Icon(
                             imageVector = Icons.Filled.Close,
                             contentDescription = stringResource(Res.string.close),
@@ -125,7 +128,7 @@ internal fun NumberEntryScaffold(
                     }
                 },
                 actions = {
-                    TextButton(onClick = onConfirm, enabled = confirmEnabled) {
+                    LottoTextButton(onClick = onConfirm, enabled = confirmEnabled) {
                         Text(text = confirmLabel, style = MaterialTheme.typography.titleMedium)
                     }
                 },
@@ -133,7 +136,7 @@ internal fun NumberEntryScaffold(
         },
         bottomBar = {
             Surface(color = MaterialTheme.colorScheme.surface) {
-                Button(
+                LottoButton(
                     modifier =
                         Modifier
                             .fillMaxWidth()
