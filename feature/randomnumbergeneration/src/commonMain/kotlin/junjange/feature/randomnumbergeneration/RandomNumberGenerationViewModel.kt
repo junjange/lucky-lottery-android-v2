@@ -7,7 +7,9 @@ import junjange.core.domain.usecase.GetPensionLotteryRandomUseCase
 import junjange.core.domain.usecase.InsertLotteryUseCase
 import junjange.core.domain.usecase.InsertPensionLotteryUseCase
 import junjange.core.ui.base.BaseViewModel
-import junjange.feature.randomnumbergeneration.RandomNumberGenerationContract.*
+import junjange.feature.randomnumbergeneration.RandomNumberGenerationContract.Effect
+import junjange.feature.randomnumbergeneration.RandomNumberGenerationContract.Event
+import junjange.feature.randomnumbergeneration.RandomNumberGenerationContract.State
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay

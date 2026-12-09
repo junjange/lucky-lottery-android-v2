@@ -7,9 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 
-
 class SettingViewModel
-
     constructor() : BaseViewModel() {
         private val _uiState = MutableStateFlow(SettingState())
         val uiState: StateFlow<SettingState> = _uiState.asStateFlow()

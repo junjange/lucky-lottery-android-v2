@@ -4,7 +4,6 @@ import junjange.core.domain.model.LuckyLotteryNotification
 import junjange.core.domain.repository.UserRepository
 
 class GetNotificationUseCase
-    
     constructor(
         private val repository: UserRepository,
     ) {

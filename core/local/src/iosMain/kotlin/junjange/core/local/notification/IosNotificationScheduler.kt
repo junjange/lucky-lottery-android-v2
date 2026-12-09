@@ -61,7 +61,8 @@ internal class IosNotificationScheduler : NotificationScheduler {
     }
 
     private fun cancel(id: String) {
-        UNUserNotificationCenter.currentNotificationCenter()
+        UNUserNotificationCenter
+            .currentNotificationCenter()
             .removePendingNotificationRequestsWithIdentifiers(listOf(id))
     }
 

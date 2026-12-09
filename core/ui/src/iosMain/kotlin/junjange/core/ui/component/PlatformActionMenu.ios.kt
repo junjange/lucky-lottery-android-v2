@@ -59,16 +59,18 @@ private fun buildMenu(
     actions: List<MenuAction>,
 ): UIMenu {
     fun element(action: MenuAction): UIAction =
-        UIAction.actionWithTitle(
-            title = action.title,
-            image = UIImage.systemImageNamed(action.systemImage),
-            identifier = null,
-        ) { _ -> action.onClick() }.apply {
-            var attrs = 0uL
-            if (action.destructive) attrs = attrs or UIMenuElementAttributesDestructive
-            if (!action.enabled) attrs = attrs or UIMenuElementAttributesDisabled
-            attributes = attrs
-        }
+        UIAction
+            .actionWithTitle(
+                title = action.title,
+                image = UIImage.systemImageNamed(action.systemImage),
+                identifier = null,
+            ) { _ -> action.onClick() }
+            .apply {
+                var attrs = 0uL
+                if (action.destructive) attrs = attrs or UIMenuElementAttributesDestructive
+                if (!action.enabled) attrs = attrs or UIMenuElementAttributesDisabled
+                attributes = attrs
+            }
 
     val normal = actions.filterNot { it.destructive }.map(::element)
     val destructive = actions.filter { it.destructive }.map(::element)

@@ -19,24 +19,27 @@ import platform.Foundation.NSFileManager
 import platform.Foundation.NSUserDefaults
 import platform.Foundation.NSUserDomainMask
 
-actual val localPlatformModule: Module = module {
-    single<Settings> { NSUserDefaultsSettings(NSUserDefaults.standardUserDefaults) }
-    single<NotificationScheduler> { IosNotificationScheduler() }
+actual val localPlatformModule: Module =
+    module {
+        single<Settings> { NSUserDefaultsSettings(NSUserDefaults.standardUserDefaults) }
+        single<NotificationScheduler> { IosNotificationScheduler() }
 
-    single {
-        Room.databaseBuilder<LotteryDatabase>(name = documentPath("$LOTTERY_DATABASE_NAME.db"))
-            .setDriver(BundledSQLiteDriver())
-            .setQueryCoroutineContext(Dispatchers.Default)
-            .build()
-    }
+        single {
+            Room
+                .databaseBuilder<LotteryDatabase>(name = documentPath("$LOTTERY_DATABASE_NAME.db"))
+                .setDriver(BundledSQLiteDriver())
+                .setQueryCoroutineContext(Dispatchers.Default)
+                .build()
+        }
 
-    single {
-        Room.databaseBuilder<PensionLotteryDatabase>(name = documentPath("$PENSION_LOTTERY_DATABASE_NAME.db"))
-            .setDriver(BundledSQLiteDriver())
-            .setQueryCoroutineContext(Dispatchers.Default)
-            .build()
+        single {
+            Room
+                .databaseBuilder<PensionLotteryDatabase>(name = documentPath("$PENSION_LOTTERY_DATABASE_NAME.db"))
+                .setDriver(BundledSQLiteDriver())
+                .setQueryCoroutineContext(Dispatchers.Default)
+                .build()
+        }
     }
-}
 
 @OptIn(ExperimentalForeignApi::class)
 private fun documentPath(fileName: String): String {

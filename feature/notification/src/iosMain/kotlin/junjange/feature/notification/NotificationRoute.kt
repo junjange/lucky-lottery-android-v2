@@ -25,9 +25,7 @@ import platform.darwin.dispatch_get_main_queue
  */
 @OptIn(ExperimentalForeignApi::class)
 @Composable
-actual fun NotificationRoute(
-    viewModel: NotificationViewModel,
-) {
+actual fun NotificationRoute(viewModel: NotificationViewModel) {
     var showPermissionSettingsDialog by remember { mutableStateOf(false) }
 
     fun requestNotification(onGranted: () -> Unit) {
@@ -37,11 +35,15 @@ actual fun NotificationRoute(
                 when (settings?.authorizationStatus) {
                     UNAuthorizationStatusAuthorized,
                     UNAuthorizationStatusProvisional,
-                    -> onGranted()
+                    -> {
+                        onGranted()
+                    }
 
-                    UNAuthorizationStatusDenied -> showPermissionSettingsDialog = true
+                    UNAuthorizationStatusDenied -> {
+                        showPermissionSettingsDialog = true
+                    }
 
-                    else ->
+                    else -> {
                         center.requestAuthorizationWithOptions(
                             UNAuthorizationOptionAlert or UNAuthorizationOptionSound or UNAuthorizationOptionBadge,
                         ) { granted, _ ->
@@ -49,6 +51,7 @@ actual fun NotificationRoute(
                                 if (granted) onGranted() else showPermissionSettingsDialog = true
                             }
                         }
+                    }
                 }
             }
         }

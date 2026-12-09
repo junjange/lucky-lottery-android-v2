@@ -13,15 +13,16 @@ import junjange.core.local.datasource.PensionLotteryRoomDataSourceImpl
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
-val localDataSourceModule = module {
-    single<LotteryDao> { get<LotteryDatabase>().lotteryDao() }
-    single<PensionLotteryDao> { get<PensionLotteryDatabase>().pensionLotteryDao() }
-    single<LotteryRoomDataSource> { LotteryRoomDataSourceImpl(dao = get()) }
-    single<PensionLotteryRoomDataSource> { PensionLotteryRoomDataSourceImpl(dao = get()) }
-    single<NotificationLocalDataSource> {
-        NotificationLocalDataSourceImpl(settings = get(), scheduler = get())
+val localDataSourceModule =
+    module {
+        single<LotteryDao> { get<LotteryDatabase>().lotteryDao() }
+        single<PensionLotteryDao> { get<PensionLotteryDatabase>().pensionLotteryDao() }
+        single<LotteryRoomDataSource> { LotteryRoomDataSourceImpl(dao = get()) }
+        single<PensionLotteryRoomDataSource> { PensionLotteryRoomDataSourceImpl(dao = get()) }
+        single<NotificationLocalDataSource> {
+            NotificationLocalDataSourceImpl(settings = get(), scheduler = get())
+        }
     }
-}
 
 /**
  * Platform-provided dependencies for [localDataSourceModule]:

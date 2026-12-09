@@ -108,7 +108,12 @@ fun TopBarScaffold(
             title = {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold),
+                    style =
+                        MaterialTheme.typography.titleMedium.copy(
+                            fontSize = 17.sp,
+                            lineHeight = 22.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

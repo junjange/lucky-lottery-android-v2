@@ -73,9 +73,7 @@ object Routes {
 }
 
 @Composable
-fun LotteryNavHost(
-    onLaunchQrScanner: (() -> Unit)? = null,
-) {
+fun LotteryNavHost(onLaunchQrScanner: (() -> Unit)? = null) {
     val navController = rememberNavController()
 
     NavHost(navController = navController, startDestination = Routes.SPLASH) {
@@ -227,18 +225,20 @@ private fun MainTabs(
                     )
                 }
 
-                Tab.MY_NUMBER ->
+                Tab.MY_NUMBER -> {
                     MyNumberScreen(
                         viewModel = lifecycleViewModel<MyNumberViewModel>(),
                         initialPage = myNumberInitialPage,
                         onChromeHidden = { isChromeHidden = it },
                     )
+                }
 
-                Tab.RANDOM_NUMBER ->
+                Tab.RANDOM_NUMBER -> {
                     RandomNumberScreen(
                         viewModel = viewModel { RandomNumberViewModel() },
                         navigateRandomNumberGeneration = onNavigateToRandomGeneration,
                     )
+                }
 
                 Tab.SETTING -> {
                     val settingActions = junjange.feature.setting.rememberSettingActions()

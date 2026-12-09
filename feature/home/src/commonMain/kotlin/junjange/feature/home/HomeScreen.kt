@@ -32,8 +32,16 @@ import junjange.core.ui.component.LottoContent
 import junjange.core.ui.component.LottoLargeTitle
 import junjange.core.ui.component.StatusBarFade
 import junjange.core.ui.platform.PlatformAdBanner
-import junjange.feature.home.HomeContract.*
-import junjange.feature.home.resources.*
+import junjange.feature.home.HomeContract.Effect
+import junjange.feature.home.HomeContract.Event
+import junjange.feature.home.resources.Res
+import junjange.feature.home.resources.error_network_description
+import junjange.feature.home.resources.error_network_title
+import junjange.feature.home.resources.home_top_bar_title
+import junjange.feature.home.resources.ic_qr_code
+import junjange.feature.home.resources.lotto_number_not_found_message
+import junjange.feature.home.resources.pension_number_not_found_message
+import junjange.feature.home.resources.qr_scan_description
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -55,10 +63,11 @@ fun HomeScreen(
         viewModel.effect.collectLatest { effect ->
             when (effect) {
                 is Effect.ShowMessage -> {
-                    val message = when (effect.message) {
-                        HomeMessage.LOTTO_NUMBER_NOT_FOUND -> lottoNotFound
-                        HomeMessage.PENSION_NUMBER_NOT_FOUND -> pensionNotFound
-                    }
+                    val message =
+                        when (effect.message) {
+                            HomeMessage.LOTTO_NUMBER_NOT_FOUND -> lottoNotFound
+                            HomeMessage.PENSION_NUMBER_NOT_FOUND -> pensionNotFound
+                        }
                     snackbarHostState.showSnackbar(message)
                 }
             }

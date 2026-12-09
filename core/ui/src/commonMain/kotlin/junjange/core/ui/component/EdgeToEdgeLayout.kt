@@ -22,18 +22,19 @@ import androidx.compose.ui.Modifier
 fun EdgeToEdgeLayout(
     modifier: Modifier = Modifier,
     applySystemBarsPadding: Boolean = true,
-    content: @Composable BoxScope.() -> Unit
+    content: @Composable BoxScope.() -> Unit,
 ) {
     Box(
-        modifier = modifier
-            .fillMaxSize()
-            .then(
-                if (applySystemBarsPadding) {
-                    Modifier.windowInsetsPadding(WindowInsets.systemBars)
-                } else {
-                    Modifier
-                }
-            )
+        modifier =
+            modifier
+                .fillMaxSize()
+                .then(
+                    if (applySystemBarsPadding) {
+                        Modifier.windowInsetsPadding(WindowInsets.systemBars)
+                    } else {
+                        Modifier
+                    },
+                ),
     ) {
         content()
     }

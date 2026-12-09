@@ -46,7 +46,24 @@ import junjange.core.designsystem.theme.toLotteryColor
 import junjange.core.domain.model.LotteryNumbers
 import junjange.core.domain.model.LottoType
 import junjange.core.domain.model.PensionLotteryHome
-import junjange.core.ui.resources.*
+import junjange.core.ui.resources.Res
+import junjange.core.ui.resources.bonus_numbers_title
+import junjange.core.ui.resources.error_retry_button
+import junjange.core.ui.resources.first_prize_detail
+import junjange.core.ui.resources.first_prize_total
+import junjange.core.ui.resources.group_title
+import junjange.core.ui.resources.ic_chevron_left
+import junjange.core.ui.resources.ic_chevron_right
+import junjange.core.ui.resources.ic_plus
+import junjange.core.ui.resources.lottery_card_failed
+import junjange.core.ui.resources.lotto_645_title
+import junjange.core.ui.resources.lotto_720_title
+import junjange.core.ui.resources.next_round
+import junjange.core.ui.resources.pension_bonus_group_all
+import junjange.core.ui.resources.previous_round
+import junjange.core.ui.resources.round_unannounced
+import junjange.core.ui.resources.round_with_date
+import junjange.core.ui.resources.winning_numbers_title
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -573,7 +590,11 @@ fun Long.formatPrizeAmount(): String {
 }
 
 private fun Long.withComma(): String =
-    toString().reversed().chunked(3).joinToString(",").reversed()
+    toString()
+        .reversed()
+        .chunked(3)
+        .joinToString(",")
+        .reversed()
 
 /** 6/45 골격의 볼 수. 당첨번호 여섯 개 + 보너스. */
 private const val LOTTO_SKELETON_BALLS = 7

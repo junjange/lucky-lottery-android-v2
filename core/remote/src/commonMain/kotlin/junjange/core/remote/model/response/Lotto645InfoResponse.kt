@@ -1,9 +1,8 @@
 package junjange.core.remote.model.response
 
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.SerialName
-
 import junjange.core.data.model.remote.LottoEntity
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 /**
  * 로또 645 당첨 정보 API 응답 모델

@@ -46,12 +46,13 @@ import junjange.shared.di.lifecycleViewModel
 import org.koin.core.parameter.parametersOf
 import platform.UIKit.UIViewController
 
+// iOS SwiftUI 셸(TabView/NavigationStack, Liquid Glass)이 embed하는 화면 단위
+// ComposeUIViewController 팩토리. 탭/내비게이션 셸은 Swift가 담당하고,
+// 콘텐츠는 commonMain의 Compose 화면을 그대로 사용한다.
+
 /**
- * iOS SwiftUI 셸(TabView/NavigationStack, Liquid Glass)이 embed하는 화면 단위
- * ComposeUIViewController 팩토리. 탭/내비게이션 셸은 Swift가 담당하고,
- * 콘텐츠는 commonMain의 Compose 화면을 그대로 사용한다.
- */
-/**
+ * 화면 하나를 담는 컨트롤러. 테마와 ViewModel 저장소를 씌운다.
+ *
  * @param isTab 탭 화면인지. 탭 화면은 SwiftUI 탭 바 밑까지 그리고, 바 높이를 [LocalTabBarSpace]로 넘겨
  *   스크롤 안쪽 여백으로 쓰게 한다(템플릿 docs/DESIGN.md 4장 iOS). 예전에는 화면 전체를 바 높이만큼
  *   줄여서 내용이 바 위에서 뚝 끊겼다. 탭 밖 화면(랜덤 생성)은 아래 버튼이 직접 안전 영역을 비운다.

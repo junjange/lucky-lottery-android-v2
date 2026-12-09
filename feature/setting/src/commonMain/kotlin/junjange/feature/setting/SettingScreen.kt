@@ -77,46 +77,46 @@ fun SettingScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState()),
-        ) {
-            // 탭 루트라 큰 제목을 쓴다. 목록과 함께 스크롤되어 올라간다.
-            LottoLargeTitle(title = stringResource(Res.string.setting))
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+            ) {
+                // 탭 루트라 큰 제목을 쓴다. 목록과 함께 스크롤되어 올라간다.
+                LottoLargeTitle(title = stringResource(Res.string.setting))
 
-            SettingSectionLabel(text = stringResource(Res.string.setting_section_notification))
-            notificationSection()
+                SettingSectionLabel(text = stringResource(Res.string.setting_section_notification))
+                notificationSection()
 
-            SettingSectionLabel(text = stringResource(Res.string.setting_section_info))
-            // 지금 쓰는 앱이 몇 버전인지가 방침보다 먼저 궁금해지는 정보라 위에 둔다.
-            ListItem(
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                headlineContent = { Text(text = stringResource(Res.string.version_info)) },
-                // 누를 수 없는 항목이라 화살표를 두지 않는다. 값만 오른쪽에 보인다.
-                trailingContent = {
-                    Text(
-                        text = versionName,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                },
-            )
-            SettingExternalLinkItem(
-                text = stringResource(Res.string.privacy_policy),
-                onClick = { viewModel.onClickedPrivacyPolicy() },
-            )
-            // 리뷰도 앱 밖으로 나가는 것이라 '정보'와 같은 묶음에 둔다. 예전에는 '문의'라는
-            // 묶음을 따로 뒀는데, 문의가 아니라 스토어 리뷰인 데다 항목이 하나뿐이라
-            // 라벨 하나를 위해 24dp를 쓰고 있었다.
-            SettingExternalLinkItem(
-                text = stringResource(Res.string.review_app),
-                onClick = { viewModel.onClickedReview() },
-            )
+                SettingSectionLabel(text = stringResource(Res.string.setting_section_info))
+                // 지금 쓰는 앱이 몇 버전인지가 방침보다 먼저 궁금해지는 정보라 위에 둔다.
+                ListItem(
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    headlineContent = { Text(text = stringResource(Res.string.version_info)) },
+                    // 누를 수 없는 항목이라 화살표를 두지 않는다. 값만 오른쪽에 보인다.
+                    trailingContent = {
+                        Text(
+                            text = versionName,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    },
+                )
+                SettingExternalLinkItem(
+                    text = stringResource(Res.string.privacy_policy),
+                    onClick = { viewModel.onClickedPrivacyPolicy() },
+                )
+                // 리뷰도 앱 밖으로 나가는 것이라 '정보'와 같은 묶음에 둔다. 예전에는 '문의'라는
+                // 묶음을 따로 뒀는데, 문의가 아니라 스토어 리뷰인 데다 항목이 하나뿐이라
+                // 라벨 하나를 위해 24dp를 쓰고 있었다.
+                SettingExternalLinkItem(
+                    text = stringResource(Res.string.review_app),
+                    onClick = { viewModel.onClickedReview() },
+                )
 
-            Spacer(modifier = Modifier.height(LottoSpacing.xl + LocalTabBarSpace.current))
-        }
+                Spacer(modifier = Modifier.height(LottoSpacing.xl + LocalTabBarSpace.current))
+            }
             StatusBarFade(modifier = Modifier.align(Alignment.TopCenter))
         }
     }

@@ -19,12 +19,13 @@ private const val DIGITS1 = "digits1.traineddata"
 private const val DIGITS_COMMA = "digits_comma.traineddata"
 private const val DIGITS_LAYER = "digits_layer.traineddata"
 
-actual val ocrModule: Module = module {
-    single<OcrService> {
-        val context = androidContext()
-        AndroidOcrService(createTesseract = { createTesseract(context) })
+actual val ocrModule: Module =
+    module {
+        single<OcrService> {
+            val context = androidContext()
+            AndroidOcrService(createTesseract = { createTesseract(context) })
+        }
     }
-}
 
 /** Runs on a background thread, on the first recognition. See [AndroidOcrService]. */
 private fun createTesseract(context: Context): TessBaseAPI {

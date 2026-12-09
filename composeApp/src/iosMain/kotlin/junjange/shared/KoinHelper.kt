@@ -17,22 +17,23 @@ import org.koin.dsl.module
 import kotlin.experimental.ExperimentalNativeApi
 import kotlin.native.Platform
 
-private val iosViewModelModule = module {
-    factory { SplashViewModel() }
-    factory { HomeViewModel(get(), get(), get(), get()) }
-    factory { SettingViewModel() }
-    factory { RandomNumberViewModel() }
-    factory { NotificationViewModel(get(), get(), get()) }
-    factory { params ->
-        RandomNumberGenerationViewModel(
-            SavedStateHandle(mapOf("lottoType" to params.getOrNull<String>())),
-            get(),
-            get(),
-            get(),
-            get(),
-        )
+private val iosViewModelModule =
+    module {
+        factory { SplashViewModel() }
+        factory { HomeViewModel(get(), get(), get(), get()) }
+        factory { SettingViewModel() }
+        factory { RandomNumberViewModel() }
+        factory { NotificationViewModel(get(), get(), get()) }
+        factory { params ->
+            RandomNumberGenerationViewModel(
+                SavedStateHandle(mapOf("lottoType" to params.getOrNull<String>())),
+                get(),
+                get(),
+                get(),
+                get(),
+            )
+        }
     }
-}
 
 @OptIn(ExperimentalNativeApi::class)
 fun startKoinApp() {

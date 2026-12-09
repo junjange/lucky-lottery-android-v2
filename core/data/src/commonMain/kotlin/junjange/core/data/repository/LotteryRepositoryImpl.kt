@@ -22,7 +22,6 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
 
 internal class LotteryRepositoryImpl
-    
     constructor(
         private val lotteryDataSource: LotteryDataSource,
         private val lotteryRoomDataSource: LotteryRoomDataSource,

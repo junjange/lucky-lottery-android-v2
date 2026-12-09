@@ -46,7 +46,11 @@ fun pensionRank(
 ): String {
     if (digits == winningDigits) return if (group == winningGroup) "FIRST" else "SECOND"
     val trailing =
-        digits.reversed().zip(winningDigits.reversed()).takeWhile { (mine, win) -> mine == win }.size
+        digits
+            .reversed()
+            .zip(winningDigits.reversed())
+            .takeWhile { (mine, win) -> mine == win }
+            .size
     return when (trailing) {
         5 -> "THIRD"
         4 -> "FOURTH"

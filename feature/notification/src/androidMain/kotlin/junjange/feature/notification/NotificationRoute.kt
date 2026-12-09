@@ -29,9 +29,7 @@ private enum class NotificationType {
  * NotificationSection의 Android 래퍼 — POST_NOTIFICATIONS 런타임 권한 처리를 담당한다.
  */
 @Composable
-actual fun NotificationRoute(
-    viewModel: NotificationViewModel,
-) {
+actual fun NotificationRoute(viewModel: NotificationViewModel) {
     val context = LocalContext.current
     val activity = LocalActivity.current
 
@@ -44,8 +42,14 @@ actual fun NotificationRoute(
         ) { isGranted ->
             if (isGranted) {
                 when (pendingNotificationType) {
-                    NotificationType.LOTTO -> viewModel.setLottoNotification(true)
-                    NotificationType.PENSION_LOTTO -> viewModel.setPensionLottoNotification(true)
+                    NotificationType.LOTTO -> {
+                        viewModel.setLottoNotification(true)
+                    }
+
+                    NotificationType.PENSION_LOTTO -> {
+                        viewModel.setPensionLottoNotification(true)
+                    }
+
                     null -> {}
                 }
             } else if (!shouldShowPermissionRationale(activity)) {

@@ -2,8 +2,8 @@ package junjange.core.data.repository
 
 import junjange.core.data.datasource.LotteryDataSource
 import junjange.core.data.datasource.PensionLotteryRoomDataSource
-import junjange.core.data.mapper.toBonusCorrectNumbers
 import junjange.core.data.mapper.pensionRank
+import junjange.core.data.mapper.toBonusCorrectNumbers
 import junjange.core.data.mapper.toCorrectNumbers
 import junjange.core.data.mapper.toDomain
 import junjange.core.data.mapper.toWinningPensionLotteryBonusNumbers
@@ -24,7 +24,6 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
 
 internal class PensionLotteryRepositoryImpl
-    
     constructor(
         private val lotteryDataSource: LotteryDataSource,
         private val pensionLotteryRoomDataSource: PensionLotteryRoomDataSource,

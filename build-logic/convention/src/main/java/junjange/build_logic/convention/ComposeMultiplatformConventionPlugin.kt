@@ -24,9 +24,19 @@ class ComposeMultiplatformConventionPlugin : Plugin<Project> {
             val libs = extensions.getByType(VersionCatalogsExtension::class.java).named("libs")
 
             extensions.configure<LibraryExtension> {
-                compileSdk = libs.findVersion("compile-sdk").get().toString().toInt()
+                compileSdk =
+                    libs
+                        .findVersion("compile-sdk")
+                        .get()
+                        .toString()
+                        .toInt()
                 defaultConfig {
-                    minSdk = libs.findVersion("min-sdk").get().toString().toInt()
+                    minSdk =
+                        libs
+                            .findVersion("min-sdk")
+                            .get()
+                            .toString()
+                            .toInt()
                 }
                 compileOptions {
                     sourceCompatibility = JavaVersion.VERSION_1_8

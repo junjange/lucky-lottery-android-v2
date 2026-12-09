@@ -30,7 +30,6 @@ import org.koin.dsl.module
 class App :
     Application(),
     Configuration.Provider {
-
     override fun onCreate() {
         super.onCreate()
 
@@ -44,7 +43,6 @@ class App :
                 // App modules
                 appModule,
                 module { single { RemoteConfig(logHttp = BuildConfig.DEBUG) } },
-
                 // Core modules
                 localPlatformModule,
                 localDataSourceModule,
@@ -52,10 +50,8 @@ class App :
                 remoteDataSourceModule,
                 repositoryModule,
                 useCaseModule,
-
                 // Other core modules
                 ocrModule,
-
                 // Feature ViewModels
                 homeViewModelModule,
                 myNumberViewModelModule,

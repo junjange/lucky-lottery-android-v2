@@ -47,8 +47,21 @@ import junjange.core.ui.component.LottoBallPlaceholder
 import junjange.core.ui.component.LottoGroupChip
 import junjange.core.ui.component.LottoPensionBalls
 import junjange.core.ui.platform.PlatformAdBanner
-import junjange.feature.randomnumbergeneration.RandomNumberGenerationContract.*
-import junjange.feature.randomnumbergeneration.resources.*
+import junjange.feature.randomnumbergeneration.RandomNumberGenerationContract.Effect
+import junjange.feature.randomnumbergeneration.RandomNumberGenerationContract.Event
+import junjange.feature.randomnumbergeneration.RandomNumberGenerationContract.State
+import junjange.feature.randomnumbergeneration.resources.Res
+import junjange.feature.randomnumbergeneration.resources.action_check_number
+import junjange.feature.randomnumbergeneration.resources.ic_random_poster
+import junjange.feature.randomnumbergeneration.resources.lotto_645_random_title
+import junjange.feature.randomnumbergeneration.resources.lotto_720_random_title
+import junjange.feature.randomnumbergeneration.resources.lotto_number_submitted
+import junjange.feature.randomnumbergeneration.resources.pension_lottery_number_submitted
+import junjange.feature.randomnumbergeneration.resources.random_generate
+import junjange.feature.randomnumbergeneration.resources.random_generate_failed
+import junjange.feature.randomnumbergeneration.resources.random_regenerate
+import junjange.feature.randomnumbergeneration.resources.random_save_failed
+import junjange.feature.randomnumbergeneration.resources.save_title
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -75,16 +88,29 @@ fun RandomNumberGenerationScreen(
     LaunchedEffect(Unit) {
         viewModel.effect.collectLatest { effect ->
             when (effect) {
-                is Effect.Finish -> onBack()
-                is Effect.ShowMessage ->
+                is Effect.Finish -> {
+                    onBack()
+                }
+
+                is Effect.ShowMessage -> {
                     when (effect.message) {
-                        RandomNumberGenerationMessage.LOTTERY_NUMBER_SAVED ->
+                        RandomNumberGenerationMessage.LOTTERY_NUMBER_SAVED -> {
                             showSavedSnackbar(snackbarHostState, lottoSubmittedMsg, checkNumberLabel) { navigateToMain("0") }
-                        RandomNumberGenerationMessage.PENSION_LOTTERY_SAVED ->
+                        }
+
+                        RandomNumberGenerationMessage.PENSION_LOTTERY_SAVED -> {
                             showSavedSnackbar(snackbarHostState, pensionSubmittedMsg, checkNumberLabel) { navigateToMain("1") }
-                        RandomNumberGenerationMessage.SAVE_FAILED -> snackbarHostState.showSnackbar(saveFailedMsg)
-                        RandomNumberGenerationMessage.GENERATE_FAILED -> snackbarHostState.showSnackbar(generateFailedMsg)
+                        }
+
+                        RandomNumberGenerationMessage.SAVE_FAILED -> {
+                            snackbarHostState.showSnackbar(saveFailedMsg)
+                        }
+
+                        RandomNumberGenerationMessage.GENERATE_FAILED -> {
+                            snackbarHostState.showSnackbar(generateFailedMsg)
+                        }
                     }
+                }
             }
         }
     }

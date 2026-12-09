@@ -18,32 +18,35 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
-actual val localPlatformModule: Module = module {
-    single<Settings> {
-        SharedPreferencesSettings(PreferenceManager.getDefaultSharedPreferences(androidContext()))
-    }
+actual val localPlatformModule: Module =
+    module {
+        single<Settings> {
+            SharedPreferencesSettings(PreferenceManager.getDefaultSharedPreferences(androidContext()))
+        }
 
-    single { WorkManager.getInstance(androidContext()) }
-    single<NotificationScheduler> { AndroidNotificationScheduler(workManager = get()) }
-    single { LottoNotificationManager(androidContext(), get()) }
+        single { WorkManager.getInstance(androidContext()) }
+        single<NotificationScheduler> { AndroidNotificationScheduler(workManager = get()) }
+        single { LottoNotificationManager(androidContext(), get()) }
 
-    single {
-        val context = androidContext().applicationContext
-        Room.databaseBuilder<LotteryDatabase>(
-            context = context,
-            name = context.getDatabasePath(LOTTERY_DATABASE_NAME).absolutePath,
-        ).setDriver(BundledSQLiteDriver())
-            .setQueryCoroutineContext(Dispatchers.IO)
-            .build()
-    }
+        single {
+            val context = androidContext().applicationContext
+            Room
+                .databaseBuilder<LotteryDatabase>(
+                    context = context,
+                    name = context.getDatabasePath(LOTTERY_DATABASE_NAME).absolutePath,
+                ).setDriver(BundledSQLiteDriver())
+                .setQueryCoroutineContext(Dispatchers.IO)
+                .build()
+        }
 
-    single {
-        val context = androidContext().applicationContext
-        Room.databaseBuilder<PensionLotteryDatabase>(
-            context = context,
-            name = context.getDatabasePath(PENSION_LOTTERY_DATABASE_NAME).absolutePath,
-        ).setDriver(BundledSQLiteDriver())
-            .setQueryCoroutineContext(Dispatchers.IO)
-            .build()
+        single {
+            val context = androidContext().applicationContext
+            Room
+                .databaseBuilder<PensionLotteryDatabase>(
+                    context = context,
+                    name = context.getDatabasePath(PENSION_LOTTERY_DATABASE_NAME).absolutePath,
+                ).setDriver(BundledSQLiteDriver())
+                .setQueryCoroutineContext(Dispatchers.IO)
+                .build()
+        }
     }
-}

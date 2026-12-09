@@ -34,10 +34,10 @@ import org.koin.test.verify.verify
  * verify()가 서드파티 생성자에서 오탐하는 타입들.
  */
 class KoinModulesTest : KoinTest {
-
     @After
     fun tearDown() {
-        org.koin.core.context.stopKoin()
+        org.koin.core.context
+            .stopKoin()
     }
 
     @OptIn(KoinExperimentalAPI::class)

@@ -24,126 +24,126 @@ class HomeViewModel(
     private val getLotteryUseCase: GetLotteryUseCase,
     private val getPensionLotteryUseCase: GetPensionLotteryUseCase,
 ) : BaseViewModel() {
-        private val _state = MutableStateFlow(State())
-        val state: StateFlow<State> = _state.asStateFlow()
+    private val _state = MutableStateFlow(State())
+    val state: StateFlow<State> = _state.asStateFlow()
 
-        private val _effect = Channel<Effect>(Channel.BUFFERED)
-        val effect = _effect.receiveAsFlow()
+    private val _effect = Channel<Effect>(Channel.BUFFERED)
+    val effect = _effect.receiveAsFlow()
 
-        private var requestedLotteryRound: Int? = null
-        private var requestedPensionRound: Int? = null
-        private var lotteryJob: Job? = null
-        private var pensionJob: Job? = null
+    private var requestedLotteryRound: Int? = null
+    private var requestedPensionRound: Int? = null
+    private var lotteryJob: Job? = null
+    private var pensionJob: Job? = null
 
-        init {
-            refreshLottery()
-        }
+    init {
+        refreshLottery()
+    }
 
-        fun event(event: Event) {
-            when (event) {
-                is Event.Refresh -> refreshLottery()
-                is Event.ChangeLottery -> changeLottery(offset = event.offset)
-                is Event.ChangePensionLottery -> changePensionLottery(offset = event.offset)
-            }
-        }
-
-        private fun refreshLottery() {
-            launch {
-                loading(true)
-                setError(false)
-                _state.update { it.copy(isLotteryFailed = false, isPensionFailed = false) }
-                val lotteryDeferred = async { fetchLatestLotteryRound() }
-                val pensionDeferred = async { fetchLatestPensionLotteryRound() }
-
-                val results = awaitAll(lotteryDeferred, pensionDeferred)
-                // 둘 다 실패면 전체 오류 화면, 하나만 실패면 그 카드만 '다시 시도'를 보인다.
-                // 예전에는 하나만 실패하면 그 카드가 스켈레톤으로 계속 남고 안내가 없었다.
-                val hasError = results.all { !it }
-                _state.update { it.copy(isLotteryFailed = !results[0], isPensionFailed = !results[1]) }
-
-                loading(false)
-                setError(hasError)
-            }
-        }
-
-        private suspend fun fetchLatestLotteryRound(): Boolean {
-            val round = getLotteryRoundUseCase().getOrNull() ?: return false
-            _state.update { it.copy(latestLotteryRound = round) }
-            return fetchLotteryNumbers(round)
-        }
-
-        private suspend fun fetchLatestPensionLotteryRound(): Boolean {
-            val round = getPensionLotteryRoundUseCase().getOrNull() ?: return false
-            _state.update { it.copy(latestPensionLotteryRound = round) }
-            return fetchPensionLotteryNumbers(round)
-        }
-
-        private suspend fun fetchLotteryNumbers(round: Int): Boolean =
-            getLotteryUseCase(round)
-                .onSuccess { numbers ->
-                    _state.update {
-                        it.copy(
-                            lotteryNumbers = numbers,
-                            lotteryRound = round,
-                        )
-                    }
-                }.onFailure {
-                    _effect.send(Effect.ShowMessage(HomeMessage.LOTTO_NUMBER_NOT_FOUND))
-                }.isSuccess
-
-        private suspend fun fetchPensionLotteryNumbers(round: Int): Boolean =
-            getPensionLotteryUseCase(round)
-                .onSuccess { numbers ->
-                    _state.update {
-                        it.copy(
-                            pensionLotteryHome = numbers,
-                            pensionLotteryRound = round,
-                        )
-                    }
-                }.onFailure {
-                    _effect.send(Effect.ShowMessage(HomeMessage.PENSION_NUMBER_NOT_FOUND))
-                }.isSuccess
-
-        /**
-         * 회차 이동. 응답을 기다리지 않고 연달아 눌러도 누른 만큼 이동하도록, 요청한 회차를 따로 들고
-         * 이전 요청은 취소한다. 예전에는 응답 전의 회차에서 다시 계산해 같은 회차를 두 번 부르거나,
-         * 응답 순서가 뒤바뀌면 마지막에 누른 것과 다른 회차가 남았다.
-         */
-        private fun changeLottery(offset: Int) {
-            val from = requestedLotteryRound ?: state.value.lotteryRound
-            val target = (from + offset).coerceIn(1, state.value.latestLotteryRound.coerceAtLeast(1))
-            if (target == from) return
-            requestedLotteryRound = target
-            lotteryJob?.cancel()
-            lotteryJob =
-                launch {
-                    fetchLotteryNumbers(target)
-                    requestedLotteryRound = null
-                }
-        }
-
-        private fun changePensionLottery(offset: Int) {
-            val from = requestedPensionRound ?: state.value.pensionLotteryRound
-            val target = (from + offset).coerceIn(1, state.value.latestPensionLotteryRound.coerceAtLeast(1))
-            if (target == from) return
-            requestedPensionRound = target
-            pensionJob?.cancel()
-            pensionJob =
-                launch {
-                    fetchPensionLotteryNumbers(target)
-                    requestedPensionRound = null
-                }
-        }
-
-        private fun loading(isLoading: Boolean) {
-            _state.update { state ->
-                state.copy(isLoading = isLoading)
-            }
-        }
-
-        private fun setError(isError: Boolean) {
-            _state.update { state ->
-                state.copy(isError = isError)
-            }
+    fun event(event: Event) {
+        when (event) {
+            is Event.Refresh -> refreshLottery()
+            is Event.ChangeLottery -> changeLottery(offset = event.offset)
+            is Event.ChangePensionLottery -> changePensionLottery(offset = event.offset)
         }
     }
+
+    private fun refreshLottery() {
+        launch {
+            loading(true)
+            setError(false)
+            _state.update { it.copy(isLotteryFailed = false, isPensionFailed = false) }
+            val lotteryDeferred = async { fetchLatestLotteryRound() }
+            val pensionDeferred = async { fetchLatestPensionLotteryRound() }
+
+            val results = awaitAll(lotteryDeferred, pensionDeferred)
+            // 둘 다 실패면 전체 오류 화면, 하나만 실패면 그 카드만 '다시 시도'를 보인다.
+            // 예전에는 하나만 실패하면 그 카드가 스켈레톤으로 계속 남고 안내가 없었다.
+            val hasError = results.all { !it }
+            _state.update { it.copy(isLotteryFailed = !results[0], isPensionFailed = !results[1]) }
+
+            loading(false)
+            setError(hasError)
+        }
+    }
+
+    private suspend fun fetchLatestLotteryRound(): Boolean {
+        val round = getLotteryRoundUseCase().getOrNull() ?: return false
+        _state.update { it.copy(latestLotteryRound = round) }
+        return fetchLotteryNumbers(round)
+    }
+
+    private suspend fun fetchLatestPensionLotteryRound(): Boolean {
+        val round = getPensionLotteryRoundUseCase().getOrNull() ?: return false
+        _state.update { it.copy(latestPensionLotteryRound = round) }
+        return fetchPensionLotteryNumbers(round)
+    }
+
+    private suspend fun fetchLotteryNumbers(round: Int): Boolean =
+        getLotteryUseCase(round)
+            .onSuccess { numbers ->
+                _state.update {
+                    it.copy(
+                        lotteryNumbers = numbers,
+                        lotteryRound = round,
+                    )
+                }
+            }.onFailure {
+                _effect.send(Effect.ShowMessage(HomeMessage.LOTTO_NUMBER_NOT_FOUND))
+            }.isSuccess
+
+    private suspend fun fetchPensionLotteryNumbers(round: Int): Boolean =
+        getPensionLotteryUseCase(round)
+            .onSuccess { numbers ->
+                _state.update {
+                    it.copy(
+                        pensionLotteryHome = numbers,
+                        pensionLotteryRound = round,
+                    )
+                }
+            }.onFailure {
+                _effect.send(Effect.ShowMessage(HomeMessage.PENSION_NUMBER_NOT_FOUND))
+            }.isSuccess
+
+    /**
+     * 회차 이동. 응답을 기다리지 않고 연달아 눌러도 누른 만큼 이동하도록, 요청한 회차를 따로 들고
+     * 이전 요청은 취소한다. 예전에는 응답 전의 회차에서 다시 계산해 같은 회차를 두 번 부르거나,
+     * 응답 순서가 뒤바뀌면 마지막에 누른 것과 다른 회차가 남았다.
+     */
+    private fun changeLottery(offset: Int) {
+        val from = requestedLotteryRound ?: state.value.lotteryRound
+        val target = (from + offset).coerceIn(1, state.value.latestLotteryRound.coerceAtLeast(1))
+        if (target == from) return
+        requestedLotteryRound = target
+        lotteryJob?.cancel()
+        lotteryJob =
+            launch {
+                fetchLotteryNumbers(target)
+                requestedLotteryRound = null
+            }
+    }
+
+    private fun changePensionLottery(offset: Int) {
+        val from = requestedPensionRound ?: state.value.pensionLotteryRound
+        val target = (from + offset).coerceIn(1, state.value.latestPensionLotteryRound.coerceAtLeast(1))
+        if (target == from) return
+        requestedPensionRound = target
+        pensionJob?.cancel()
+        pensionJob =
+            launch {
+                fetchPensionLotteryNumbers(target)
+                requestedPensionRound = null
+            }
+    }
+
+    private fun loading(isLoading: Boolean) {
+        _state.update { state ->
+            state.copy(isLoading = isLoading)
+        }
+    }
+
+    private fun setError(isError: Boolean) {
+        _state.update { state ->
+            state.copy(isError = isError)
+        }
+    }
+}

@@ -10,8 +10,13 @@ import junjange.core.domain.usecase.LoadLotteryRoundsUseCase
 import junjange.core.domain.usecase.LoadPensionLotteryRoundsUseCase
 import junjange.core.ocr.service.OcrService
 import junjange.core.ui.base.BaseViewModel
-import junjange.feature.mynumber.MyNumberContract.*
+import junjange.feature.mynumber.MyNumberContract.Effect
 import junjange.feature.mynumber.MyNumberContract.Effect.NavigateToGallery
+import junjange.feature.mynumber.MyNumberContract.Event
+import junjange.feature.mynumber.MyNumberContract.PageLoadState
+import junjange.feature.mynumber.MyNumberContract.PagedContent
+import junjange.feature.mynumber.MyNumberContract.State
+import junjange.feature.mynumber.MyNumberContract.UserRoundId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow

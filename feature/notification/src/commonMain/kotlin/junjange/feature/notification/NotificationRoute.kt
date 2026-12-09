@@ -7,6 +7,4 @@ import androidx.compose.runtime.Composable
  * Android: POST_NOTIFICATIONS 런타임 권한, iOS: UNUserNotificationCenter 인가.
  */
 @Composable
-expect fun NotificationRoute(
-    viewModel: NotificationViewModel,
-)
+expect fun NotificationRoute(viewModel: NotificationViewModel)

@@ -105,8 +105,22 @@ import junjange.core.ui.component.NumberActionFab
 import junjange.core.ui.component.PensionLotteryNumberEntry
 import junjange.core.ui.component.lotteryRoundSubtitle
 import junjange.core.ui.component.pensionBallColors
-import junjange.feature.mynumber.MyNumberContract.Effect.*
-import junjange.feature.mynumber.MyNumberContract.Event.*
+import junjange.feature.mynumber.MyNumberContract.Effect.NavigateToGallery
+import junjange.feature.mynumber.MyNumberContract.Effect.ShowMessage
+import junjange.feature.mynumber.MyNumberContract.Event.DeleteAllLottery
+import junjange.feature.mynumber.MyNumberContract.Event.DeleteAllPensionLottery
+import junjange.feature.mynumber.MyNumberContract.Event.DeleteLottery
+import junjange.feature.mynumber.MyNumberContract.Event.DeletePensionLottery
+import junjange.feature.mynumber.MyNumberContract.Event.InsertLotteries
+import junjange.feature.mynumber.MyNumberContract.Event.InsertPensionLotteries
+import junjange.feature.mynumber.MyNumberContract.Event.LoadMoreLottery
+import junjange.feature.mynumber.MyNumberContract.Event.LoadMorePensionLottery
+import junjange.feature.mynumber.MyNumberContract.Event.LottoTextOfImage
+import junjange.feature.mynumber.MyNumberContract.Event.PensionLottoTextOfImage
+import junjange.feature.mynumber.MyNumberContract.Event.PickedImage
+import junjange.feature.mynumber.MyNumberContract.Event.RefreshLottery
+import junjange.feature.mynumber.MyNumberContract.Event.RefreshPensionLottery
+import junjange.feature.mynumber.MyNumberContract.Event.ShowDialog
 import junjange.feature.mynumber.MyNumberContract.PageLoadState
 import junjange.feature.mynumber.MyNumberContract.PagedContent
 import junjange.feature.mynumber.MyNumberContract.UserRoundId
@@ -140,13 +154,14 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
+// BackHandler는 실험 API라 OptIn이 필요하다. NavigationEventHandler로 옮길 때 함께 지운다.
+
 /**
  * @param onChromeHidden 하단 탭 바를 감출지 셸에 알린다. 하단 내비게이션은 Android는 상위 Scaffold,
  *   iOS는 SwiftUI TabView가 들고 있어 이 화면이 직접 치울 수 없다. 삭제 모드에서는 하단이
  *   삭제 버튼 하나만 남아야 하고, 번호를 담는 화면은 전체 화면이라 탭 바가 함께 사라져야 한다.
+ * @param openEntry 번호 담기 화면을 셸이 띄울 때(iOS 시스템 전체 화면). null이면 이 화면 위에 덮는다(Android).
  */
-// BackHandler는 실험 API이고 NavigationEventHandler로 대체될 예정이지만, 이 버전에는 아직
-// 대체 API가 들어와 있지 않다. 교체 시점에 이 OptIn을 함께 지운다.
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun MyNumberScreen(
@@ -219,7 +234,10 @@ fun MyNumberScreen(
     LaunchedEffect(Unit) {
         viewModel.effect.collectLatest { effect ->
             when (effect) {
-                is NavigateToGallery -> launchImagePicker()
+                is NavigateToGallery -> {
+                    launchImagePicker()
+                }
+
                 is ShowMessage -> {
                     val message =
                         when (effect.message) {
@@ -671,7 +689,7 @@ fun MyNumberContent(
                 userScrollEnabled = !isDeleteMode,
             ) { page ->
                 when (page) {
-                    0 ->
+                    0 -> {
                         MyLotteryContent(
                             contents = lotteryContent,
                             isDeleteMode = isDeleteMode,
@@ -683,8 +701,9 @@ fun MyNumberContent(
                             onLoadMore = onLoadMoreLottery,
                             checkedLottery = checkedLottery,
                         )
+                    }
 
-                    1 ->
+                    1 -> {
                         MyPensionLotteryContent(
                             contents = pensionLotteryContent,
                             isDeleteMode = isDeleteMode,
@@ -696,6 +715,7 @@ fun MyNumberContent(
                             onLoadMore = onLoadMorePensionLottery,
                             checkedPensionLottery = checkedPensionLottery,
                         )
+                    }
                 }
             }
         }
@@ -1088,9 +1108,9 @@ private fun SavedNumberRow(
     onCheckedChange: () -> Unit,
     balls: @Composable RowScope.() -> Unit,
 ) {
+    // 고른 줄의 배경이 둥근 모서리를 넘지 않게 자른다.
     Surface(
         modifier =
-            // 고른 줄의 배경이 둥근 모서리를 넘지 않게 자른다.
             Modifier.fillMaxWidth().clip(LottoShapes.small).then(
                 if (isDeleteMode) {
                     Modifier.toggleable(

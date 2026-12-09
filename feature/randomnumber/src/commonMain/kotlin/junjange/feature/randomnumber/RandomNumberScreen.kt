@@ -33,7 +33,8 @@ import junjange.core.domain.model.LottoType
 import junjange.core.ui.component.LocalTabBarSpace
 import junjange.core.ui.component.LottoLargeTitle
 import junjange.core.ui.component.StatusBarFade
-import junjange.feature.randomnumber.RandomNumberContract.*
+import junjange.feature.randomnumber.RandomNumberContract.Effect
+import junjange.feature.randomnumber.RandomNumberContract.Event
 import junjange.feature.randomnumber.resources.Res
 import junjange.feature.randomnumber.resources.ic_lotto645_random
 import junjange.feature.randomnumber.resources.ic_lotto720_random
@@ -77,40 +78,40 @@ fun RandomNumberScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-        // 글자를 크게 키운 기기에서 카드가 화면을 넘을 수 있어 스크롤되게 둔다.
-        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            // 탭 루트라 큰 제목을 쓴다. 뒤로 가기가 있는 번호 생성 화면은 M3 앱바를 그대로 둔다.
-            LottoLargeTitle(title = stringResource(Res.string.random_number_generation))
+            // 글자를 크게 키운 기기에서 카드가 화면을 넘을 수 있어 스크롤되게 둔다.
+            Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                // 탭 루트라 큰 제목을 쓴다. 뒤로 가기가 있는 번호 생성 화면은 M3 앱바를 그대로 둔다.
+                LottoLargeTitle(title = stringResource(Res.string.random_number_generation))
 
-            Column(
-                modifier =
-                    Modifier
-                        // 다른 화면과 같은 좌우 여백을 쓴다. 예전에는 8dp가 두 겹으로 16dp였고
-                        // 탭을 옮길 때마다 좌우가 흔들렸다.
-                        .padding(horizontal = LottoSpacing.screenHorizontal),
-                verticalArrangement = Arrangement.spacedBy(LottoSpacing.md),
-            ) {
-                Text(
-                    text = stringResource(Res.string.random_number_guide),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Column(
+                    modifier =
+                        Modifier
+                            // 다른 화면과 같은 좌우 여백을 쓴다. 예전에는 8dp가 두 겹으로 16dp였고
+                            // 탭을 옮길 때마다 좌우가 흔들렸다.
+                            .padding(horizontal = LottoSpacing.screenHorizontal),
+                    verticalArrangement = Arrangement.spacedBy(LottoSpacing.md),
+                ) {
+                    Text(
+                        text = stringResource(Res.string.random_number_guide),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
 
-                RandomNumberCard(
-                    iconRes = Res.drawable.ic_lotto645_random,
-                    title = Res.string.lotto_645_random_title,
-                    description = Res.string.lotto_645_random_description,
-                    onClick = { viewModel.event(Event.OnRandomNumberGenerationClick(LottoType.LOTTO645)) },
-                )
-                RandomNumberCard(
-                    iconRes = Res.drawable.ic_lotto720_random,
-                    title = Res.string.lotto_720_random_title,
-                    description = Res.string.lotto_720_random_description,
-                    onClick = { viewModel.event(Event.OnRandomNumberGenerationClick(LottoType.LOTTO720)) },
-                )
-                Spacer(modifier = Modifier.height(LottoSpacing.xl + LocalTabBarSpace.current))
+                    RandomNumberCard(
+                        iconRes = Res.drawable.ic_lotto645_random,
+                        title = Res.string.lotto_645_random_title,
+                        description = Res.string.lotto_645_random_description,
+                        onClick = { viewModel.event(Event.OnRandomNumberGenerationClick(LottoType.LOTTO645)) },
+                    )
+                    RandomNumberCard(
+                        iconRes = Res.drawable.ic_lotto720_random,
+                        title = Res.string.lotto_720_random_title,
+                        description = Res.string.lotto_720_random_description,
+                        onClick = { viewModel.event(Event.OnRandomNumberGenerationClick(LottoType.LOTTO720)) },
+                    )
+                    Spacer(modifier = Modifier.height(LottoSpacing.xl + LocalTabBarSpace.current))
+                }
             }
-        }
             StatusBarFade(modifier = Modifier.align(Alignment.TopCenter))
         }
     }
