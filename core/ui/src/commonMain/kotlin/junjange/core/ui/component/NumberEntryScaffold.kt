@@ -1,7 +1,5 @@
 package junjange.core.ui.component
 
-import junjange.core.designsystem.components.LottoIconButton
-import junjange.core.designsystem.components.LottoTextButton
 import junjange.core.designsystem.components.LottoButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -16,8 +14,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -27,7 +23,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +44,9 @@ import junjange.core.ui.resources.entry_discard_confirm
 import junjange.core.ui.resources.entry_discard_message
 import junjange.core.ui.resources.entry_discard_title
 import org.jetbrains.compose.resources.stringResource
+import junjange.core.designsystem.components.TopBarScaffold
+import junjange.core.designsystem.components.TopBarNav
+import junjange.core.designsystem.components.TopBarAction
 
 /** 하단 고정 버튼 높이. 화면 폭을 다 쓰는 주 동작이므로 목록 안 버튼보다 크게 둔다. */
 private val CtaHeight = 56.dp
@@ -110,59 +108,52 @@ internal fun NumberEntryScaffold(
                 onClose()
             },
             onCancel = { isDiscardDialogShowing = false },
+            destructive = true,
         )
     }
 
-    Scaffold(
-        // 상단은 TopAppBar가, 하단은 아래 Surface가 각자 시스템 영역을 비운다.
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        topBar = {
-            TopAppBar(
-                title = { Text(text = title, maxLines = 1) },
-                navigationIcon = {
-                    LottoIconButton(onClick = { requestClose() }) {
-                        Icon(
-                            imageVector = Icons.Filled.Close,
-                            contentDescription = stringResource(Res.string.close),
-                        )
+    // 상단 바는 OS 것이다(iOS 시스템 내비게이션 바, Android Material 3). 닫기는 왼쪽, 생성은 오른쪽.
+    TopBarScaffold(
+        title = title,
+        nav = TopBarNav.Close,
+        onNav = { requestClose() },
+        action = TopBarAction(label = confirmLabel, enabled = confirmEnabled, onClick = onConfirm),
+    ) { top ->
+        Scaffold(
+            // 하단은 아래 Surface가 시스템 영역을 비운다.
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            bottomBar = {
+                Surface(color = MaterialTheme.colorScheme.surface) {
+                    LottoButton(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
+                                .padding(
+                                    horizontal = LottoSpacing.screenHorizontal,
+                                    vertical = LottoSpacing.md,
+                                ).height(CtaHeight),
+                        onClick = onAdd,
+                        enabled = addEnabled,
+                        shape = LottoShapeTokens.button,
+                    ) {
+                        Text(text = addLabel, style = MaterialTheme.typography.titleMedium)
                     }
-                },
-                actions = {
-                    LottoTextButton(onClick = onConfirm, enabled = confirmEnabled) {
-                        Text(text = confirmLabel, style = MaterialTheme.typography.titleMedium)
-                    }
-                },
-            )
-        },
-        bottomBar = {
-            Surface(color = MaterialTheme.colorScheme.surface) {
-                LottoButton(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
-                            .padding(
-                                horizontal = LottoSpacing.screenHorizontal,
-                                vertical = LottoSpacing.md,
-                            ).height(CtaHeight),
-                    onClick = onAdd,
-                    enabled = addEnabled,
-                    shape = LottoShapeTokens.button,
-                ) {
-                    Text(text = addLabel, style = MaterialTheme.typography.titleMedium)
                 }
-            }
-        },
-    ) { innerPadding ->
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = LottoSpacing.screenHorizontal),
-            content = content,
-        )
+            },
+        ) { innerPadding ->
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .verticalScroll(rememberScrollState())
+                        // 스크롤 안쪽에 둬야 iOS에서 내용이 바 밑으로 지나간다.
+                        .padding(top = top)
+                        .padding(horizontal = LottoSpacing.screenHorizontal),
+                content = content,
+            )
+        }
     }
 }
 

@@ -1,37 +1,16 @@
 package junjange.core.designsystem.components.dialog
 
-import junjange.core.designsystem.components.LottoTextButton
-import junjange.core.designsystem.components.LottoButton
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import junjange.core.designsystem.theme.LottoShapeTokens
-import junjange.core.designsystem.theme.LottoSpacing
-
-/** 확인 버튼 높이. 화면 폭을 다 쓰는 주 동작이라 하단 고정 버튼과 같게 둔다. */
-private val ConfirmButtonHeight = 56.dp
 
 /**
- * 확인·취소 두 갈래 대화상자.
+ * 확인/취소 두 갈래 알림 창. 화면에 들어오면 뜨고, 빠지면 닫힌다.
  *
- * 삭제처럼 되돌릴 수 없는 동작에도 확인 버튼 색을 바꾸지 않는다. 무엇이 일어나는지는 제목과
- * 본문이 말하고, 앱 안의 확인 버튼은 한 가지 색으로 두는 편이 덜 낯설다.
+ * 알림 창은 OS 것을 쓴다(템플릿 docs/DESIGN.md 1장 '이동과 틀'). iOS는 UIAlertController,
+ * Android는 Material 3 AlertDialog다. 예전에는 Compose로 그린 자체 대화상자를 두 OS에 똑같이 띄워서
+ * iOS에서 시스템 알림 창과 모양과 버튼 순서가 달랐다.
  *
- * 모서리와 타이포는 토큰에서 가져온다. 예전에는 10dp·8dp 모서리와 레거시 타이포를 직접 써서
- * 같은 화면에 뜨는 시트·카드와 모서리가 어긋났다.
+ * @param destructive 되돌릴 수 없는 동작(삭제, 나가기)이면 true. iOS는 확인 버튼을 빨간 글자로,
+ *   Android는 error 색으로 그린다. 두 OS가 이런 동작에 쓰는 표시다.
  */
 @Composable
 fun LottoTwoButtonDialog(
@@ -41,61 +20,26 @@ fun LottoTwoButtonDialog(
     cancelText: String,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
+    destructive: Boolean = false,
 ) {
-    Dialog(onDismissRequest = onCancel) {
-        Surface(
-            shape = LottoShapeTokens.card,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-        ) {
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = LottoSpacing.lg),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Spacer(modifier = Modifier.height(LottoSpacing.xl))
-
-                Text(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = title,
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-
-                Spacer(modifier = Modifier.height(LottoSpacing.sm))
-
-                Text(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = content,
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-
-                Spacer(modifier = Modifier.height(LottoSpacing.xl))
-
-                LottoButton(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .height(ConfirmButtonHeight),
-                    onClick = onConfirm,
-                    shape = LottoShapeTokens.button,
-                ) {
-                    Text(text = confirmText, style = MaterialTheme.typography.titleMedium)
-                }
-
-                LottoTextButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = onCancel,
-                ) {
-                    Text(text = cancelText, style = MaterialTheme.typography.titleMedium)
-                }
-
-                Spacer(modifier = Modifier.height(LottoSpacing.base))
-            }
-        }
-    }
+    PlatformAlertDialog(
+        title = title,
+        message = content,
+        confirmText = confirmText,
+        cancelText = cancelText,
+        destructive = destructive,
+        onConfirm = onConfirm,
+        onCancel = onCancel,
+    )
 }
+
+@Composable
+internal expect fun PlatformAlertDialog(
+    title: String,
+    message: String,
+    confirmText: String,
+    cancelText: String,
+    destructive: Boolean,
+    onConfirm: () -> Unit,
+    onCancel: () -> Unit,
+)

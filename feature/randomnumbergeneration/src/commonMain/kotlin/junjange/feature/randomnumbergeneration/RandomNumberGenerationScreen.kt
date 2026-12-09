@@ -56,6 +56,9 @@ import junjange.core.ui.platform.PlatformAdBanner
 import junjange.feature.randomnumbergeneration.RandomNumberGenerationContract.*
 import junjange.feature.randomnumbergeneration.resources.*
 import kotlinx.coroutines.flow.collectLatest
+import junjange.core.designsystem.components.TopBarScaffold
+import junjange.core.designsystem.components.TopBarNav
+import junjange.core.designsystem.components.TopBarAction
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -101,98 +104,89 @@ fun RandomNumberGenerationScreen(
         }
     val hasNumbers = state.lotteryRandomNumbers != null || state.pensionLotteryRandom != null
 
-    Scaffold(
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        topBar = {
-            TopAppBar(
-                title = { Text(text = title, maxLines = 1) },
-                navigationIcon = {
-                    LottoIconButton(onClick = { viewModel.event(Event.Back) }) {
-                        Icon(
-                            painter = painterResource(Res.drawable.ic_chevron_left),
-                            contentDescription = stringResource(Res.string.action_back),
-                        )
+    // 상단 바는 OS 것이다(iOS 시스템 내비게이션 바 + 뒤로 스와이프, Android Material 3).
+    // 번호 담기 화면과 같은 자리 나눔이다. 반복하는 동작은 하단 고정, 마지막 동작(저장)은 상단 오른쪽.
+    TopBarScaffold(
+        title = title,
+        nav = TopBarNav.Back,
+        onNav = { viewModel.event(Event.Back) },
+        action =
+            TopBarAction(
+                label = stringResource(Res.string.save_title),
+                enabled = state.saveIsEnabled,
+                onClick = {
+                    if (state.isLotto645) {
+                        viewModel.event(Event.SaveLottery)
+                    } else {
+                        viewModel.event(Event.SavePensionLottery)
                     }
                 },
-                // 번호 담기 화면과 같은 자리 나눔이다. 반복하는 동작은 하단 고정,
-                // 마지막 동작(저장)은 상단 오른쪽에 둔다.
-                actions = {
-                    LottoTextButton(
+            ),
+        // 내용이 스크롤되지 않는다.
+        scrollsUnderBar = false,
+    ) { top ->
+        Scaffold(
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            bottomBar = {
+                Surface(color = MaterialTheme.colorScheme.surface) {
+                    LottoButton(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
+                                .padding(
+                                    horizontal = LottoSpacing.screenHorizontal,
+                                    vertical = LottoSpacing.md,
+                                ).height(56.dp),
                         onClick = {
                             if (state.isLotto645) {
-                                viewModel.event(Event.SaveLottery)
+                                viewModel.event(Event.GenerateRandomLottery)
                             } else {
-                                viewModel.event(Event.SavePensionLottery)
+                                viewModel.event(Event.GenerateRandomPensionLottery)
                             }
                         },
-                        enabled = state.saveIsEnabled,
+                        // 번호가 굴러가는 동안에는 막는다. 결과가 나오기 전에 다시 굴릴 이유가 없다.
+                        enabled = !state.isGenerating,
+                        shape = LottoShapeTokens.button,
                     ) {
                         Text(
-                            text = stringResource(Res.string.save_title),
+                            // 다시 누르면 지금 번호가 바뀐다는 것을 라벨로 알린다.
+                            text =
+                                stringResource(
+                                    if (hasNumbers) Res.string.random_regenerate else Res.string.random_generate,
+                                ),
                             style = MaterialTheme.typography.titleMedium,
                         )
                     }
-                },
-            )
-        },
-        bottomBar = {
-            Surface(color = MaterialTheme.colorScheme.surface) {
-                LottoButton(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
-                            .padding(
-                                horizontal = LottoSpacing.screenHorizontal,
-                                vertical = LottoSpacing.md,
-                            ).height(56.dp),
-                    onClick = {
-                        if (state.isLotto645) {
-                            viewModel.event(Event.GenerateRandomLottery)
-                        } else {
-                            viewModel.event(Event.GenerateRandomPensionLottery)
-                        }
-                    },
-                    // 번호가 굴러가는 동안에는 막는다. 결과가 나오기 전에 다시 굴릴 이유가 없다.
-                    enabled = !state.isGenerating,
-                    shape = LottoShapeTokens.button,
-                ) {
-                    Text(
-                        // 다시 누르면 지금 번호가 바뀐다는 것을 라벨로 알린다.
-                        text =
-                            stringResource(
-                                if (hasNumbers) Res.string.random_regenerate else Res.string.random_generate,
-                            ),
-                        style = MaterialTheme.typography.titleMedium,
+                }
+            },
+            snackbarHost = {
+                SnackbarHost(hostState = snackbarHostState) { data ->
+                    Snackbar(
+                        snackbarData = data,
+                        actionColor = MaterialTheme.colorScheme.inversePrimary,
                     )
                 }
-            }
-        },
-        snackbarHost = {
-            SnackbarHost(hostState = snackbarHostState) { data ->
-                Snackbar(
-                    snackbarData = data,
-                    actionColor = MaterialTheme.colorScheme.inversePrimary,
-                )
-            }
-        },
-    ) { innerPadding ->
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-        ) {
-            // 배너를 형제로 두어 자리를 차지하게 한다. 예전에는 본문과 같은 Box에 겹쳐 있어서
-            // 아무도 배너 자리를 비워두지 않았고, 내용이 길어지면 그 위를 덮었다.
-            PlatformAdBanner(modifier = Modifier.fillMaxWidth())
-
+            },
+        ) { innerPadding ->
             Column(
-                modifier = Modifier.fillMaxWidth().weight(1f),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .padding(top = top),
             ) {
-                RandomNumberGenerationContent(state = state)
+                // 배너를 형제로 두어 자리를 차지하게 한다. 예전에는 본문과 같은 Box에 겹쳐 있어서
+                // 아무도 배너 자리를 비워두지 않았고, 내용이 길어지면 그 위를 덮었다.
+                PlatformAdBanner(modifier = Modifier.fillMaxWidth())
+
+                Column(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    RandomNumberGenerationContent(state = state)
+                }
             }
         }
     }

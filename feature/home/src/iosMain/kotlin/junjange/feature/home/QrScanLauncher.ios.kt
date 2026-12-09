@@ -3,6 +3,7 @@ package junjange.feature.home
 import androidx.compose.runtime.Composable
 import junjange.core.ui.platform.IosAdBridge
 import junjange.core.ui.platform.IosQrScannerBridge
+import junjange.core.ui.platform.topViewController
 import junjange.feature.home.resources.Res
 import junjange.feature.home.resources.qr_alert_confirm
 import junjange.feature.home.resources.qr_not_lottery_message
@@ -15,9 +16,6 @@ import platform.UIKit.UIAlertActionStyleDefault
 import platform.UIKit.UIAlertController
 import platform.UIKit.UIAlertControllerStyleAlert
 import platform.UIKit.UIApplication
-import platform.UIKit.UIViewController
-import platform.UIKit.UIWindow
-import platform.UIKit.UIWindowScene
 
 @OptIn(ExperimentalForeignApi::class)
 @Composable
@@ -67,17 +65,4 @@ private fun showNotLotteryQrAlert(text: NotLotteryQrText) {
         )
     alert.addAction(UIAlertAction.actionWithTitle(text.confirm, UIAlertActionStyleDefault, null))
     topViewController()?.presentViewController(alert, animated = true, completion = null)
-}
-
-private fun topViewController(): UIViewController? {
-    val window =
-        UIApplication.sharedApplication.connectedScenes
-            .filterIsInstance<UIWindowScene>()
-            .flatMap { it.windows.filterIsInstance<UIWindow>() }
-            .firstOrNull { it.isKeyWindow() }
-    var top = window?.rootViewController
-    while (top?.presentedViewController != null) {
-        top = top.presentedViewController
-    }
-    return top
 }

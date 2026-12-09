@@ -13,6 +13,7 @@
     <string name="profile_textfield_hint">닉네임 입력</string>
     <string name="enter_pension_lottery_number">연금복권 번호 고르기</string>
     <string name="close">닫기</string>
+    <string name="navigate_back">뒤로</string>
 
     <!-- '취소'는 이 상황에서 '담기를 취소한다'로도 읽혀 나가기와 헷갈린다. 두 갈래를 동작 이름으로 쓴다. -->
     <string name="entry_discard_title">저장하지 않고 나갈까요?</string>

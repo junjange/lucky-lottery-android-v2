@@ -41,6 +41,10 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.ui.Alignment
 import junjange.core.ui.component.EdgeFade
 import junjange.core.ui.component.LocalTabBarSpace
+import junjange.core.designsystem.components.LocalSystemTopBar
+import junjange.core.designsystem.components.SystemTopBar
+import junjange.core.ui.component.LottoNumberEntry
+import junjange.core.ui.component.PensionLotteryNumberEntry
 
 /**
  * iOS SwiftUI 셸(TabView/NavigationStack, Liquid Glass)이 embed하는 화면 단위
@@ -124,19 +128,41 @@ fun homeViewController(): UIViewController =
     }
 
 /**
- * @param onChromeHidden 탭 바를 내려야 하는 상태인지. 삭제할 번호를 고르는 중이거나,
- *   번호를 담는 전체 화면이 떠 있을 때 true가 온다.
+ * @param onChromeHidden 탭 바를 내려야 하는 상태인지. 삭제할 번호를 고르는 중일 때 true가 온다.
+ * @param openEntry 번호 담기 화면을 띄운다. 셸(Swift)이 시스템 전체 화면으로 띄우고 [numberEntryViewController]를
+ *   담는다. 담은 번호는 함께 넘긴 콜백으로 이 화면의 ViewModel에 돌아온다.
  */
 fun myNumberViewController(
     initialPage: Int,
     onChromeHidden: (Boolean) -> Unit,
+    openEntry: (lottoType: String, onSubmit: (List<List<String>>) -> Unit) -> Unit,
 ): UIViewController =
     themed {
         MyNumberScreen(
             viewModel = lifecycleViewModel<MyNumberViewModel>(),
             initialPage = initialPage,
             onChromeHidden = onChromeHidden,
+            openEntry = { type, onSubmit -> openEntry(type.name, onSubmit) },
         )
+    }
+
+/**
+ * 번호 담기 화면. 상단 바는 Swift의 시스템 내비게이션 바다([topBar]가 제목과 '생성' 버튼을 받는다).
+ */
+fun numberEntryViewController(
+    lottoType: String,
+    topBar: SystemTopBar,
+    onClose: () -> Unit,
+    onSubmit: (List<List<String>>) -> Unit,
+): UIViewController =
+    themed(isTab = false) {
+        CompositionLocalProvider(LocalSystemTopBar provides topBar) {
+            if (lottoType == LottoType.LOTTO645.name) {
+                LottoNumberEntry(onClose = onClose, onSubmit = onSubmit)
+            } else {
+                PensionLotteryNumberEntry(onClose = onClose, onSubmit = onSubmit)
+            }
+        }
     }
 
 fun randomNumberViewController(navigateToGeneration: (String) -> Unit): UIViewController =
@@ -147,17 +173,21 @@ fun randomNumberViewController(navigateToGeneration: (String) -> Unit): UIViewCo
         )
     }
 
+/** 상단 바는 Swift의 시스템 내비게이션 바다(뒤로 버튼/스와이프는 시스템, [topBar]가 제목과 '저장'을 받는다). */
 fun randomNumberGenerationViewController(
     lottoType: String,
+    topBar: SystemTopBar,
     navigateToMyNumber: (String) -> Unit,
     onBack: () -> Unit,
 ): UIViewController =
     themed(isTab = false) {
-        RandomNumberGenerationScreen(
-            viewModel = lifecycleViewModel<RandomNumberGenerationViewModel>(key = lottoType) { parametersOf(lottoType) },
-            navigateToMain = navigateToMyNumber,
-            onBack = onBack,
-        )
+        CompositionLocalProvider(LocalSystemTopBar provides topBar) {
+            RandomNumberGenerationScreen(
+                viewModel = lifecycleViewModel<RandomNumberGenerationViewModel>(key = lottoType) { parametersOf(lottoType) },
+                navigateToMain = navigateToMyNumber,
+                onBack = onBack,
+            )
+        }
     }
 
 fun settingViewController(): UIViewController =

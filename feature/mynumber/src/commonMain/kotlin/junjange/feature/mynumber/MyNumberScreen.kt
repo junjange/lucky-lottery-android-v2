@@ -54,7 +54,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.Indicator
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -141,6 +140,9 @@ import junjange.core.ui.component.LocalTabBarSpace
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
 
 /**
  * @param onChromeHidden 하단 탭 바를 감출지 셸에 알린다. 하단 내비게이션은 Android는 상위 Scaffold,
@@ -155,6 +157,7 @@ fun MyNumberScreen(
     viewModel: MyNumberViewModel,
     initialPage: Int,
     onChromeHidden: (Boolean) -> Unit = {},
+    openEntry: ((type: LottoType, onSubmit: (List<List<String>>) -> Unit) -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsState()
     val tabs = listOf(Res.string.lotto_645_title, Res.string.lotto_720_title)
@@ -285,7 +288,19 @@ fun MyNumberScreen(
             onGalleryClicked = { viewModel.event(PickedImage) },
             onDeleteClicked = { deleteMode -> isDeleteMode = deleteMode },
             onEditClicked = {
-                entryType = if (isLotteryPage) LottoType.LOTTO645 else LottoType.LOTTO720
+                val type = if (isLotteryPage) LottoType.LOTTO645 else LottoType.LOTTO720
+                if (openEntry != null) {
+                    // iOS: 셸이 시스템 전체 화면(닫기 X + 시스템 내비게이션 바)으로 띄운다.
+                    openEntry(type) { rows ->
+                        if (type == LottoType.LOTTO645) {
+                            viewModel.event(InsertLotteries(rows))
+                        } else {
+                            viewModel.event(InsertPensionLotteries(rows))
+                        }
+                    }
+                } else {
+                    entryType = type
+                }
             },
             onRefreshLottery = { viewModel.event(RefreshLottery) },
             onRefreshPensionLottery = { viewModel.event(RefreshPensionLottery) },
@@ -467,6 +482,9 @@ private fun LotteryTypeTabs(
  * 예전에는 '취소 / 전체 선택 / 삭제' 세 개가 글자 링크로만 붙어 있어서, 지금 몇 개를 고른 건지
  * 알 수 없고 되돌릴 수 없는 삭제가 손이 잘 닿는 곳도 아닌 맨 위 구석에 있었다.
  * 여기서는 고른 개수만 알려주고, 실행은 엄지가 닿는 하단 바로 내린다.
+ *
+ * 탭 루트 위에 잠깐 겹치는 선택용 바라 iOS에서도 Compose로 그린다(시스템 내비게이션 바는 탭 루트에서
+ * 숨겨져 있다). 모양은 다른 상단 바와 같게 가운데 정렬, 제목 17 SemiBold로 맞춘다.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -476,7 +494,7 @@ private fun DeleteModeTopBar(
     onSelectAllClicked: () -> Unit,
     onCancelClicked: () -> Unit,
 ) {
-    TopAppBar(
+    CenterAlignedTopAppBar(
         title = {
             Text(
                 text =
@@ -485,6 +503,7 @@ private fun DeleteModeTopBar(
                     } else {
                         stringResource(Res.string.delete_selected_count, selectedCount)
                     },
+                style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold),
                 maxLines = 1,
             )
         },
