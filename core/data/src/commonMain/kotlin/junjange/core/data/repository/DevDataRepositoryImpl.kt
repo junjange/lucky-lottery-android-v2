@@ -7,12 +7,14 @@ import junjange.core.data.model.local.LotteryNumberDto
 import junjange.core.data.model.local.PensionLotteryNumberDto
 import junjange.core.data.util.suspendRunCatching
 import junjange.core.domain.repository.DevDataRepository
+import kotlin.random.Random
 
 /**
  * 스토어 스크린샷에 쓰는 예시 번호. 실제 당첨번호를 받아 와서, 화면에 여러 등수가 고르게 보이도록
  * 맞춘 개수를 정해 번호를 만든다(등수는 앱이 평소처럼 당첨번호와 비교해 계산한다).
  *
- * - 로또: 추첨 전 회차 3게임, 지난 회차에 4등/5등/낙첨, 두 회차 전에 5등/낙첨, 세 회차 전에 낙첨 2게임
+ * - 로또: 추첨 전 회차 3게임, 지난 회차에 1등/4등/낙첨, 두 회차 전에 5등/낙첨, 세 회차 전에 낙첨 2게임
+ *   (목록은 나중에 넣은 줄이 위에 온다. 지난 회차는 1등이 맨 위에 보이도록 낙첨, 4등, 1등 순서로 넣는다.)
  * - 연금복권: 추첨 전 회차 2장, 지난 회차에 5등/7등, 두 회차 전에 6등/낙첨
  */
 internal class DevDataRepositoryImpl(
@@ -38,7 +40,7 @@ internal class DevDataRepositoryImpl(
         ).forEach { lotto(latest + 1, it) }
 
         mapOf(
-            latest to listOf(4, 3, 1),
+            latest to listOf(1, 4, 6),
             latest - 1 to listOf(3, 2),
             latest - 2 to listOf(1, 0),
         ).forEach { (round, matchCounts) ->
@@ -46,8 +48,9 @@ internal class DevDataRepositoryImpl(
             val main = listOf(winning.drwtNo1, winning.drwtNo2, winning.drwtNo3, winning.drwtNo4, winning.drwtNo5, winning.drwtNo6)
             val losing = (1..45).filter { it !in main && it != winning.bnusNo }
             matchCounts.forEachIndexed { index, matches ->
-                // 맞힐 번호는 당첨번호 앞에서부터, 나머지는 낙첨 번호에서 줄마다 다르게 고른다.
-                val picked = main.take(matches) + losing.drop(index * 7).take(6 - matches)
+                // 맞힐 번호는 당첨번호 앞에서부터, 나머지는 당첨되지 않은 번호를 줄마다 고정된 시드로 섞어 고른다.
+                // (앞에서부터 차례로 고르면 "1 2 3 4 5"처럼 인위적인 줄이 나왔다.)
+                val picked = main.take(matches) + losing.shuffled(Random(round * 10 + index)).take(6 - matches)
                 lotto(round, picked.sorted())
             }
         }
