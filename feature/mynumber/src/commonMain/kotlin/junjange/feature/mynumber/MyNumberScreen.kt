@@ -1323,7 +1323,8 @@ private fun CircleCheck(checked: Boolean) {
         Icon(
             imageVector = Icons.Rounded.Check,
             contentDescription = null,
-            tint = Color.White,
+            // 고른 칸은 primary 위의 글자색, 안 고른 칸은 회색 위의 흰 체크. 다크 모드 primary는 밝은 초록이라 흰색은 대비가 낮다.
+            tint = if (checked) MaterialTheme.colorScheme.onPrimary else Color.White,
             modifier = Modifier.size(16.dp),
         )
     }

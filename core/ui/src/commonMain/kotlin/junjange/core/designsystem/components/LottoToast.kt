@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import junjange.core.designsystem.theme.BrandPrimary
+import junjange.core.designsystem.theme.DangerRed
 import junjange.core.designsystem.theme.keepWords
 
 /** 토스트 바탕. 밝은 화면에서는 거의 검은 남색을 80%로 깐다. */
@@ -34,9 +35,6 @@ private val ToastBackground = Color(0xCC000C1E)
 
 /** 다크 모드 토스트 바탕. 어두운 바탕 위에서는 검은 토스트가 묻혀서 바탕보다 밝은 회색을 쓴다. */
 private val DarkToastBackground = Color(0xF24A4A57)
-
-/** 실패 아이콘 색. */
-private val ToastErrorColor = Color(0xFFF04452)
 
 private val ToastShape = RoundedCornerShape(18.dp)
 
@@ -91,7 +89,7 @@ fun LottoToastHost(
                     modifier =
                         Modifier
                             .size(ToastIconSize)
-                            .background(if (isError) ToastErrorColor else BrandPrimary, CircleShape),
+                            .background(if (isError) DangerRed else BrandPrimary, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(

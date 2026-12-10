@@ -9,7 +9,6 @@
     <ID>ClassOrdering:RankRulesTest.kt$RankRulesTest$private val win720 = listOf(1, 2, 3, 4, 5, 6)</ID>
     <ID>ComposableParamOrder:MyNumberScreen.kt$MyNumberContent</ID>
     <ID>ContentSlotReused:TopBarScaffold.kt$content</ID>
-    <ID>EmptyDefaultConstructor:RandomNumberViewModel.kt$RandomNumberViewModel$constructor()</ID>
     <ID>EmptyDefaultConstructor:SettingViewModel.kt$SettingViewModel$constructor()</ID>
     <ID>ForEachOnRange:LottoNumberEntry.kt$(1..45).chunked(GRID_COLUMNS)</ID>
     <ID>ForEachOnRange:PensionLotteryNumberEntry.kt$(0..9).chunked(KEYPAD_COLUMNS)</ID>
@@ -17,9 +16,6 @@
     <ID>LambdaParameterInRestartableEffect:LotteryNavHost.kt$onMyNumberPageConsumed</ID>
     <ID>LambdaParameterInRestartableEffect:MyNumberScreen.kt$onChromeHidden</ID>
     <ID>LambdaParameterInRestartableEffect:MyNumberScreen.kt$onLoadMore</ID>
-    <ID>LambdaParameterInRestartableEffect:RandomNumberGenerationScreen.kt$navigateToMain</ID>
-    <ID>LambdaParameterInRestartableEffect:RandomNumberGenerationScreen.kt$onBack</ID>
-    <ID>LambdaParameterInRestartableEffect:RandomNumberScreen.kt$navigateRandomNumberGeneration</ID>
     <ID>LambdaParameterInRestartableEffect:SettingScreen.kt$onOpenReview</ID>
     <ID>LambdaParameterInRestartableEffect:SettingScreen.kt$onOpenUrl</ID>
     <ID>LambdaParameterInRestartableEffect:SplashScreen.kt$navigateToMain</ID>
@@ -38,16 +34,12 @@
     <ID>ModifierMissing:MyNumberScreen.kt$MyPensionLotteryNumber</ID>
     <ID>ModifierMissing:NotificationScreen.kt$NotificationSection</ID>
     <ID>ModifierMissing:PensionLotteryNumberEntry.kt$PensionLotteryNumberEntry</ID>
-    <ID>ModifierMissing:RandomNumberGenerationScreen.kt$RandomNumberGenerationContent</ID>
-    <ID>ModifierMissing:RandomNumberGenerationScreen.kt$RandomNumberGenerationScreen</ID>
-    <ID>ModifierMissing:RandomNumberScreen.kt$RandomNumberScreen</ID>
     <ID>ModifierMissing:SettingScreen.kt$SettingScreen</ID>
     <ID>ModifierMissing:SplashScreen.kt$SplashScreen</ID>
     <ID>ModifierWithoutDefault:LoadingDialog.kt$modifier</ID>
     <ID>ModifierWithoutDefault:NumberActionFab.kt$modifier</ID>
     <ID>ModifierWithoutDefault:PlatformComponents.kt$modifier</ID>
     <ID>MultipleEmitters:LottoNumberEntry.kt$EntrySectionLabel</ID>
-    <ID>MultipleEmitters:RandomNumberGenerationScreen.kt$RandomNumberGenerationContent</ID>
     <ID>MultipleEmitters:SettingScreen.kt$SettingSectionLabel</ID>
     <ID>MutableStateAutoboxing:LotteryNavHost.kt$mutableStateOf(0)</ID>
     <ID>ParameterNaming:LotteryImagePicker.android.kt$onImagePicked</ID>
