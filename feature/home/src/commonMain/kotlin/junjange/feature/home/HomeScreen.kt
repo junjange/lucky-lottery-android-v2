@@ -13,9 +13,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.Indicator
-import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -25,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import junjange.core.designsystem.components.ErrorRetryScreen
+import junjange.core.designsystem.components.LottoPullToRefreshBox
 import junjange.core.designsystem.components.LottoToastHost
 import junjange.core.designsystem.components.LottoWeakButton
 import junjange.core.designsystem.components.showToast
@@ -53,7 +51,6 @@ fun HomeScreen(
     navigateToQRScanner: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsState()
-    val refreshState = rememberPullToRefreshState()
     val snackbarHostState = remember { SnackbarHostState() }
 
     val lottoNotFound = stringResource(Res.string.lotto_number_not_found_message)
@@ -89,27 +86,17 @@ fun HomeScreen(
             )
         },
     ) { paddingValues ->
-        PullToRefreshBox(
+        LottoPullToRefreshBox(
             isRefreshing = state.isLoading,
-            onRefresh = {
-                viewModel.event(Event.Refresh)
-            },
-            state = refreshState,
+            onRefresh = { viewModel.event(Event.Refresh) },
             modifier =
                 Modifier
                     .fillMaxSize()
                     .padding(paddingValues),
-            indicator = {
-                Indicator(
-                    modifier = Modifier.align(Alignment.TopCenter),
-                    isRefreshing = state.isLoading,
-                    state = refreshState,
-                )
-            },
         ) {
             if (state.isError) {
                 ErrorRetryScreen(onRetry = { viewModel.event(Event.Refresh) })
-                return@PullToRefreshBox
+                return@LottoPullToRefreshBox
             }
 
             Column(

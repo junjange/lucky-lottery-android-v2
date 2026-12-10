@@ -49,9 +49,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.Indicator
-import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -71,11 +68,14 @@ import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
@@ -87,6 +87,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import junjange.core.designsystem.components.ErrorRetryScreen
 import junjange.core.designsystem.components.LottoButton
 import junjange.core.designsystem.components.LottoIconButton
+import junjange.core.designsystem.components.LottoPullToRefreshBox
 import junjange.core.designsystem.components.LottoResult
 import junjange.core.designsystem.components.LottoSegmentedControl
 import junjange.core.designsystem.components.LottoTextButton
@@ -104,6 +105,7 @@ import junjange.core.domain.model.PensionLotteryGetContent
 import junjange.core.domain.model.PensionLotteryNumbers
 import junjange.core.ui.component.LocalTabBarSpace
 import junjange.core.ui.component.LotteryCard
+import junjange.core.ui.component.LotteryCardSkeleton
 import junjange.core.ui.component.Lotto645WinningSection
 import junjange.core.ui.component.LottoGroupChip
 import junjange.core.ui.component.LottoLargeTitle
@@ -161,7 +163,9 @@ import junjange.feature.mynumber.resources.pension_lottery_insert_failed
 import junjange.feature.mynumber.resources.pension_lottery_number_submitted
 import junjange.feature.mynumber.resources.select_all
 import junjange.feature.mynumber.resources.ticket_numbers_not_found
+import junjange.feature.mynumber.resources.ticket_reading
 import junjange.feature.mynumber.resources.winning_numbers_title
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
@@ -461,9 +465,53 @@ private fun TicketReadingOverlay() {
                 .pointerInput(Unit) { detectTapGestures { } },
         contentAlignment = Alignment.Center,
     ) {
-        CircularProgressIndicator()
+        val reading = stringResource(Res.string.ticket_reading)
+        Column(
+            modifier =
+                Modifier
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow, LottoShapeTokens.card)
+                    .padding(horizontal = LottoSpacing.xl, vertical = LottoSpacing.lg)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(28.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                strokeWidth = 2.5.dp,
+                trackColor = Color.Transparent,
+            )
+            Spacer(modifier = Modifier.height(LottoSpacing.md))
+            Text(
+                text = reading,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
     }
 }
+
+/** 첫 불러오기 동안의 카드 모양 스켈레톤. 짧은 로딩에서 깜빡이지 않게 0.5초 뒤에 나타난다. */
+@Composable
+private fun MyNumberSkeleton() {
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(SKELETON_DELAY_MILLIS)
+        visible = true
+    }
+    if (!visible) return
+    Column(
+        modifier = Modifier.fillMaxSize().padding(horizontal = LottoSpacing.screenHorizontal, vertical = LottoSpacing.sm),
+        verticalArrangement = Arrangement.spacedBy(LottoSpacing.base),
+    ) {
+        repeat(2) { LotteryCardSkeleton(ballCount = SKELETON_BALLS) }
+    }
+}
+
+/** 스켈레톤이 나타나기까지 기다리는 시간. */
+private const val SKELETON_DELAY_MILLIS = 500L
+
+/** 스켈레톤 카드의 볼 수(번호 여섯 + 보너스). */
+private const val SKELETON_BALLS = 7
 
 /**
  * 번호 담기 화면을 목록 위에 띄우는 자리.
@@ -777,29 +825,24 @@ fun MyLotteryContent(
     checkedLottery: (userRoundId: UserRoundId) -> Unit,
 ) {
     val lazyListState = rememberLazyListState()
-    val refreshState = rememberPullToRefreshState()
 
     lazyListState.OnLoadMore(enabled = !isDeleteMode, onLoadMore = onLoadMore)
 
-    PullToRefreshBox(
+    LottoPullToRefreshBox(
         isRefreshing = contents.isRefreshing,
         onRefresh = onRefresh,
-        state = refreshState,
         modifier = Modifier.fillMaxSize(),
-        indicator = {
-            Indicator(
-                modifier = Modifier.align(Alignment.TopCenter),
-                isRefreshing = contents.isRefreshing,
-                state = refreshState,
-            )
-        },
     ) {
         if (contents.loadState == PageLoadState.Error) {
             ErrorRetryScreen(onRetry = onRefresh)
-            return@PullToRefreshBox
+            return@LottoPullToRefreshBox
         }
 
         if (contents.items.isEmpty()) {
+            if (contents.loadState == PageLoadState.Loading) {
+                // 처음 불러오는 동안 목록 자리를 비워 두지 않는다. 홈과 같은 카드 모양 스켈레톤을 둔다.
+                MyNumberSkeleton()
+            }
             if (contents.loadState == PageLoadState.Idle) {
                 // 비어 있을 때는 맨 위 '번호 담기' 줄 대신 가운데 버튼 하나로 담기를 안내한다.
                 LottoResult(
@@ -941,28 +984,23 @@ fun MyPensionLotteryContent(
     onLoadMore: () -> Unit,
 ) {
     val lazyListState = rememberLazyListState()
-    val refreshState = rememberPullToRefreshState()
 
     lazyListState.OnLoadMore(enabled = !isDeleteMode, onLoadMore = onLoadMore)
 
-    PullToRefreshBox(
+    LottoPullToRefreshBox(
         isRefreshing = contents.isRefreshing,
         onRefresh = onRefresh,
-        state = refreshState,
         modifier = Modifier.fillMaxSize(),
-        indicator = {
-            Indicator(
-                modifier = Modifier.align(Alignment.TopCenter),
-                isRefreshing = contents.isRefreshing,
-                state = refreshState,
-            )
-        },
     ) {
         if (contents.loadState == PageLoadState.Error) {
             ErrorRetryScreen(onRetry = onRefresh)
-            return@PullToRefreshBox
+            return@LottoPullToRefreshBox
         }
         if (contents.items.isEmpty()) {
+            if (contents.loadState == PageLoadState.Loading) {
+                // 처음 불러오는 동안 목록 자리를 비워 두지 않는다. 홈과 같은 카드 모양 스켈레톤을 둔다.
+                MyNumberSkeleton()
+            }
             if (contents.loadState == PageLoadState.Idle) {
                 // 비어 있을 때는 맨 위 '번호 담기' 줄 대신 가운데 버튼 하나로 담기를 안내한다.
                 LottoResult(

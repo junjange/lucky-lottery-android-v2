@@ -41,6 +41,8 @@
 
     <string name="pension_lottery_number_submitted">연금복권 번호를 담았어요</string>
 
+    <string name="ticket_reading">용지에서 번호를 읽고 있어요</string>
+
     <!-- Error Messages -->
     <string name="ticket_numbers_not_found">번호를 찾지 못했어요. 번호 부분만 잘라서 다시 해 주세요</string>
     <string name="lottery_insert_failed">로또 번호를 담지 못했어요</string>
