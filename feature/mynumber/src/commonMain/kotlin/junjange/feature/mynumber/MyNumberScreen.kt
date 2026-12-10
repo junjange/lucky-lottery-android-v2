@@ -611,16 +611,25 @@ private fun DeleteModeBottomBar(
     }
 }
 
+/**
+ * 목록 끝에 가까워지면 다음 페이지를 불러온다.
+ *
+ * @param enabled 삭제 모드에서는 끈다. 켜 두면 '전체 선택' 뒤 스크롤할 때 체크되지 않은 다음 페이지가 붙고,
+ *   끝까지 내려가 '모두 불러옴'이 되는 순간 전체 삭제가 실행돼 고르지 않은 번호까지 지워졌다.
+ */
 @Composable
-private fun LazyListState.OnLoadMore(onLoadMore: () -> Unit) {
+private fun LazyListState.OnLoadMore(
+    enabled: Boolean,
+    onLoadMore: () -> Unit,
+) {
     val shouldLoadMore by remember {
         derivedStateOf {
             val lastVisible = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: return@derivedStateOf false
             lastVisible >= layoutInfo.totalItemsCount - 3
         }
     }
-    LaunchedEffect(shouldLoadMore) {
-        if (shouldLoadMore) onLoadMore()
+    LaunchedEffect(shouldLoadMore, enabled) {
+        if (shouldLoadMore && enabled) onLoadMore()
     }
 }
 
@@ -768,7 +777,7 @@ fun MyLotteryContent(
     val lazyListState = rememberLazyListState()
     val refreshState = rememberPullToRefreshState()
 
-    lazyListState.OnLoadMore(onLoadMore)
+    lazyListState.OnLoadMore(enabled = !isDeleteMode, onLoadMore = onLoadMore)
 
     PullToRefreshBox(
         isRefreshing = contents.isRefreshing,
@@ -932,7 +941,7 @@ fun MyPensionLotteryContent(
     val lazyListState = rememberLazyListState()
     val refreshState = rememberPullToRefreshState()
 
-    lazyListState.OnLoadMore(onLoadMore)
+    lazyListState.OnLoadMore(enabled = !isDeleteMode, onLoadMore = onLoadMore)
 
     PullToRefreshBox(
         isRefreshing = contents.isRefreshing,
