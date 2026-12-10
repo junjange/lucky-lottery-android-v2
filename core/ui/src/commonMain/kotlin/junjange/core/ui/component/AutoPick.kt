@@ -19,6 +19,9 @@ private val PensionGroups = 1..5
  *
  * [auto]는 [slots]와 같은 길이로, 그 자리를 자동으로 채웠는지 기억한다.
  * 로또는 한 게임 안에서 번호가 겹치지 않게, 남겨 둔 번호를 빼고 뽑는다.
+ *
+ * 다 채운 뒤에는 작은 수부터 늘어놓는다(용지, 담은 줄, 당첨번호와 같은 순서). 자동 여부도 번호를 따라 옮긴다.
+ * 예전에는 뽑힌 순서대로 33, 18, 30처럼 섞여 보였다.
  */
 fun autoPickLotto(
     slots: MutableList<Int?>,
@@ -31,6 +34,13 @@ fun autoPickLotto(
     targets.forEachIndexed { order, index ->
         slots[index] = pool[order]
         auto[index] = true
+    }
+    if (slots.none { it == null }) {
+        val sorted = slots.indices.sortedBy { slots[it] }.map { slots[it] to auto[it] }
+        sorted.forEachIndexed { index, (number, isAuto) ->
+            slots[index] = number
+            auto[index] = isAuto
+        }
     }
 }
 

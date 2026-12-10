@@ -25,6 +25,7 @@ class AutoPickTest {
             assertEquals(6, numbers.toSet().size)
             assertTrue(numbers.all { it in 1..45 })
             assertTrue(auto.all { it })
+            assertEquals(numbers.sorted(), numbers)
         }
     }
 
@@ -36,10 +37,12 @@ class AutoPickTest {
 
             autoPickLotto(slots, auto, Random(seed))
 
-            assertEquals(3, slots[0])
-            assertEquals(27, slots[2])
-            assertEquals(listOf(false, true, false, true, true, true), auto)
-            assertEquals(6, slots.filterNotNull().toSet().size)
+            val numbers = slots.filterNotNull()
+            assertTrue(3 in numbers && 27 in numbers)
+            assertEquals(6, numbers.toSet().size)
+            assertEquals(numbers.sorted(), numbers)
+            // 직접 고른 3과 27만 자동이 아니다.
+            assertEquals(numbers.filter { it != 3 && it != 27 }, numbers.filterIndexed { i, _ -> auto[i] })
         }
     }
 
@@ -51,9 +54,11 @@ class AutoPickTest {
 
             autoPickLotto(slots, auto, Random(seed))
 
-            assertEquals(3, slots[0])
-            assertEquals(27, slots[2])
-            assertEquals(6, slots.filterNotNull().toSet().size)
+            val numbers = slots.filterNotNull()
+            assertTrue(3 in numbers && 27 in numbers)
+            assertEquals(6, numbers.toSet().size)
+            assertEquals(numbers.sorted(), numbers)
+            assertEquals(listOf(false, false), listOf(auto[numbers.indexOf(3)], auto[numbers.indexOf(27)]))
         }
     }
 
