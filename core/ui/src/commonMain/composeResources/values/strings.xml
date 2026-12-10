@@ -39,6 +39,9 @@
     <string name="round_unannounced">%1$d회 · 추첨 전</string>
     <string name="first_prize_total">1등 총 당첨금</string>
     <string name="first_prize_detail">%1$d명 · 1인당 %2$s</string>
+    <string name="pension_first_prize">1등 당첨금</string>
+    <string name="pension_first_prize_amount">월 700만원</string>
+    <string name="pension_first_prize_detail">20년 동안 매달 받아요</string>
     <string name="lotto_645_title">로또 6/45</string>
     <string name="lotto_720_title">연금복권 720+</string>
 

@@ -60,6 +60,9 @@ import junjange.core.ui.resources.lotto_645_title
 import junjange.core.ui.resources.lotto_720_title
 import junjange.core.ui.resources.next_round
 import junjange.core.ui.resources.pension_bonus_group_all
+import junjange.core.ui.resources.pension_first_prize
+import junjange.core.ui.resources.pension_first_prize_amount
+import junjange.core.ui.resources.pension_first_prize_detail
 import junjange.core.ui.resources.previous_round
 import junjange.core.ui.resources.round_unannounced
 import junjange.core.ui.resources.round_with_date
@@ -460,6 +463,12 @@ fun LottoContent(
                             ).map { it.toString() },
                     )
                 }
+
+                Spacer(modifier = Modifier.height(LottoSpacing.lg))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Spacer(modifier = Modifier.height(LottoSpacing.base))
+
+                PensionPrizeSummary()
             }
         }
     }
@@ -568,6 +577,33 @@ private fun PrizeSummary(
                     winnerCount,
                     perPersonAmount.formatPrizeAmount(),
                 ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/**
+ * 연금복권 1등 당첨금. 로또와 달리 회차마다 바뀌지 않는 고정 금액이라(월 700만원 × 20년)
+ * 서버 데이터 없이 적는다. 로또 카드의 [PrizeSummary]와 같은 층위로 둔다.
+ */
+@Composable
+private fun PensionPrizeSummary() {
+    Column {
+        Text(
+            text = stringResource(Res.string.pension_first_prize),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.height(LottoSpacing.xs))
+        Text(
+            text = stringResource(Res.string.pension_first_prize_amount),
+            style = MaterialTheme.typography.displaySmall,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Spacer(modifier = Modifier.height(LottoSpacing.xs))
+        Text(
+            text = stringResource(Res.string.pension_first_prize_detail),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
