@@ -1,3 +1,6 @@
+// 앱 버전과 빌드 번호. gradle/libs.versions.toml에서 만든다.
+#include "Version.xcconfig"
+
 // Release 빌드 설정 — 실 서비스 iOS 광고 ID(Android와 별도 단위).
 // 값은 Info.plist를 통해 앱 번들로 전달되고, AdBridge.swift의 AdConfig가 읽는다.
 

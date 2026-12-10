@@ -2,6 +2,7 @@
 # app
 compile-sdk = "36"
 min-sdk = "24"
+# Android와 iOS가 같은 값을 쓴다. 바꾼 뒤 ./gradlew syncIosVersion 으로 iOS 설정에 옮긴다.
 version-code = "15"
 version-name = "3.3.1"
 
