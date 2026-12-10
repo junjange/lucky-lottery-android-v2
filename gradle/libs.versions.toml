@@ -50,7 +50,7 @@ ktorfit-ksp-version = "2.7.1-2.0.4"
 
 # serialization
 serialization = "1.6.3"
-kotlinx-datetime = "0.4.0"
+kotlinx-datetime = "0.7.1"
 
 # room
 room = "2.8.2"

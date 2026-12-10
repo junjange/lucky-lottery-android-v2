@@ -1,14 +1,17 @@
 package junjange.core.domain.rule
 
-import kotlinx.datetime.Clock
 import kotlinx.datetime.DatePeriod
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
+import kotlin.experimental.ExperimentalObjCRefinement
+import kotlin.native.HiddenFromObjC
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
 /**
  * 추첨 일정. 회차 번호는 첫 추첨일부터 매주 한 번씩 올라가므로 날짜만으로 정해진다.
@@ -18,7 +21,12 @@ import kotlinx.datetime.toLocalDateTime
  *
  * 예전에는 "캐시에 처음 들어간 회차 + 1"로 다음 회차를 추측했다. 캐시에는 홈에서 넘겨 본 지난 회차나
  * 내 번호 목록이 조회한 회차가 먼저 들어갈 수 있어, 새로 담은 번호가 엉뚱한 회차로 저장될 수 있었다.
+ *
+ * 시각은 Kotlin 표준 kotlin.time을 쓴다(kotlinx-datetime 0.7부터 Clock·Instant가 그쪽으로 옮겨졌다).
+ * Kotlin 안에서만 쓰므로 iOS 프레임워크의 Objective-C 헤더로는 내보내지 않는다.
  */
+@OptIn(ExperimentalObjCRefinement::class, ExperimentalTime::class)
+@HiddenFromObjC
 object DrawSchedule {
     private val Kst = TimeZone.of("Asia/Seoul")
     private const val DAYS_PER_WEEK = 7
@@ -29,11 +37,17 @@ object DrawSchedule {
     private val PensionFirstDraw = LocalDate(2020, 5, 7)
     private val PensionDrawTime = LocalTime(19, 5)
 
+    // 시각 없는 버전을 따로 둔다. 기본값 매개변수로 두면 부르는 모듈도 Instant 타입을 알아야 한다.
+
     /** 지금 사면 들어가는 로또 회차. 추첨일 추첨 시각이 지나면 다음 회차다. */
-    fun nextLottoRound(now: Instant = Clock.System.now()): Int = nextRound(now, LottoFirstDraw, LottoDrawTime)
+    fun nextLottoRound(): Int = nextLottoRound(Clock.System.now())
+
+    fun nextLottoRound(now: Instant): Int = nextRound(now, LottoFirstDraw, LottoDrawTime)
 
     /** 지금 사면 들어가는 연금복권 회차. */
-    fun nextPensionRound(now: Instant = Clock.System.now()): Int = nextRound(now, PensionFirstDraw, PensionDrawTime)
+    fun nextPensionRound(): Int = nextPensionRound(Clock.System.now())
+
+    fun nextPensionRound(now: Instant): Int = nextRound(now, PensionFirstDraw, PensionDrawTime)
 
     /** 로또 [round]회의 추첨일. */
     fun lottoDrawDate(round: Int): LocalDate = drawDate(LottoFirstDraw, round)

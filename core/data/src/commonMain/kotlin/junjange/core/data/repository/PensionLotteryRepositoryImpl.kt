@@ -15,7 +15,6 @@ import junjange.core.domain.model.PensionLotteryHome
 import junjange.core.domain.model.PensionLotteryNumbers
 import junjange.core.domain.repository.PensionLotteryRepository
 import junjange.core.domain.rule.DrawSchedule
-import kotlinx.datetime.Clock
 
 internal class PensionLotteryRepositoryImpl
     constructor(
@@ -75,7 +74,7 @@ internal class PensionLotteryRepositoryImpl
             sixthNum: Int,
         ): Result<Unit> {
             // 지금 사면 들어가는 회차. 날짜로 정해지므로 네트워크나 캐시에 기대지 않는다.
-            val round = DrawSchedule.nextPensionRound(Clock.System.now())
+            val round = DrawSchedule.nextPensionRound()
 
             val pensionLotteryNumberDto =
                 PensionLotteryNumberDto(

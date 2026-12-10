@@ -13,7 +13,6 @@ import junjange.core.domain.model.LotteryGetNumbers
 import junjange.core.domain.model.LotteryNumbers
 import junjange.core.domain.repository.LotteryRepository
 import junjange.core.domain.rule.DrawSchedule
-import kotlinx.datetime.Clock
 
 internal class LotteryRepositoryImpl
     constructor(
@@ -51,7 +50,7 @@ internal class LotteryRepositoryImpl
             sixthNum: Int,
         ): Result<Unit> {
             // 지금 사면 들어가는 회차. 날짜로 정해지므로 네트워크나 캐시에 기대지 않는다.
-            val round = DrawSchedule.nextLottoRound(Clock.System.now())
+            val round = DrawSchedule.nextLottoRound()
 
             val lotteryNumberDto =
                 LotteryNumberDto(

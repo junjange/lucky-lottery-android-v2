@@ -1,10 +1,12 @@
 package junjange.core.domain.rule
 
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
+@OptIn(ExperimentalTime::class)
 class DrawScheduleTest {
     private fun kst(text: String): Instant = Instant.parse("$text+09:00")
 
