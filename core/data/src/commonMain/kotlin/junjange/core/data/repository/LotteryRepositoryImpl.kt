@@ -12,13 +12,8 @@ import junjange.core.domain.model.LotteryGetContent
 import junjange.core.domain.model.LotteryGetNumbers
 import junjange.core.domain.model.LotteryNumbers
 import junjange.core.domain.repository.LotteryRepository
+import junjange.core.domain.rule.DrawSchedule
 import kotlinx.datetime.Clock
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.DayOfWeek
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.plus
-import kotlinx.datetime.todayIn
 
 internal class LotteryRepositoryImpl
     constructor(
@@ -26,12 +21,6 @@ internal class LotteryRepositoryImpl
         private val lotteryRoomDataSource: LotteryRoomDataSource,
     ) : LotteryRepository {
         private val lottery: LinkedHashMap<Int, LotteryNumbers> = linkedMapOf()
-
-        private val nextLotteryRound
-            get() = lottery.keys.firstOrNull()?.plus(1)
-
-        private val nextLotteryWinningDate
-            get() = addDaysToDate(lottery.values.firstOrNull()?.winningDate)
 
         override suspend fun loadLotteryRounds(
             page: Int,
@@ -58,12 +47,8 @@ internal class LotteryRepositoryImpl
             fifthNum: Int,
             sixthNum: Int,
         ): Result<Unit> {
-            val round =
-                nextLotteryRound ?: run {
-                    getLotteryRound()
-                        .map { it + 1 }
-                        .getOrElse { return Result.failure(it) }
-                }
+            // 지금 사면 들어가는 회차. 날짜로 정해지므로 네트워크나 캐시에 기대지 않는다.
+            val round = DrawSchedule.nextLottoRound(Clock.System.now())
 
             val lotteryNumberDto =
                 LotteryNumberDto(
@@ -93,7 +78,7 @@ internal class LotteryRepositoryImpl
                 pagedRounds.map { round ->
                     val lotteryNumbers = getLottoNumber(drwNo = round).getOrNull()
                     val winningLotteryNumbers = lotteryNumbers?.toWinningLotteryNumbers()
-                    val winningDate = lotteryNumbers?.winningDate ?: nextLotteryWinningDate
+                    val winningDate = lotteryNumbers?.winningDate ?: DrawSchedule.lottoDrawDate(round).toString()
                     LotteryGetContent(
                         round = round,
                         winningDate = winningDate,
@@ -163,17 +148,5 @@ internal class LotteryRepositoryImpl
             }
 
             return lotteryNumbers
-        }
-
-        private fun addDaysToDate(dateStr: String?): String {
-            if (dateStr != null) {
-                val date = LocalDate.parse(dateStr)
-                return date.plus(7, DateTimeUnit.DAY).toString()
-            } else {
-                val today = Clock.System.todayIn(TimeZone.of("Asia/Seoul"))
-                val dayOfWeek = today.dayOfWeek
-                val daysUntilSaturday = (DayOfWeek.SATURDAY.ordinal - dayOfWeek.ordinal + 7) % 7
-                return today.plus(daysUntilSaturday, DateTimeUnit.DAY).toString()
-            }
         }
     }

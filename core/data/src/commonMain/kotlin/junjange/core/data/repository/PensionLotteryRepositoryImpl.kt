@@ -14,13 +14,8 @@ import junjange.core.domain.model.PensionLotteryGetContent
 import junjange.core.domain.model.PensionLotteryHome
 import junjange.core.domain.model.PensionLotteryNumbers
 import junjange.core.domain.repository.PensionLotteryRepository
+import junjange.core.domain.rule.DrawSchedule
 import kotlinx.datetime.Clock
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.DayOfWeek
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.plus
-import kotlinx.datetime.todayIn
 
 internal class PensionLotteryRepositoryImpl
     constructor(
@@ -28,12 +23,6 @@ internal class PensionLotteryRepositoryImpl
         private val pensionLotteryRoomDataSource: PensionLotteryRoomDataSource,
     ) : PensionLotteryRepository {
         private val pensionLottery: LinkedHashMap<Int, PensionLotteryHome> = linkedMapOf()
-
-        private val nextRound
-            get() = pensionLottery.keys.firstOrNull()?.plus(1)
-
-        private val nextWinningDate
-            get() = addDaysToDate(pensionLottery.values.firstOrNull()?.winningDate)
 
         override suspend fun getPensionLotteryRound(): Result<Int> = lotteryDataSource.getPensionLotteryRound()
 
@@ -82,12 +71,8 @@ internal class PensionLotteryRepositoryImpl
             fifthNum: Int,
             sixthNum: Int,
         ): Result<Unit> {
-            val round =
-                nextRound ?: run {
-                    getPensionLotteryRound()
-                        .map { it + 1 }
-                        .getOrElse { return Result.failure(it) }
-                }
+            // 지금 사면 들어가는 회차. 날짜로 정해지므로 네트워크나 캐시에 기대지 않는다.
+            val round = DrawSchedule.nextPensionRound(Clock.System.now())
 
             val pensionLotteryNumberDto =
                 PensionLotteryNumberDto(
@@ -125,7 +110,7 @@ internal class PensionLotteryRepositoryImpl
                         pensionLotteryNumbers?.toWinningPensionLotteryNumbers()
                     val winningPensionLotteryBonusNumbers =
                         pensionLotteryNumbers?.toWinningPensionLotteryBonusNumbers()
-                    val winningDate = pensionLotteryNumbers?.winningDate ?: nextWinningDate
+                    val winningDate = pensionLotteryNumbers?.winningDate ?: DrawSchedule.pensionDrawDate(round).toString()
 
                     PensionLotteryGetContent(
                         round = round,
@@ -199,16 +184,4 @@ internal class PensionLotteryRepositoryImpl
                     )
                 }
             }
-
-        private fun addDaysToDate(dateStr: String?): String {
-            if (dateStr != null) {
-                val date = LocalDate.parse(dateStr)
-                return date.plus(7, DateTimeUnit.DAY).toString()
-            } else {
-                val today = Clock.System.todayIn(TimeZone.of("Asia/Seoul"))
-                val dayOfWeek = today.dayOfWeek
-                val daysUntilThursday = (DayOfWeek.THURSDAY.ordinal - dayOfWeek.ordinal + 7) % 7
-                return today.plus(daysUntilThursday, DateTimeUnit.DAY).toString()
-            }
-        }
     }
