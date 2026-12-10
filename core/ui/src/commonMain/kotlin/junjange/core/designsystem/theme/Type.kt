@@ -6,6 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -27,6 +28,12 @@ private val CenteredLineHeight =
         trim = LineHeightStyle.Trim.None,
     )
 
+/**
+ * 한국어를 어절(띄어쓰기) 단위로 줄바꿈한다. Android 기본값은 글자 단위라 "채워요"가 "채/워요"처럼
+ * 단어 가운데에서 끊겼다. 어절 단위 설정은 Android 전용 API라 플랫폼별로 둔다.
+ */
+internal expect val KoreanLineBreak: LineBreak
+
 private fun scaleStyle(
     fontFamily: FontFamily,
     size: Int,
@@ -40,6 +47,7 @@ private fun scaleStyle(
     lineHeight = lineHeight.sp,
     letterSpacing = tracking.em,
     lineHeightStyle = CenteredLineHeight,
+    lineBreak = KoreanLineBreak,
 )
 
 fun lottoTypography(fontFamily: FontFamily): Typography =
