@@ -83,6 +83,7 @@ import junjange.core.designsystem.components.ErrorRetryScreen
 import junjange.core.designsystem.components.LottoButton
 import junjange.core.designsystem.components.LottoIconButton
 import junjange.core.designsystem.components.LottoTextButton
+import junjange.core.designsystem.components.LottoWeakButton
 import junjange.core.designsystem.theme.LottoShapeTokens
 import junjange.core.designsystem.theme.LottoShapes
 import junjange.core.designsystem.theme.LottoSpacing
@@ -101,7 +102,6 @@ import junjange.core.ui.component.LottoLargeTitle
 import junjange.core.ui.component.LottoNumberEntry
 import junjange.core.ui.component.LottoNumberSection
 import junjange.core.ui.component.LottoPensionBalls
-import junjange.core.ui.component.NumberActionFab
 import junjange.core.ui.component.PensionLotteryNumberEntry
 import junjange.core.ui.component.lotteryRoundSubtitle
 import junjange.core.ui.component.pensionBallColors
@@ -126,6 +126,8 @@ import junjange.feature.mynumber.MyNumberContract.PagedContent
 import junjange.feature.mynumber.MyNumberContract.UserRoundId
 import junjange.feature.mynumber.dialog.LotteryDeleteDialog
 import junjange.feature.mynumber.resources.Res
+import junjange.feature.mynumber.resources.add_sheet_lotto_title
+import junjange.feature.mynumber.resources.add_sheet_pension_title
 import junjange.feature.mynumber.resources.delete
 import junjange.feature.mynumber.resources.delete_close
 import junjange.feature.mynumber.resources.delete_count
@@ -134,6 +136,7 @@ import junjange.feature.mynumber.resources.delete_select_title
 import junjange.feature.mynumber.resources.delete_selected_count
 import junjange.feature.mynumber.resources.delete_success
 import junjange.feature.mynumber.resources.deselect_all
+import junjange.feature.mynumber.resources.edit
 import junjange.feature.mynumber.resources.empty_lotto_description
 import junjange.feature.mynumber.resources.empty_lotto_title
 import junjange.feature.mynumber.resources.empty_pension_lotto_description
@@ -290,6 +293,36 @@ fun MyNumberScreen(
         )
     }
 
+    var isAddSheetOpen by remember { mutableStateOf(false) }
+
+    fun openNumberEntry() {
+        val type = if (isLotteryPage) LottoType.LOTTO645 else LottoType.LOTTO720
+        if (openEntry != null) {
+            // iOS: 셸이 시스템 전체 화면(닫기 X + 시스템 내비게이션 바)으로 띄운다.
+            openEntry(type) { rows ->
+                if (type == LottoType.LOTTO645) {
+                    viewModel.event(InsertLotteries(rows))
+                } else {
+                    viewModel.event(InsertPensionLotteries(rows))
+                }
+            }
+        } else {
+            entryType = type
+        }
+    }
+
+    if (isAddSheetOpen) {
+        AddNumbersSheet(
+            title =
+                stringResource(
+                    if (isLotteryPage) Res.string.add_sheet_lotto_title else Res.string.add_sheet_pension_title,
+                ),
+            onDismiss = { isAddSheetOpen = false },
+            onPickDirectly = ::openNumberEntry,
+            onPickFromPhoto = { viewModel.event(PickedImage) },
+        )
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         MyNumberContent(
             tabs = tabs,
@@ -301,23 +334,8 @@ fun MyNumberScreen(
             isDeleteMode = isDeleteMode,
             selectedCount = selectedCount,
             snackbarHostState = snackbarHostState,
-            onGalleryClicked = { viewModel.event(PickedImage) },
-            onDeleteClicked = { deleteMode -> isDeleteMode = deleteMode },
-            onEditClicked = {
-                val type = if (isLotteryPage) LottoType.LOTTO645 else LottoType.LOTTO720
-                if (openEntry != null) {
-                    // iOS: 셸이 시스템 전체 화면(닫기 X + 시스템 내비게이션 바)으로 띄운다.
-                    openEntry(type) { rows ->
-                        if (type == LottoType.LOTTO645) {
-                            viewModel.event(InsertLotteries(rows))
-                        } else {
-                            viewModel.event(InsertPensionLotteries(rows))
-                        }
-                    }
-                } else {
-                    entryType = type
-                }
-            },
+            onAddClick = { isAddSheetOpen = true },
+            onEditClicked = { isDeleteMode = true },
             onRefreshLottery = { viewModel.event(RefreshLottery) },
             onRefreshPensionLottery = { viewModel.event(RefreshPensionLottery) },
             onLoadMoreLottery = { viewModel.event(LoadMoreLottery) },
@@ -615,8 +633,7 @@ fun MyNumberContent(
     selectedCount: Int,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
-    onGalleryClicked: () -> Unit,
-    onDeleteClicked: (isDeleteMode: Boolean) -> Unit,
+    onAddClick: () -> Unit,
     onEditClicked: () -> Unit,
     onRefreshLottery: () -> Unit,
     onRefreshPensionLottery: () -> Unit,
@@ -657,8 +674,25 @@ fun MyNumberContent(
                 // 홈·설정과 달리 제목이 스크롤에 따라 올라가지 않는다. 이 화면은 페이저라
                 // 좌우 두 목록이 각자 스크롤하는데, 제목이 그중 하나에 딸려 움직이면
                 // 탭을 넘길 때마다 제목이 다른 자리에 있게 된다.
+                //
+                // 오른쪽 '편집'은 지울 번호를 고르는 모드로 들어간다. 보고 있는 목록이 비어 있으면 감춘다.
+                // 비어 있는데 들어가면 고를 것이 없어 취소로만 빠져나올 수 있었다.
+                val hasNumbers =
+                    if (pagerState.currentPage == 0) {
+                        lotteryContent.items.isNotEmpty()
+                    } else {
+                        pensionLotteryContent.items.isNotEmpty()
+                    }
                 Column {
-                    LottoLargeTitle(title = stringResource(Res.string.my_numbers_title))
+                    LottoLargeTitle(
+                        title = stringResource(Res.string.my_numbers_title),
+                        trailing =
+                            if (hasNumbers) {
+                                { LottoWeakButton(text = stringResource(Res.string.edit), onClick = onEditClicked) }
+                            } else {
+                                null
+                            },
+                    )
                     LotteryTypeTabs(
                         tabs = tabs,
                         selectedIndex = pagerState.currentPage,
@@ -692,9 +726,7 @@ fun MyNumberContent(
                             contents = lotteryContent,
                             isDeleteMode = isDeleteMode,
                             deleteLottery = deleteLottery,
-                            onEditClicked = onEditClicked,
-                            onGalleryClicked = onGalleryClicked,
-                            onDeleteClicked = { onDeleteClicked(true) },
+                            onAddClick = onAddClick,
                             onRefresh = onRefreshLottery,
                             onLoadMore = onLoadMoreLottery,
                             checkedLottery = checkedLottery,
@@ -706,9 +738,7 @@ fun MyNumberContent(
                             contents = pensionLotteryContent,
                             isDeleteMode = isDeleteMode,
                             deletePensionLottery = deletePensionLottery,
-                            onEditClicked = onEditClicked,
-                            onGalleryClicked = onGalleryClicked,
-                            onDeleteClicked = { onDeleteClicked(true) },
+                            onAddClick = onAddClick,
                             onRefresh = onRefreshPensionLottery,
                             onLoadMore = onLoadMorePensionLottery,
                             checkedPensionLottery = checkedPensionLottery,
@@ -726,17 +756,13 @@ fun MyLotteryContent(
     contents: PagedContent<LotteryGetContent>,
     deleteLottery: List<UserRoundId>,
     isDeleteMode: Boolean,
-    onEditClicked: () -> Unit,
-    onGalleryClicked: () -> Unit,
-    onDeleteClicked: () -> Unit,
+    onAddClick: () -> Unit,
     onRefresh: () -> Unit,
     onLoadMore: () -> Unit,
     checkedLottery: (userRoundId: UserRoundId) -> Unit,
 ) {
     val lazyListState = rememberLazyListState()
     val refreshState = rememberPullToRefreshState()
-    val firstVisibleItemScrollOffset =
-        remember { derivedStateOf { lazyListState.firstVisibleItemScrollOffset } }
 
     lazyListState.OnLoadMore(onLoadMore)
 
@@ -764,16 +790,24 @@ fun MyLotteryContent(
 
         if (contents.items.isEmpty()) {
             if (contents.loadState == PageLoadState.Idle) {
-                EmptyScreen(
-                    title = stringResource(Res.string.empty_lotto_title),
-                    description = stringResource(Res.string.empty_lotto_description),
-                )
+                Column(modifier = Modifier.fillMaxSize()) {
+                    AddNumbersRow(onClick = onAddClick)
+                    EmptyScreen(
+                        modifier = Modifier.weight(1f),
+                        title = stringResource(Res.string.empty_lotto_title),
+                        description = stringResource(Res.string.empty_lotto_description),
+                    )
+                }
             }
         } else {
             LazyColumn(
                 state = lazyListState,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                if (!isDeleteMode) {
+                    item(key = "add") { AddNumbersRow(onClick = onAddClick) }
+                }
+
                 items(contents.items.size) {
                     val lotteryGetContent = contents.items[it]
 
@@ -819,25 +853,11 @@ fun MyLotteryContent(
                     }
                 }
 
-                // FAB에 마지막 카드가 가리지 않을 여유. iOS는 탭 바 밑으로 스크롤되므로 바 높이도 더한다.
+                // 마지막 카드 아래 여유. iOS는 탭 바 밑으로 스크롤되므로 바 높이도 더한다.
                 item {
-                    Spacer(modifier = Modifier.height(80.dp + LocalTabBarSpace.current))
+                    Spacer(modifier = Modifier.height(LottoSpacing.base + LocalTabBarSpace.current))
                 }
             }
-        }
-
-        if (!isDeleteMode) {
-            NumberActionFab(
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(bottom = LottoSpacing.base + LocalTabBarSpace.current, end = LottoSpacing.base),
-                onEditClicked = onEditClicked,
-                onGalleryClicked = onGalleryClicked,
-                expanded = firstVisibleItemScrollOffset.value == 0,
-                deleteEnabled = contents.items.isNotEmpty(),
-                onDeleteClicked = onDeleteClicked,
-            )
         }
     }
 }
@@ -895,16 +915,12 @@ fun MyPensionLotteryContent(
     deletePensionLottery: List<UserRoundId>,
     isDeleteMode: Boolean,
     checkedPensionLottery: (userRoundId: UserRoundId) -> Unit,
-    onEditClicked: () -> Unit,
-    onGalleryClicked: () -> Unit,
-    onDeleteClicked: () -> Unit,
+    onAddClick: () -> Unit,
     onRefresh: () -> Unit,
     onLoadMore: () -> Unit,
 ) {
     val lazyListState = rememberLazyListState()
     val refreshState = rememberPullToRefreshState()
-    val firstVisibleItemScrollOffset =
-        remember { derivedStateOf { lazyListState.firstVisibleItemScrollOffset } }
 
     lazyListState.OnLoadMore(onLoadMore)
 
@@ -931,16 +947,24 @@ fun MyPensionLotteryContent(
         }
         if (contents.items.isEmpty()) {
             if (contents.loadState == PageLoadState.Idle) {
-                EmptyScreen(
-                    title = stringResource(Res.string.empty_pension_lotto_title),
-                    description = stringResource(Res.string.empty_pension_lotto_description),
-                )
+                Column(modifier = Modifier.fillMaxSize()) {
+                    AddNumbersRow(onClick = onAddClick)
+                    EmptyScreen(
+                        modifier = Modifier.weight(1f),
+                        title = stringResource(Res.string.empty_pension_lotto_title),
+                        description = stringResource(Res.string.empty_pension_lotto_description),
+                    )
+                }
             }
         } else {
             LazyColumn(
                 state = lazyListState,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                if (!isDeleteMode) {
+                    item(key = "add") { AddNumbersRow(onClick = onAddClick) }
+                }
+
                 items(contents.items.size) {
                     val pensionLotteryGetContent = contents.items[it]
 
@@ -989,25 +1013,11 @@ fun MyPensionLotteryContent(
                     }
                 }
 
-                // FAB에 마지막 카드가 가리지 않을 여유. iOS는 탭 바 밑으로 스크롤되므로 바 높이도 더한다.
+                // 마지막 카드 아래 여유. iOS는 탭 바 밑으로 스크롤되므로 바 높이도 더한다.
                 item {
-                    Spacer(modifier = Modifier.height(80.dp + LocalTabBarSpace.current))
+                    Spacer(modifier = Modifier.height(LottoSpacing.base + LocalTabBarSpace.current))
                 }
             }
-        }
-
-        if (!isDeleteMode) {
-            NumberActionFab(
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(bottom = LottoSpacing.base + LocalTabBarSpace.current, end = LottoSpacing.base),
-                onEditClicked = onEditClicked,
-                onGalleryClicked = onGalleryClicked,
-                deleteEnabled = contents.items.isNotEmpty(),
-                onDeleteClicked = onDeleteClicked,
-                expanded = firstVisibleItemScrollOffset.value == 0,
-            )
         }
     }
 }

@@ -1,11 +1,21 @@
 <resources>
     <string name="empty_lotto_title">내 로또 번호가 비어 있어요</string>
-    <string name="empty_lotto_description">지금 바로 나만의 행운 번호를 담아 보세요</string>
+    <string name="empty_lotto_description">위의 ‘번호 담기’로 나만의 행운 번호를 담아 보세요</string>
     <string name="empty_pension_lotto_title">내 연금복권 번호가 비어 있어요</string>
-    <string name="empty_pension_lotto_description">지금 바로 나만의 행운 번호를 담아 보세요</string>
+    <string name="empty_pension_lotto_description">위의 ‘번호 담기’로 나만의 행운 번호를 담아 보세요</string>
     <string name="group_title">조</string>
     <string name="my_numbers_title">내 번호</string>
     <string name="winning_numbers_title">당첨번호</string>
+
+    <string name="add_numbers">번호 담기</string>
+    <string name="edit">편집</string>
+    <string name="add_sheet_lotto_title">로또 번호를 담을게요</string>
+    <string name="add_sheet_pension_title">연금복권 번호를 담을게요</string>
+    <string name="add_sheet_description">어떤 방법이 편하세요?</string>
+    <string name="pick_directly">직접 고르기</string>
+    <string name="pick_directly_description">고르거나 자동으로 채워요</string>
+    <string name="pick_from_photo">사진으로 불러오기</string>
+    <string name="pick_from_photo_description">용지 사진에서 번호를 읽어요</string>
 
     <string name="lotto_645_title">로또 6/45</string>
     <string name="lotto_720_title">연금복권 720+</string>

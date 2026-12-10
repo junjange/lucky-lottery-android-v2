@@ -1,10 +1,5 @@
 <resources>
 
-    <string name="write_directly">직접 작성하기</string>
-    <string name="load_photo">사진 불러오기</string>
-    <string name="addition">번호 관리</string>
-    <string name="delete_numbers">번호 삭제하기</string>
-
     <!-- 전체 화면이라 탭·세그먼트가 안 보이므로 제목에 복권 종류를 남긴다. -->
     <string name="enter_lotto_numbers">로또 번호 고르기</string>
     <string name="enter_pension_lottery_number">연금복권 번호 고르기</string>

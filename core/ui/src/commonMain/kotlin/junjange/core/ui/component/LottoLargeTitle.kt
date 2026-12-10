@@ -33,6 +33,7 @@ import org.jetbrains.compose.resources.painterResource
  * 비워 두기 때문이다. 뒤로도 액션도 없는 루트에서는 그 줄이 통째로 빈 자리가 된다.
  *
  * @param actionIconRes 제목 오른쪽에 붙일 아이콘. 없으면 제목만 놓인다.
+ * @param trailing 제목 오른쪽에 붙일 글자 버튼 등. [actionIconRes]보다 먼저 쓴다.
  */
 @Composable
 fun LottoLargeTitle(
@@ -41,6 +42,7 @@ fun LottoLargeTitle(
     actionIconRes: DrawableResource? = null,
     actionDescription: String? = null,
     onActionClick: () -> Unit = {},
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
         modifier =
@@ -49,7 +51,7 @@ fun LottoLargeTitle(
                 .windowInsetsPadding(WindowInsets.statusBars)
                 .padding(
                     start = LottoSpacing.screenHorizontal,
-                    end = LottoSpacing.sm,
+                    end = if (trailing != null) LottoSpacing.screenHorizontal else LottoSpacing.sm,
                     top = LottoSpacing.xl,
                     bottom = LottoSpacing.base,
                 ),
@@ -61,6 +63,10 @@ fun LottoLargeTitle(
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.onSurface,
         )
+        if (trailing != null) {
+            trailing()
+            return@Row
+        }
         actionIconRes?.let {
             LottoIconButton(onClick = onActionClick) {
                 Icon(

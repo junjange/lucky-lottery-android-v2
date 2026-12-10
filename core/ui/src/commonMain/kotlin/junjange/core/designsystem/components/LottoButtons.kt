@@ -1,11 +1,15 @@
 package junjange.core.designsystem.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
@@ -20,11 +24,16 @@ import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.dp
 
 /*
  * Material 부품에 앱의 누름 효과(Pressable.kt)를 단 것. 모양과 색은 Material 그대로이고, 누를 때
@@ -59,6 +68,40 @@ fun LottoButton(
         content = content,
     )
 }
+
+/**
+ * 옅은 회색 보조 버튼. 큰 제목 오른쪽의 '편집'처럼 화면의 주 동작이 아닌 것에 쓴다.
+ * 바탕에 살짝 어두운 면만 깔고 글자는 본문 보조색이라 주 버튼(초록)과 다투지 않는다.
+ */
+@Composable
+fun LottoWeakButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(WeakButtonCorner)
+    Box(
+        modifier =
+            modifier
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = WEAK_BUTTON_ALPHA))
+                .pressable(onClick = onClick, effect = PressEffect.Shrink, shape = shape)
+                .padding(horizontal = WeakButtonHorizontalPadding, vertical = WeakButtonVerticalPadding),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** 보조 버튼 바탕의 진하기. 흰 카드 위든 회색 바탕 위든 면이 보일 만큼만 어둡게 한다. */
+private const val WEAK_BUTTON_ALPHA = 0.06f
+private val WeakButtonCorner = 10.dp
+private val WeakButtonHorizontalPadding = 12.dp
+private val WeakButtonVerticalPadding = 7.dp
 
 @Composable
 fun LottoTextButton(
