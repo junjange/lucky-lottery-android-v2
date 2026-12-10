@@ -47,22 +47,22 @@ fun lottoTypography(fontFamily: FontFamily): Typography =
         // display — 당첨금처럼 화면의 주인공이 되는 숫자
         displayLarge = scaleStyle(fontFamily, 40, 48, FontWeight.Bold, -0.03f),
         displayMedium = scaleStyle(fontFamily, 32, 40, FontWeight.Bold, -0.03f),
-        displaySmall = scaleStyle(fontFamily, 28, 36, FontWeight.Bold, -0.025f),
+        displaySmall = scaleStyle(fontFamily, 24, 32, FontWeight.Bold, -0.025f),
         // headline — 화면 대제목
-        headlineLarge = scaleStyle(fontFamily, 24, 32, FontWeight.Bold, -0.02f),
+        headlineLarge = scaleStyle(fontFamily, 22, 30, FontWeight.Bold, -0.02f),
         headlineMedium = scaleStyle(fontFamily, 22, 30, FontWeight.Bold, -0.02f),
         headlineSmall = scaleStyle(fontFamily, 20, 28, FontWeight.Bold, -0.02f),
         // title — 카드·섹션 제목
-        // 카드·시트·알림 창·결과 화면의 제목. 본문(17)보다 한 단 크고 굵게 둔다.
+        // 시트·알림 창·결과 화면처럼 한 화면을 대표하는 제목. 카드 제목은 이보다 작게(17) 둔다.
         titleLarge = scaleStyle(fontFamily, 20, 28, FontWeight.Bold, -0.02f),
         titleMedium = scaleStyle(fontFamily, 16, 24, FontWeight.SemiBold, -0.015f),
         titleSmall = scaleStyle(fontFamily, 15, 22, FontWeight.SemiBold, -0.01f),
         // body — 본문
-        bodyLarge = scaleStyle(fontFamily, 17, 26, FontWeight.Normal, -0.01f),
+        bodyLarge = scaleStyle(fontFamily, 16, 24, FontWeight.Normal, -0.01f),
         bodyMedium = scaleStyle(fontFamily, 15, 23, FontWeight.Normal, -0.01f),
         bodySmall = scaleStyle(fontFamily, 13, 20, FontWeight.Normal, -0.005f),
         // label — 버튼·보조 라벨
-        labelLarge = scaleStyle(fontFamily, 16, 22, FontWeight.SemiBold, -0.01f),
+        labelLarge = scaleStyle(fontFamily, 14, 20, FontWeight.SemiBold, -0.01f),
         labelMedium = scaleStyle(fontFamily, 13, 18, FontWeight.Medium, 0f),
         labelSmall = scaleStyle(fontFamily, 11, 16, FontWeight.Medium, 0f),
     )

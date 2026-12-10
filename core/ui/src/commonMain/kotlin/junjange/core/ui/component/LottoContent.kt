@@ -29,8 +29,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import junjange.core.designsystem.components.LottoFilledIconButton
 import junjange.core.designsystem.components.LottoTextButton
 import junjange.core.designsystem.theme.LottoBlack
@@ -286,9 +288,15 @@ fun LotteryCard(
         Column(modifier = Modifier.padding(LottoSpacing.lg)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
+                    // 카드 안 제목은 화면 제목(20)보다 한 단 작게 둔다. 20이면 카드마다 제목이 화면 제목처럼 커 보였다.
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.titleLarge,
+                        style =
+                            MaterialTheme.typography.titleMedium.copy(
+                                fontSize = 17.sp,
+                                lineHeight = 24.sp,
+                                fontWeight = FontWeight.Bold,
+                            ),
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Spacer(modifier = Modifier.height(LottoSpacing.xxs))
