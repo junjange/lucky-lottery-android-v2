@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
@@ -73,7 +74,7 @@ private const val MAX_GAMES = 26
 private val PreviewBallSize = 36.dp
 private val PreviewRingWidth = 2.dp
 
-/** 다이얼 사이 간격. 360dp 기준 폭: 46×6 + 8×5 = 316dp ≤ 화면 안쪽 320dp. */
+/** 다이얼 사이 간격. 360dp 기준 폭: 46×6 + 8×5 = 316dp, 선택 창까지 324dp(화면 안쪽 320 + 좌우 여백으로 2씩). */
 private val DialGap = 8.dp
 private val DialsWidth = DialWidth * DIGITS_PER_GAME + DialGap * (DIGITS_PER_GAME - 1)
 
@@ -244,8 +245,15 @@ fun PensionLotteryNumberEntry(
         Spacer(modifier = Modifier.height(LottoSpacing.xl))
 
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-            Box(modifier = Modifier.width(DialsWidth)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(DialGap)) {
+            // 선택 창은 다이얼 묶음보다 양옆으로 조금 넓다. 상자를 창 폭으로 잡고 다이얼을 안쪽에 둔다.
+            // 예전에는 상자를 다이얼 폭으로 잡아 창이 그 폭으로 줄어든 채 왼쪽으로 밀려, 창의 오른쪽 끝이
+            // 여섯째 다이얼의 공을 가로질렀다.
+            // 360dp 화면에서는 창 폭(324)이 화면 안쪽(320)보다 4 넓어서, 폭을 강제로 잡아 좌우 여백으로 2씩 나가게 한다.
+            Box(modifier = Modifier.requiredWidth(DialsWidth + SelectionWindowOverhang * 2)) {
+                Row(
+                    modifier = Modifier.padding(horizontal = SelectionWindowOverhang),
+                    horizontalArrangement = Arrangement.spacedBy(DialGap),
+                ) {
                     repeat(DIGITS_PER_GAME) { i ->
                         PensionDial(
                             index = i,
@@ -261,8 +269,8 @@ fun PensionLotteryNumberEntry(
                 Box(
                     modifier =
                         Modifier
-                            .offset(x = -SelectionWindowOverhang, y = DialRowHeight)
-                            .width(DialsWidth + SelectionWindowOverhang * 2)
+                            .offset(y = DialRowHeight)
+                            .fillMaxWidth()
                             .height(DialRowHeight)
                             .border(2.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)),
                 )
