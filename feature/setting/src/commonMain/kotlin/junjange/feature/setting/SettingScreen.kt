@@ -16,7 +16,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,9 +28,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import junjange.core.designsystem.components.LottoToastHost
 import junjange.core.designsystem.components.PressEffect
 import junjange.core.designsystem.components.dialog.LottoTwoButtonDialog
 import junjange.core.designsystem.components.pressable
+import junjange.core.designsystem.components.showToast
 import junjange.core.designsystem.theme.LottoSpacing
 import junjange.core.ui.component.LocalTabBarSpace
 import junjange.core.ui.component.LottoLargeTitle
@@ -97,7 +98,10 @@ fun SettingScreen(
                 }
 
                 is SettingEffect.DummyDataInserted -> {
-                    snackbarHostState.showSnackbar(if (effect.success) insertedMessage else failedMessage)
+                    snackbarHostState.showToast(
+                        if (effect.success) insertedMessage else failedMessage,
+                        isError = !effect.success,
+                    )
                 }
             }
         }
@@ -121,7 +125,7 @@ fun SettingScreen(
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = {
-            SnackbarHost(
+            LottoToastHost(
                 hostState = snackbarHostState,
                 modifier = Modifier.padding(bottom = LocalTabBarSpace.current),
             )

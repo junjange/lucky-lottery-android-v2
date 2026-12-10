@@ -44,7 +44,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -81,7 +80,9 @@ import junjange.core.designsystem.components.LottoButton
 import junjange.core.designsystem.components.LottoIconButton
 import junjange.core.designsystem.components.LottoSegmentedControl
 import junjange.core.designsystem.components.LottoTextButton
+import junjange.core.designsystem.components.LottoToastHost
 import junjange.core.designsystem.components.LottoWeakButton
+import junjange.core.designsystem.components.showToast
 import junjange.core.designsystem.theme.LottoShapeTokens
 import junjange.core.designsystem.theme.LottoShapes
 import junjange.core.designsystem.theme.LottoSpacing
@@ -248,7 +249,15 @@ fun MyNumberScreen(
                             MyNumberMessage.DELETE_FAILED -> getString(Res.string.delete_failed)
                             MyNumberMessage.TICKET_NUMBERS_NOT_FOUND -> getString(Res.string.ticket_numbers_not_found)
                         }
-                    snackbarHostState.showSnackbar(message)
+                    val isError =
+                        effect.message in
+                            setOf(
+                                MyNumberMessage.LOTTERY_INSERT_FAILED,
+                                MyNumberMessage.PENSION_LOTTERY_INSERT_FAILED,
+                                MyNumberMessage.DELETE_FAILED,
+                                MyNumberMessage.TICKET_NUMBERS_NOT_FOUND,
+                            )
+                    snackbarHostState.showToast(message, isError = isError)
                 }
             }
         }
@@ -636,7 +645,7 @@ fun MyNumberContent(
         // 이미 시스템 영역을 비워 둔다. 여기서 또 넣으면 목록 아래에 빈 띠가 생긴다.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = {
-            SnackbarHost(
+            LottoToastHost(
                 hostState = snackbarHostState,
                 modifier = Modifier.padding(bottom = LocalTabBarSpace.current),
             )

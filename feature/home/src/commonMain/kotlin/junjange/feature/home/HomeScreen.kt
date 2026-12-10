@@ -12,7 +12,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.Indicator
@@ -26,6 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import junjange.core.designsystem.components.ErrorRetryScreen
 import junjange.core.designsystem.components.LottoFloatingActionButton
+import junjange.core.designsystem.components.LottoToastHost
+import junjange.core.designsystem.components.showToast
 import junjange.core.designsystem.theme.LottoSpacing
 import junjange.core.ui.component.LocalTabBarSpace
 import junjange.core.ui.component.LottoContent
@@ -68,7 +69,7 @@ fun HomeScreen(
                             HomeMessage.LOTTO_NUMBER_NOT_FOUND -> lottoNotFound
                             HomeMessage.PENSION_NUMBER_NOT_FOUND -> pensionNotFound
                         }
-                    snackbarHostState.showSnackbar(message)
+                    snackbarHostState.showToast(message, isError = true)
                 }
             }
         }
@@ -77,7 +78,7 @@ fun HomeScreen(
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = {
-            SnackbarHost(
+            LottoToastHost(
                 hostState = snackbarHostState,
                 modifier = Modifier.padding(bottom = LocalTabBarSpace.current),
             )
