@@ -36,7 +36,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import junjange.core.designsystem.components.LottoTextButton
 import junjange.core.designsystem.theme.LottoSpacing
 import junjange.core.designsystem.theme.lotteryColors
 import junjange.core.domain.model.LottoType
@@ -46,10 +45,7 @@ import junjange.core.ui.resources.enter_pension_lottery_number
 import junjange.core.ui.resources.group_title
 import junjange.core.ui.resources.lotto_entry_games_count
 import junjange.core.ui.resources.lotto_entry_max_games
-import junjange.core.ui.resources.pension_auto
 import junjange.core.ui.resources.pension_dial_hint
-import junjange.core.ui.resources.pension_my_number
-import junjange.core.ui.resources.pension_reset
 import junjange.core.ui.resources.save_title
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -177,9 +173,6 @@ fun PensionLotteryNumberEntry(
         title = stringResource(Res.string.enter_pension_lottery_number),
         addLabel = stringResource(Res.string.add_number),
         addEnabled = isPickingComplete && !isFull && !isRolling,
-        // '자동으로 뽑기'는 "내 번호" 줄로 올라가서 하단은 '번호 추가' 하나다.
-        autoLabel = null,
-        autoEnabled = false,
         confirmLabel = stringResource(Res.string.save_title),
         confirmEnabled = completeGameCount > 0 && !isRolling,
         // 담아 둔 게임뿐 아니라 고르는 중인 조·자리도 저장 전이므로 함께 센다.
@@ -189,7 +182,6 @@ fun PensionLotteryNumberEntry(
             games.add(currentGame())
             reset()
         },
-        onAuto = {},
         // 담기를 누르지 않고 바로 저장해도 지금 고른 게임을 함께 저장한다.
         onConfirm = {
             val result = games + if (isPickingComplete) listOf(currentGame()) else emptyList()
@@ -227,29 +219,12 @@ fun PensionLotteryNumberEntry(
             Spacer(modifier = Modifier.height(LottoSpacing.xl))
         }
 
-        // "내 번호" + 지우기 · 자동으로 뽑기
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                modifier = Modifier.weight(1f),
-                text = stringResource(Res.string.pension_my_number),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            LottoTextButton(onClick = { if (!inputLocked) reset() }, enabled = !isRolling) {
-                Text(
-                    text = stringResource(Res.string.pension_reset),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            LottoTextButton(onClick = ::pickAuto, enabled = !inputLocked) {
-                Text(
-                    text = stringResource(Res.string.pension_auto),
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-        }
+        MyNumberHeader(
+            onReset = ::reset,
+            onAuto = ::pickAuto,
+            resetEnabled = !isRolling,
+            autoEnabled = !inputLocked,
+        )
 
         Spacer(modifier = Modifier.height(LottoSpacing.base))
 

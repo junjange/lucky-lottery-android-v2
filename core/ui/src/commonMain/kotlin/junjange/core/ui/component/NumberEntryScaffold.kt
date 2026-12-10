@@ -1,6 +1,5 @@
 package junjange.core.ui.component
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -25,25 +24,30 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import junjange.core.designsystem.components.LottoButton
+import junjange.core.designsystem.components.LottoTextButton
 import junjange.core.designsystem.components.TopBarAction
 import junjange.core.designsystem.components.TopBarNav
 import junjange.core.designsystem.components.TopBarScaffold
 import junjange.core.designsystem.components.dialog.LottoTwoButtonDialog
-import junjange.core.designsystem.components.lottoWeakButtonColors
 import junjange.core.designsystem.theme.LottoShapeTokens
 import junjange.core.designsystem.theme.LottoSpacing
 import junjange.core.ui.resources.Res
+import junjange.core.ui.resources.entry_auto
 import junjange.core.ui.resources.entry_discard_cancel
 import junjange.core.ui.resources.entry_discard_confirm
 import junjange.core.ui.resources.entry_discard_message
 import junjange.core.ui.resources.entry_discard_title
+import junjange.core.ui.resources.entry_my_number
+import junjange.core.ui.resources.entry_reset
 import org.jetbrains.compose.resources.stringResource
 
 /** 하단 고정 버튼 높이. 화면 폭을 다 쓰는 주 동작이므로 목록 안 버튼보다 크게 둔다. */
@@ -62,14 +66,9 @@ private val CtaHeight = 56.dp
  * 밀어냈는데, 두 버튼을 다 화면 고정 자리로 빼면 무엇을 고르든 레이아웃이 움직이지 않는다.
  *
  * 하단 탭 바는 이 화면이 뜬 동안 셸이 내려주므로(Android는 상위 Scaffold,
- * iOS는 SwiftUI `TabView`) 아래에는 이 화면의 두 버튼만 남는다.
- *
- * 하단은 두 버튼이다. 왼쪽은 회색 보조 버튼 '자동', 오른쪽은 초록 주 버튼 '번호 추가'.
- * 보조 동작을 왼쪽에 옅게, 주 동작을 오른쪽에 채워 두는 하단 두 버튼 배치를 따른다.
+ * iOS는 SwiftUI `TabView`) 아래에는 '번호 추가' 버튼 하나만 남는다.
  *
  * @param addLabel 하단 담기 버튼 문구.
- * @param autoLabel 하단 왼쪽 자동 버튼 문구. 다 고른 뒤에는 '다시 뽑기'가 된다. null이면 자동 버튼 없이
- *   '번호 추가' 하나만 둔다(연금복권은 '자동으로 뽑기'가 화면 안 "내 번호" 줄에 있다).
  * @param confirmLabel 상단 오른쪽 저장 버튼 문구.
  * @param hasUnsaved 아직 저장하지 않은 번호가 있는지. 있으면 닫기·뒤로 가기에서 먼저 되묻는다.
  */
@@ -79,14 +78,11 @@ internal fun NumberEntryScaffold(
     title: String,
     addLabel: String,
     addEnabled: Boolean,
-    autoLabel: String?,
-    autoEnabled: Boolean,
     confirmLabel: String,
     confirmEnabled: Boolean,
     hasUnsaved: Boolean,
     onClose: () -> Unit,
     onAdd: () -> Unit,
-    onAuto: () -> Unit,
     onConfirm: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -134,7 +130,7 @@ internal fun NumberEntryScaffold(
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             bottomBar = {
                 Surface(color = MaterialTheme.colorScheme.surface) {
-                    Row(
+                    LottoButton(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
@@ -142,28 +138,12 @@ internal fun NumberEntryScaffold(
                                 .padding(
                                     horizontal = LottoSpacing.screenHorizontal,
                                     vertical = LottoSpacing.md,
-                                ),
-                        horizontalArrangement = Arrangement.spacedBy(LottoSpacing.sm),
+                                ).height(CtaHeight),
+                        onClick = onAdd,
+                        enabled = addEnabled,
+                        shape = LottoShapeTokens.button,
                     ) {
-                        if (autoLabel != null) {
-                            LottoButton(
-                                modifier = Modifier.weight(1f).height(CtaHeight),
-                                onClick = onAuto,
-                                enabled = autoEnabled,
-                                shape = LottoShapeTokens.button,
-                                colors = lottoWeakButtonColors(),
-                            ) {
-                                Text(text = autoLabel, style = MaterialTheme.typography.titleMedium)
-                            }
-                        }
-                        LottoButton(
-                            modifier = Modifier.weight(1f).height(CtaHeight),
-                            onClick = onAdd,
-                            enabled = addEnabled,
-                            shape = LottoShapeTokens.button,
-                        ) {
-                            Text(text = addLabel, style = MaterialTheme.typography.titleMedium)
-                        }
+                        Text(text = addLabel, style = MaterialTheme.typography.titleMedium)
                     }
                 }
             },
@@ -178,6 +158,42 @@ internal fun NumberEntryScaffold(
                         .padding(top = top)
                         .padding(horizontal = LottoSpacing.screenHorizontal),
                 content = content,
+            )
+        }
+    }
+}
+
+/**
+ * 고르는 번호 위 "내 번호" 줄. 오른쪽에 [지우기(회색)] [자동으로 뽑기(브랜드 색)] 글자 버튼을 둔다.
+ * 로또와 연금복권이 같이 쓴다. 자동은 하단 주 버튼과 다투지 않게 화면 안 글자 버튼으로 두고,
+ * 되돌리는 '지우기'는 회색, 빨리 끝내는 '자동으로 뽑기'는 브랜드 색으로 가른다.
+ */
+@Composable
+internal fun MyNumberHeader(
+    onReset: () -> Unit,
+    onAuto: () -> Unit,
+    resetEnabled: Boolean,
+    autoEnabled: Boolean,
+) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            modifier = Modifier.weight(1f),
+            text = stringResource(Res.string.entry_my_number),
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        LottoTextButton(onClick = onReset, enabled = resetEnabled) {
+            Text(
+                text = stringResource(Res.string.entry_reset),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        LottoTextButton(onClick = onAuto, enabled = autoEnabled) {
+            Text(
+                text = stringResource(Res.string.entry_auto),
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.primary,
             )
         }
     }

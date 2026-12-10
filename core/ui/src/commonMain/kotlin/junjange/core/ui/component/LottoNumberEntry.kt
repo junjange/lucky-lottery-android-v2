@@ -38,8 +38,6 @@ import junjange.core.designsystem.theme.toLotteryColor
 import junjange.core.domain.model.LottoType
 import junjange.core.ui.resources.Res
 import junjange.core.ui.resources.add_number
-import junjange.core.ui.resources.auto_pick
-import junjange.core.ui.resources.auto_repick
 import junjange.core.ui.resources.enter_lotto_numbers
 import junjange.core.ui.resources.lotto_entry_games_count
 import junjange.core.ui.resources.lotto_entry_guide
@@ -47,6 +45,9 @@ import junjange.core.ui.resources.lotto_entry_max_games
 import junjange.core.ui.resources.lotto_entry_remove_game
 import junjange.core.ui.resources.save_title
 import org.jetbrains.compose.resources.stringResource
+
+/** 로또 번호의 최댓값(1~45). */
+private const val LOTTO_MAX_NUMBER = 45
 
 /** 한 게임에 담기는 번호 개수. */
 private const val NUMBERS_PER_GAME = 6
@@ -109,9 +110,6 @@ fun LottoNumberEntry(
     // 지금 고르고 있는 게임. 커서로 자리를 고쳐야 하므로 자리 수를 고정하고 빈 자리는 null로 둔다.
     val picks = remember { mutableStateListOf<Int?>(null, null, null, null, null, null) }
 
-    // 자리마다 '자동'이 채운 번호인지. '다시 뽑기'는 이 자리만 다시 뽑고 직접 고른 번호는 남긴다.
-    val autoSlots = remember { mutableStateListOf(false, false, false, false, false, false) }
-
     // 다음 번호가 들어갈 자리.
     var activeIndex by remember { mutableIntStateOf(0) }
 
@@ -124,8 +122,18 @@ fun LottoNumberEntry(
 
     fun resetPicking() {
         picks.indices.forEach { picks[it] = null }
-        autoSlots.indices.forEach { autoSlots[it] = false }
         activeIndex = 0
+    }
+
+    // 새 번호 6개를 작은 수부터 채운다. 골라 둔 번호도 새 번호로 바뀐다.
+    fun pickAuto() {
+        (1..LOTTO_MAX_NUMBER)
+            .shuffled()
+            .take(NUMBERS_PER_GAME)
+            .sorted()
+            .forEachIndexed { i, n -> picks[i] = n }
+        activeIndex = NUMBERS_PER_GAME - 1
+        tapFeedback(true)
     }
 
     fun currentGame(): List<Int> = picks.filterNotNull().sorted()
@@ -134,9 +142,6 @@ fun LottoNumberEntry(
         title = stringResource(Res.string.enter_lotto_numbers),
         addLabel = stringResource(Res.string.add_number),
         addEnabled = isPickingComplete && !isFull,
-        autoLabel = stringResource(if (isPickingComplete) Res.string.auto_repick else Res.string.auto_pick),
-        // 다 찼는데 자동으로 채운 자리가 없으면(모두 직접 고름) 다시 뽑을 것이 없다.
-        autoEnabled = !isFull && (!isPickingComplete || autoSlots.any { it }),
         confirmLabel = stringResource(Res.string.save_title),
         confirmEnabled = completeGameCount > 0,
         // 담아 둔 게임뿐 아니라 고르는 중인 번호도 저장 전이므로 함께 센다.
@@ -145,10 +150,6 @@ fun LottoNumberEntry(
         onAdd = {
             games.add(currentGame())
             resetPicking()
-        },
-        onAuto = {
-            autoPickLotto(picks, autoSlots)
-            tapFeedback(true)
         },
         // 담기를 누르지 않고 바로 저장해도 지금 고른 게임을 함께 저장한다.
         onConfirm = {
@@ -191,6 +192,15 @@ fun LottoNumberEntry(
             Spacer(modifier = Modifier.height(LottoSpacing.xl))
         }
 
+        MyNumberHeader(
+            onReset = ::resetPicking,
+            onAuto = ::pickAuto,
+            resetEnabled = filledCount > 0,
+            autoEnabled = !isFull,
+        )
+
+        Spacer(modifier = Modifier.height(LottoSpacing.md))
+
         PickingSlots(count = NUMBERS_PER_GAME) { index ->
             val number = picks[index]
 
@@ -217,10 +227,6 @@ fun LottoNumberEntry(
             picks = picks,
             enabled = !isFull,
             onNumberTap = { number ->
-                // 맞바꿀 때는 자동 여부도 함께 옮긴다. 직접 누른 자리는 이제 직접 고른 번호다.
-                val swappedFrom = picks.indexOf(number)
-                if (swappedFrom >= 0 && swappedFrom != activeIndex) autoSlots[swappedFrom] = autoSlots[activeIndex]
-                autoSlots[activeIndex] = false
                 writeAt(picks, activeIndex, number)
                 activeIndex = picks.indexOfFirst { it == null }.takeIf { it >= 0 } ?: activeIndex
                 tapFeedback(picks.count { it != null } == NUMBERS_PER_GAME)
