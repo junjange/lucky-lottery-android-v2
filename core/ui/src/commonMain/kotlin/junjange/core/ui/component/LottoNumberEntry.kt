@@ -132,7 +132,9 @@ fun LottoNumberEntry(
     val filledCount = picks.count { it != null }
     val isPickingComplete = filledCount == NUMBERS_PER_GAME
     val completeGameCount = games.size + if (isPickingComplete) 1 else 0
-    val isFull = completeGameCount >= MAX_GAMES
+    // 이미 담은 게임이 상한이면 새 게임을 고를 수 없다. 지금 고르는 게임은 세지 않는다. 예전에는 마지막 게임을
+    // 다 고르는 순간 잠겨 그 게임을 고칠 수 없었다.
+    val isFull = games.size >= MAX_GAMES
 
     fun resetPicking() {
         picks.indices.forEach { picks[it] = null }
