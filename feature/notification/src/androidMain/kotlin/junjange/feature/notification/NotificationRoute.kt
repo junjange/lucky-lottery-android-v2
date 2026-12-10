@@ -40,6 +40,7 @@ actual fun NotificationRoute(viewModel: NotificationViewModel) {
         rememberLauncherForActivityResult(
             contract = ActivityResultContracts.RequestPermission(),
         ) { isGranted ->
+            // 거부하면 조용히 둔다. 방금 시스템 창에서 거절한 사람에게 바로 다시 묻지 않는다.
             if (isGranted) {
                 when (pendingNotificationType) {
                     NotificationType.LOTTO -> {
@@ -52,14 +53,22 @@ actual fun NotificationRoute(viewModel: NotificationViewModel) {
 
                     null -> {}
                 }
-            } else if (!shouldShowPermissionRationale(activity)) {
-                // 거부됐는데 rationale도 false면 '다시 묻지 않음' 상태다. 시스템이 창을 띄우지 않고
-                // 바로 거부를 돌려주므로 설정으로 가는 길을 안내한다. 방금 창에서 처음 거부했다면
-                // rationale이 true라서 여기로 오지 않는다(그때는 사용자의 선택을 존중해 조용히 둔다).
-                showPermissionSettingsDialog = true
             }
             pendingNotificationType = null
         }
+
+    // 시스템에 물을지, 설정으로 안내할지를 스위치를 누른 그 순간에 정한다.
+    // '다시 묻지 않음'(두 번 거부)이면 시스템이 창 없이 바로 거부를 돌려준다. 예전에는 그 결과를 받고서야
+    // 판단해서 한 번은 아무 반응이 없다가 다음에야 안내가 떴다. 처음 묻는 때와 '다시 묻지 않음'은
+    // rationale이 둘 다 false라, 한 번이라도 물었는지를 따로 기억해 둘을 가른다.
+    fun askOrGuide() {
+        if (wasPermissionAsked(context) && !shouldShowPermissionRationale(activity)) {
+            showPermissionSettingsDialog = true
+        } else {
+            markPermissionAsked(context)
+            requestNotificationPermission(notificationPermissionLauncher)
+        }
+    }
 
     LifecycleResumeEffect(Unit) {
         if (!checkNotificationPermission(context)) {
@@ -76,9 +85,7 @@ actual fun NotificationRoute(viewModel: NotificationViewModel) {
                 viewModel.setLottoNotification(true)
             } else {
                 pendingNotificationType = NotificationType.LOTTO
-                // 먼저 시스템에 묻는다. 예전에는 rationale이 false면 바로 설정 안내를 띄웠는데,
-                // 처음 묻는 때에도 rationale은 false라서 Android 13 이상에서 권한 창이 한 번도 뜨지 않았다.
-                requestNotificationPermission(notificationPermissionLauncher)
+                askOrGuide()
             }
         },
         onRequestPensionLottoNotification = {
@@ -86,7 +93,7 @@ actual fun NotificationRoute(viewModel: NotificationViewModel) {
                 viewModel.setPensionLottoNotification(true)
             } else {
                 pendingNotificationType = NotificationType.PENSION_LOTTO
-                requestNotificationPermission(notificationPermissionLauncher)
+                askOrGuide()
             }
         },
         showPermissionSettingsDialog = showPermissionSettingsDialog,
@@ -119,6 +126,20 @@ private fun requestNotificationPermission(launcher: ActivityResultLauncher<Strin
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
+}
+
+private const val PERMISSION_PREFS = "notification_permission"
+private const val KEY_ASKED = "post_notifications_asked"
+
+private fun wasPermissionAsked(context: Context): Boolean =
+    context.getSharedPreferences(PERMISSION_PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ASKED, false)
+
+private fun markPermissionAsked(context: Context) {
+    context
+        .getSharedPreferences(PERMISSION_PREFS, Context.MODE_PRIVATE)
+        .edit()
+        .putBoolean(KEY_ASKED, true)
+        .apply()
 }
 
 private fun openAppSettings(context: Context) {

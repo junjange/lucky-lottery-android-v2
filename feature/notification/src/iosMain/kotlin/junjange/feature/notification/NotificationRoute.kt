@@ -39,6 +39,7 @@ actual fun NotificationRoute(viewModel: NotificationViewModel) {
                         onGranted()
                     }
 
+                    // 이미 거부된 상태에서 다시 켜려는 경우만 설정으로 가는 길을 안내한다.
                     UNAuthorizationStatusDenied -> {
                         showPermissionSettingsDialog = true
                     }
@@ -47,9 +48,9 @@ actual fun NotificationRoute(viewModel: NotificationViewModel) {
                         center.requestAuthorizationWithOptions(
                             UNAuthorizationOptionAlert or UNAuthorizationOptionSound or UNAuthorizationOptionBadge,
                         ) { granted, _ ->
-                            dispatch_async(dispatch_get_main_queue()) {
-                                if (granted) onGranted() else showPermissionSettingsDialog = true
-                            }
+                            // 방금 시스템 창에서 거부했다면 그 선택을 존중해 조용히 둔다. 예전에는 거부하자마자
+                            // '설정하러 가기' 안내를 또 띄워서, 방금 거절한 사람에게 바로 다시 물었다.
+                            if (granted) dispatch_async(dispatch_get_main_queue()) { onGranted() }
                         }
                     }
                 }
