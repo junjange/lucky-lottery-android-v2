@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import junjange.core.designsystem.components.LottoButton
+import junjange.core.designsystem.components.lottoButtonColors
 import junjange.core.designsystem.components.lottoWeakButtonColors
 import junjange.core.designsystem.theme.LottoShapeTokens
 import junjange.core.designsystem.theme.LottoSpacing
@@ -102,7 +103,7 @@ fun LottoTwoButtonDialog(
                                     contentColor = MaterialTheme.colorScheme.onError,
                                 )
                             } else {
-                                ButtonDefaults.buttonColors()
+                                lottoButtonColors()
                             },
                     ) {
                         Text(text = confirmText, style = MaterialTheme.typography.titleMedium)

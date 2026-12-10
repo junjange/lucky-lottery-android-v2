@@ -64,7 +64,7 @@ fun LottoSegmentedControl(
                         .height(SegmentHeight)
                         .then(if (selected) Modifier.shadow(1.dp, SegmentShape) else Modifier)
                         .clip(SegmentShape)
-                        .background(if (selected) MaterialTheme.colorScheme.surfaceContainerLowest else Color.Transparent)
+                        .background(if (selected) MaterialTheme.colorScheme.surfaceBright else Color.Transparent)
                         // 누르면 바로 고른 칸이 옮겨 가므로 따로 누름 효과를 두지 않는다(템플릿 DESIGN.md 3장).
                         .selectable(
                             selected = selected,

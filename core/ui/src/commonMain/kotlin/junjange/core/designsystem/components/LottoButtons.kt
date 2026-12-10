@@ -52,7 +52,7 @@ fun LottoButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     shape: Shape = ButtonDefaults.shape,
-    colors: ButtonColors = ButtonDefaults.buttonColors(),
+    colors: ButtonColors = lottoButtonColors(),
     border: BorderStroke? = null,
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     content: @Composable RowScope.() -> Unit,
@@ -70,6 +70,19 @@ fun LottoButton(
         content = content,
     )
 }
+
+/**
+ * 주 버튼 색. 누를 수 없을 때는 회색 대신 옅은 브랜드 색으로 흐린다.
+ * Material 기본 비활성 색은 회색이라, 옆에 둔 회색 보조 버튼('자동')과 구분되지 않아 둘 다 꺼진 것처럼 보였다.
+ */
+@Composable
+fun lottoButtonColors(): ButtonColors =
+    ButtonDefaults.buttonColors(
+        disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = DISABLED_PRIMARY_ALPHA),
+        disabledContentColor = MaterialTheme.colorScheme.onPrimary,
+    )
+
+private const val DISABLED_PRIMARY_ALPHA = 0.3f
 
 /**
  * 큰 버튼의 옅은 회색 색. 두 버튼을 나란히 둘 때 왼쪽 보조 동작(취소, 자동)에 쓴다.

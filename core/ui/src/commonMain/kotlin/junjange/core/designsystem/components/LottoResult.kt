@@ -61,7 +61,7 @@ fun LottoResult(
     figureTint: Color = MaterialTheme.colorScheme.primary,
     buttonText: String? = null,
     onButtonClick: () -> Unit = {},
-    buttonColors: ButtonColors = ButtonDefaults.buttonColors(),
+    buttonColors: ButtonColors = lottoButtonColors(),
 ) {
     Column(
         modifier = modifier.fillMaxSize().padding(horizontal = LottoSpacing.screenHorizontal),
