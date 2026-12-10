@@ -1,6 +1,5 @@
 package junjange.shared
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.ComposeUIViewController
 import androidx.lifecycle.ViewModelStore
@@ -21,7 +19,6 @@ import junjange.core.designsystem.components.LocalSystemTopBar
 import junjange.core.designsystem.components.SystemTopBar
 import junjange.core.designsystem.theme.LottoTheme
 import junjange.core.domain.model.LottoType
-import junjange.core.ui.component.EdgeFade
 import junjange.core.ui.component.LocalTabBarSpace
 import junjange.core.ui.component.LottoNumberEntry
 import junjange.core.ui.component.PensionLotteryNumberEntry
@@ -70,16 +67,10 @@ private fun themed(
                         // 탭 바가 숨으면(내 번호 삭제 모드) 안전 영역이 홈 인디케이터만큼으로 줄어 함께 바뀐다.
                         val tabBarSpace = WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding()
                         CompositionLocalProvider(LocalTabBarSpace provides tabBarSpace) {
-                            Box(modifier = Modifier.fillMaxSize()) {
-                                content()
-                                // 탭 바 자리에 바탕색 그라데이션. UIKit이 자기 스크롤 뷰에만 주는
-                                // scroll edge effect를 흉내 낸다.
-                                EdgeFade(
-                                    height = tabBarSpace,
-                                    fromTop = false,
-                                    modifier = Modifier.align(Alignment.BottomCenter),
-                                )
-                            }
+                            // 탭 바 자리에 그라데이션을 깔지 않는다. 내용은 떠 있는 Liquid Glass 탭 바 밑으로 그대로
+                            // 지나가고, 유리가 뒤 내용을 흐리게 비춘다. 예전에는 바탕색(회색) 그라데이션을 깔았는데,
+                            // 회색 바탕 위 흰 카드라 카드 아래쪽이 회색으로 덮여 뿌연 띠처럼 보였다.
+                            content()
                         }
                     } else {
                         content()
