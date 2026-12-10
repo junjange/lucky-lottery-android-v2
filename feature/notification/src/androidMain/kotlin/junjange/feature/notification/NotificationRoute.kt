@@ -40,19 +40,21 @@ actual fun NotificationRoute(viewModel: NotificationViewModel) {
         rememberLauncherForActivityResult(
             contract = ActivityResultContracts.RequestPermission(),
         ) { isGranted ->
-            // 거부하면 조용히 둔다. 방금 시스템 창에서 거절한 사람에게 바로 다시 묻지 않는다.
-            if (isGranted) {
-                when (pendingNotificationType) {
-                    NotificationType.LOTTO -> {
-                        viewModel.setLottoNotification(true)
-                    }
-
-                    NotificationType.PENSION_LOTTO -> {
-                        viewModel.setPensionLottoNotification(true)
-                    }
-
-                    null -> {}
+            // 거부하면 스위치만 끄고 조용히 둔다. 방금 시스템 창에서 거절한 사람에게 바로 다시 묻지 않는다.
+            when (pendingNotificationType) {
+                NotificationType.LOTTO -> {
+                    if (isGranted) viewModel.setLottoNotification(true) else viewModel.showLottoNotification(false)
                 }
+
+                NotificationType.PENSION_LOTTO -> {
+                    if (isGranted) {
+                        viewModel.setPensionLottoNotification(true)
+                    } else {
+                        viewModel.showPensionLottoNotification(false)
+                    }
+                }
+
+                null -> {}
             }
             pendingNotificationType = null
         }
@@ -61,8 +63,12 @@ actual fun NotificationRoute(viewModel: NotificationViewModel) {
     // '다시 묻지 않음'(두 번 거부)이면 시스템이 창 없이 바로 거부를 돌려준다. 예전에는 그 결과를 받고서야
     // 판단해서 한 번은 아무 반응이 없다가 다음에야 안내가 떴다. 처음 묻는 때와 '다시 묻지 않음'은
     // rationale이 둘 다 false라, 한 번이라도 물었는지를 따로 기억해 둘을 가른다.
-    fun askOrGuide() {
+    fun askOrGuide(type: NotificationType) {
         if (wasPermissionAsked(context) && !shouldShowPermissionRationale(activity)) {
+            when (type) {
+                NotificationType.LOTTO -> viewModel.showLottoNotification(false)
+                NotificationType.PENSION_LOTTO -> viewModel.showPensionLottoNotification(false)
+            }
             showPermissionSettingsDialog = true
         } else {
             markPermissionAsked(context)
@@ -84,16 +90,19 @@ actual fun NotificationRoute(viewModel: NotificationViewModel) {
             if (checkNotificationPermission(context)) {
                 viewModel.setLottoNotification(true)
             } else {
+                // 권한을 묻는 동안에도 스위치는 켜 둔다. 허용하면 저장하고, 거부하면 끈다.
+                viewModel.showLottoNotification(true)
                 pendingNotificationType = NotificationType.LOTTO
-                askOrGuide()
+                askOrGuide(NotificationType.LOTTO)
             }
         },
         onRequestPensionLottoNotification = {
             if (checkNotificationPermission(context)) {
                 viewModel.setPensionLottoNotification(true)
             } else {
+                viewModel.showPensionLottoNotification(true)
                 pendingNotificationType = NotificationType.PENSION_LOTTO
-                askOrGuide()
+                askOrGuide(NotificationType.PENSION_LOTTO)
             }
         },
         showPermissionSettingsDialog = showPermissionSettingsDialog,
