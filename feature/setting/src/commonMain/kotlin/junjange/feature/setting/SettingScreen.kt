@@ -214,7 +214,8 @@ private fun SettingSection(
         Text(
             modifier =
                 Modifier.padding(
-                    start = LottoSpacing.screenHorizontal + LottoSpacing.xs,
+                    // 카드 안 줄 글자와 같은 선에 둔다(카드 여백 + ListItem 안쪽 16).
+                    start = LottoSpacing.screenHorizontal + LottoSpacing.base,
                     end = LottoSpacing.screenHorizontal,
                     top = LottoSpacing.lg,
                     bottom = LottoSpacing.sm,
