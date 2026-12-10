@@ -23,16 +23,9 @@ enum QrScannerBridgeSetup {
         }
     }
 
+    /// 메인 창의 맨 위 화면. key window를 쓰지 않는 이유는 AdBridgeSetup.rootViewController 참고.
     private static func topViewController() -> UIViewController? {
-        var top = UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .flatMap { $0.windows }
-            .first { $0.isKeyWindow }?
-            .rootViewController
-        while let presented = top?.presentedViewController {
-            top = presented
-        }
-        return top
+        AdBridgeSetup.rootViewController()
     }
 }
 
@@ -61,9 +54,9 @@ final class QrScannerViewController: UIViewController, AVCaptureMetadataOutputOb
                 if granted {
                     self.startSession()
                 } else {
-                    // 예전에는 말없이 닫혀서, 다시 눌러도 아무 반응이 없는 버튼처럼 보였다.
-                    // 한 번 거부하면 시스템은 다시 묻지 않으므로 설정으로 보내는 길을 알려 준다.
-                    self.showPermissionDeniedAlert()
+                    // 방금 시스템 창에서 거부했으면 그 선택을 존중해 조용히 닫는다. 다음에 QR 확인을 누르면
+                    // 이미 거부된 상태라 Kotlin(QrScanLauncher.ios.kt)이 스캐너 대신 설정 안내 창을 띄운다.
+                    self.finish(with: nil)
                 }
             }
         }
@@ -115,24 +108,6 @@ final class QrScannerViewController: UIViewController, AVCaptureMetadataOutputOb
 
     @objc private func closeTapped() {
         finish(with: nil)
-    }
-
-    private func showPermissionDeniedAlert() {
-        let alert = UIAlertController(
-            title: "카메라 권한이 필요해요",
-            message: "복권 QR 코드를 읽으려면 설정에서 카메라 접근을 허용해 주세요.",
-            preferredStyle: .alert
-        )
-        alert.addAction(UIAlertAction(title: "닫기", style: .cancel) { [weak self] _ in
-            self?.finish(with: nil)
-        })
-        alert.addAction(UIAlertAction(title: "설정 열기", style: .default) { [weak self] _ in
-            if let url = URL(string: UIApplication.openSettingsURLString) {
-                UIApplication.shared.open(url)
-            }
-            self?.finish(with: nil)
-        })
-        present(alert, animated: true)
     }
 
     /// 시뮬레이터 등 카메라가 없는 환경 안내
