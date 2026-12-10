@@ -31,6 +31,7 @@ import junjange.core.designsystem.components.PressEffect
 import junjange.core.designsystem.components.pressable
 import junjange.core.designsystem.theme.LottoShapeTokens
 import junjange.core.designsystem.theme.LottoSpacing
+import junjange.core.designsystem.theme.keepWords
 import junjange.core.ui.resources.baseline_edit_24
 import junjange.core.ui.resources.ic_chevron_right
 import junjange.core.ui.resources.ic_photo
@@ -148,7 +149,7 @@ internal fun AddNumbersSheet(
                 )
                 Spacer(modifier = Modifier.height(LottoSpacing.xs))
                 Text(
-                    text = stringResource(Res.string.add_sheet_description),
+                    text = stringResource(Res.string.add_sheet_description).keepWords(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

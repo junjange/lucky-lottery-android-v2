@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import junjange.core.designsystem.components.LottoIconButton
 import junjange.core.designsystem.theme.LottoSpacing
+import junjange.core.designsystem.theme.keepWords
 import junjange.core.designsystem.theme.toLotteryColor
 import junjange.core.domain.model.LottoType
 import junjange.core.ui.resources.Res
@@ -400,7 +401,7 @@ internal fun PickingSlot(
 internal fun EntryGuide(text: String) {
     Text(
         modifier = Modifier.fillMaxWidth(),
-        text = text,
+        text = text.keepWords(),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

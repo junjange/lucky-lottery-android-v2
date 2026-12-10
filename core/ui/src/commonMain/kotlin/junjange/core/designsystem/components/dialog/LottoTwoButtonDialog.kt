@@ -22,6 +22,7 @@ import junjange.core.designsystem.components.lottoButtonColors
 import junjange.core.designsystem.components.lottoWeakButtonColors
 import junjange.core.designsystem.theme.LottoShapeTokens
 import junjange.core.designsystem.theme.LottoSpacing
+import junjange.core.designsystem.theme.keepWords
 
 /** 창 모서리. 시트 위쪽 모서리와 같다. */
 private val DialogShape = RoundedCornerShape(24.dp)
@@ -72,13 +73,13 @@ fun LottoTwoButtonDialog(
                     ),
             ) {
                 Text(
-                    text = title,
+                    text = title.keepWords(),
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Spacer(modifier = Modifier.height(LottoSpacing.sm))
                 Text(
-                    text = content,
+                    text = content.keepWords(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

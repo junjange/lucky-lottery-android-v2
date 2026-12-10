@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import junjange.core.designsystem.theme.BrandPrimary
+import junjange.core.designsystem.theme.keepWords
 
 /** 토스트 바탕. 밝은 화면에서는 거의 검은 남색을 80%로 깐다. */
 private val ToastBackground = Color(0xCC000C1E)
@@ -101,7 +102,7 @@ fun LottoToastHost(
                     )
                 }
                 Text(
-                    text = data.visuals.message,
+                    text = data.visuals.message.keepWords(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.White,
                 )

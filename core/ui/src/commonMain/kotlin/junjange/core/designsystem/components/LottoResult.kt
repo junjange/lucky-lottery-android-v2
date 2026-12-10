@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import junjange.core.designsystem.theme.LottoShapeTokens
 import junjange.core.designsystem.theme.LottoSpacing
+import junjange.core.designsystem.theme.keepWords
 import junjange.core.ui.resources.Res
 import junjange.core.ui.resources.error_network_description
 import junjange.core.ui.resources.error_network_title
@@ -76,14 +77,14 @@ fun LottoResult(
         }
         Spacer(modifier = Modifier.height(LottoSpacing.lg))
         Text(
-            text = title,
+            text = title.keepWords(),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(LottoSpacing.sm))
         Text(
-            text = description,
+            text = description.keepWords(),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
