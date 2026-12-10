@@ -3,14 +3,19 @@ package junjange.core.designsystem.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.ButtonColors
@@ -51,7 +56,7 @@ private val ResultButtonMinWidth = 140.dp
  * 글로만 적혀 있어 다음 동작을 찾아야 했다. 버튼을 함께 두어 그 자리에서 바로 할 수 있게 한다.
  *
  * @param figureTint 그림 아이콘 색. 빈 화면은 브랜드 색, 오류는 회색처럼 상황에 맞춘다.
- * @param buttonColors 주 동작이면 기본(브랜드 초록), 다시 시도처럼 보조 동작이면 옅은 회색.
+ * @param buttonColors 버튼 색. 이 화면에서 할 일은 버튼 하나라 기본은 주 버튼(브랜드 초록)이다.
  */
 @Composable
 fun LottoResult(
@@ -64,40 +69,50 @@ fun LottoResult(
     onButtonClick: () -> Unit = {},
     buttonColors: ButtonColors = lottoButtonColors(),
 ) {
-    Column(
-        modifier = modifier.fillMaxSize().padding(horizontal = LottoSpacing.screenHorizontal),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(
-            modifier = Modifier.size(FigureSize).background(MaterialTheme.colorScheme.surfaceContainerLowest, FigureShape),
-            contentAlignment = Alignment.Center,
+    // 스크롤할 수 있게 둔다. 당겨서 새로고침이 이 화면에서도 걸리고, 글자를 키워도 버튼이 화면 밖으로 잘리지 않는다.
+    // 내용이 짧으면 화면 높이만큼 늘려 가운데에 둔다.
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val viewportHeight = maxHeight
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = viewportHeight)
+                    .padding(horizontal = LottoSpacing.screenHorizontal, vertical = LottoSpacing.xl),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Icon(painter = figure, contentDescription = null, tint = figureTint, modifier = Modifier.size(FigureIconSize))
-        }
-        Spacer(modifier = Modifier.height(LottoSpacing.lg))
-        Text(
-            text = title.keepWords(),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(modifier = Modifier.height(LottoSpacing.sm))
-        Text(
-            text = description.keepWords(),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        buttonText?.let {
-            Spacer(modifier = Modifier.height(LottoSpacing.xl))
-            LottoButton(
-                modifier = Modifier.height(ResultButtonHeight).widthIn(min = ResultButtonMinWidth),
-                onClick = onButtonClick,
-                shape = LottoShapeTokens.button,
-                colors = buttonColors,
+            Box(
+                modifier = Modifier.size(FigureSize).background(MaterialTheme.colorScheme.surfaceContainerLowest, FigureShape),
+                contentAlignment = Alignment.Center,
             ) {
-                Text(text = it, style = MaterialTheme.typography.titleSmall)
+                Icon(painter = figure, contentDescription = null, tint = figureTint, modifier = Modifier.size(FigureIconSize))
+            }
+            Spacer(modifier = Modifier.height(LottoSpacing.lg))
+            Text(
+                text = title.keepWords(),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(modifier = Modifier.height(LottoSpacing.sm))
+            Text(
+                text = description.keepWords(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            buttonText?.let {
+                Spacer(modifier = Modifier.height(LottoSpacing.xl))
+                LottoButton(
+                    modifier = Modifier.height(ResultButtonHeight).widthIn(min = ResultButtonMinWidth),
+                    onClick = onButtonClick,
+                    shape = LottoShapeTokens.button,
+                    colors = buttonColors,
+                ) {
+                    Text(text = it, style = MaterialTheme.typography.titleSmall)
+                }
             }
         }
     }
@@ -120,6 +135,5 @@ fun ErrorRetryScreen(
         description = stringResource(Res.string.error_network_description),
         buttonText = stringResource(Res.string.error_retry_button),
         onButtonClick = onRetry,
-        buttonColors = lottoWeakButtonColors(),
     )
 }

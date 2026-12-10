@@ -659,7 +659,10 @@ private const val SKELETON_PULSE_MILLIS = 900
  * 카드 높이도 같아서 데이터가 도착할 때 화면이 위아래로 튀지 않는다.
  */
 @Composable
-fun LotteryCardSkeleton(ballCount: Int) {
+fun LotteryCardSkeleton(
+    ballCount: Int,
+    modifier: Modifier = Modifier,
+) {
     val transition = rememberInfiniteTransition()
     val alpha by transition.animateFloat(
         initialValue = 0.45f,
@@ -672,7 +675,7 @@ fun LotteryCardSkeleton(ballCount: Int) {
     )
 
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = LottoShapeTokens.card,
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
     ) {
