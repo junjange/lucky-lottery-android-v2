@@ -14,7 +14,12 @@ enum QrScannerBridgeSetup {
             }
             let scanner = QrScannerViewController()
             scanner.modalPresentationStyle = .fullScreen
-            scanner.onResult = { value in
+            // 스캐너를 약하게 잡는다. 강하게 잡으면 스캐너 → 클로저 → 스캐너로 서로 잡아 화면이 해제되지 않았다.
+            scanner.onResult = { [weak scanner] value in
+                guard let scanner else {
+                    onResult(value)
+                    return
+                }
                 scanner.dismiss(animated: true) {
                     onResult(value)
                 }
@@ -33,6 +38,9 @@ final class QrScannerViewController: UIViewController, AVCaptureMetadataOutputOb
     var onResult: ((String?) -> Void)?
 
     private let session = AVCaptureSession()
+    /// 세션 시작·정지를 한 줄로 세운다. 시작이 끝나기 전에 '닫기'를 눌러도 정지가 시작 뒤에 돌아
+    /// 카메라가 켜진 채 남지 않는다. 둘 다 오래 걸리는 호출이라 메인 스레드에서 하지 않는다.
+    private let sessionQueue = DispatchQueue(label: "luckylottery.qr.session")
     private var didFinish = false
     private var didRequestAccess = false
 
@@ -87,7 +95,7 @@ final class QrScannerViewController: UIViewController, AVCaptureMetadataOutputOb
         preview.videoGravity = .resizeAspectFill
         view.layer.insertSublayer(preview, at: 0)
 
-        DispatchQueue.global(qos: .userInitiated).async { [session] in
+        sessionQueue.async { [session] in
             session.startRunning()
         }
     }
@@ -139,8 +147,10 @@ final class QrScannerViewController: UIViewController, AVCaptureMetadataOutputOb
     private func finish(with value: String?) {
         guard !didFinish else { return }
         didFinish = true
-        if session.isRunning {
-            session.stopRunning()
+        sessionQueue.async { [session] in
+            if session.isRunning {
+                session.stopRunning()
+            }
         }
         onResult?(value)
     }

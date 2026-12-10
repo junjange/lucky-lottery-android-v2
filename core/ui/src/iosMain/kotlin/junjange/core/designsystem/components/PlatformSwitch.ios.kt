@@ -14,6 +14,8 @@ import androidx.compose.ui.viewinterop.UIKitInteropProperties
 import androidx.compose.ui.viewinterop.UIKitView
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.UIKit.UIAction
+import platform.UIKit.UIApplication
+import platform.UIKit.UIApplicationState
 import platform.UIKit.UIColor
 import platform.UIKit.UIControlEventValueChanged
 import platform.UIKit.UIDevice
@@ -53,17 +55,12 @@ actual fun PlatformSwitch(
                 backgroundColor = background.toUIColor()
                 onTintColor = tint.toUIColor()
                 accessibilityLabel = label
-                val switch = this
+                // 핸들러가 스위치를 직접 잡으면 스위치 → 동작 → 스위치로 서로 잡아 풀리지 않는다. 보낸 쪽(sender)으로 받는다.
                 addAction(
-                    UIAction.actionWithHandler { _ ->
+                    UIAction.actionWithHandler { action ->
+                        val switch = action?.sender as? UISwitch ?: return@actionWithHandler
                         change(switch.on)
-                        // 상태가 바로 따라오면 그 사이 update가 같은 값으로 맞춰 두어 아무 일도 없다.
-                        dispatch_after(
-                            dispatch_time(DISPATCH_TIME_NOW, SETTLE_DELAY_NANOS),
-                            dispatch_get_main_queue(),
-                        ) {
-                            if (switch.on != current) switch.setOn(current, animated = true)
-                        }
+                        settleLater(switch) { current }
                     },
                     forControlEvents = UIControlEventValueChanged,
                 )
@@ -72,6 +69,8 @@ actual fun PlatformSwitch(
         modifier = modifier.size(width = SwitchSize.first.dp, height = SwitchSize.second.dp),
         update = { switch ->
             switch.backgroundColor = background.toUIColor()
+            // 다크 모드를 바꾸면 브랜드 초록 톤도 바뀌므로 다시 넣는다.
+            switch.onTintColor = tint.toUIColor()
             switch.accessibilityLabel = label
             if (switch.on != checked) switch.setOn(checked, animated = true)
         },
@@ -82,6 +81,29 @@ actual fun PlatformSwitch(
                 isNativeAccessibilityEnabled = true,
             ),
     )
+}
+
+/**
+ * 잠깐 뒤 화면의 값이 바라는 값([current])과 다르면 애니메이션으로 되돌린다. 상태가 바로 따라오면 그 사이
+ * update가 같은 값으로 맞춰 두어 아무 일도 없다.
+ *
+ * 시스템 권한 창이 떠 있는 동안(앱이 비활성)에는 기다린다. 예전에는 알림을 처음 켤 때 권한 창이 뜬 사이
+ * 스위치가 꺼졌다가, '허용'을 누르면 다시 켜지며 튀었다.
+ */
+private fun settleLater(
+    switch: UISwitch,
+    attemptsLeft: Int = MAX_SETTLE_ATTEMPTS,
+    current: () -> Boolean,
+) {
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, SETTLE_DELAY_NANOS), dispatch_get_main_queue()) {
+        val inactive = UIApplication.sharedApplication.applicationState != UIApplicationState.UIApplicationStateActive
+        if (inactive && attemptsLeft > 0) {
+            settleLater(switch, attemptsLeft - 1, current)
+            return@dispatch_after
+        }
+        val wanted = current()
+        if (switch.on != wanted) switch.setOn(wanted, animated = true)
+    }
 }
 
 private fun Color.toUIColor(): UIColor =
@@ -103,3 +125,6 @@ private const val LIQUID_GLASS_IOS = 26
 
 /** 누른 뒤 상태가 따라왔는지 확인하기까지 기다리는 시간. 넘어가는 애니메이션이 끝날 즈음이다. */
 private const val SETTLE_DELAY_NANOS = 350_000_000L
+
+/** 앱이 비활성인 동안 기다리는 최대 횟수(약 20초). 백그라운드로 가도 끝없이 확인하지 않게 한다. */
+private const val MAX_SETTLE_ATTEMPTS = 60
