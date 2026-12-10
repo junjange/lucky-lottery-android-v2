@@ -14,7 +14,7 @@ import platform.UIKit.UIApplication
  * 시스템이 건너뛰어도 알려 주지 않아서, 사용자가 누른 버튼에 걸면 아무 반응 없는 버튼이 된다(Apple HIG).
  * 대신 App Store의 리뷰 쓰기 화면을 연다.
  */
-private const val APP_STORE_ID = ""
+private const val APP_STORE_ID = "6845330987"
 
 @OptIn(ExperimentalForeignApi::class)
 @Composable
@@ -27,11 +27,7 @@ actual fun rememberSettingActions(): SettingActions =
         }
         SettingActions(
             openUrl = open,
-            openReview = {
-                if (APP_STORE_ID.isNotEmpty()) {
-                    open("https://apps.apple.com/app/id$APP_STORE_ID?action=write-review")
-                }
-            },
+            openReview = { open("https://apps.apple.com/app/id$APP_STORE_ID?action=write-review") },
             versionName =
                 NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: "",
         )
