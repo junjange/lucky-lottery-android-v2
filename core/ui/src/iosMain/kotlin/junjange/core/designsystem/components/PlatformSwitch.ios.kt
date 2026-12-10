@@ -19,11 +19,19 @@ import platform.UIKit.UIControlEventValueChanged
 import platform.UIKit.UIDevice
 import platform.UIKit.UISwitch
 import platform.UIKit.accessibilityLabel
+import platform.darwin.DISPATCH_TIME_NOW
+import platform.darwin.dispatch_after
+import platform.darwin.dispatch_get_main_queue
+import platform.darwin.dispatch_time
 
 /**
  * UISwitch. 템플릿 `PlatformControls.ios.kt`를 옮겼다. 다른 점은 제어형이라는 것:
- * UISwitch는 누르는 즉시 스스로 넘어가므로, 바라는 값을 알린 뒤 [checked]로 되돌려 두고
- * 상태가 실제로 바뀌면 그때 애니메이션으로 넘어간다.
+ * 화면에 남는 값은 늘 [checked]를 따른다.
+ *
+ * 누르면 UISwitch가 스스로 넘어가는 것은 그대로 두고 바라는 값만 알린다. 상태가 따라오면 그대로이고,
+ * 따라오지 않으면(권한 거부 등) 잠깐 뒤 [checked]로 애니메이션과 함께 되돌린다.
+ * 예전에는 누르는 순간 원래 값으로 애니메이션 없이 되돌렸다가 상태가 바뀐 뒤 다시 넘겨서, 한 번 튕긴 뒤
+ * 넘어가는 깜빡임이 보였다. iOS 26 스위치는 누르는 동안 손잡이가 늘어나는 효과가 있어 더 어색했다.
  */
 @OptIn(ExperimentalForeignApi::class, ExperimentalComposeUiApi::class)
 @Composable
@@ -48,9 +56,14 @@ actual fun PlatformSwitch(
                 val switch = this
                 addAction(
                     UIAction.actionWithHandler { _ ->
-                        val requested = switch.on
-                        switch.setOn(current, animated = false)
-                        change(requested)
+                        change(switch.on)
+                        // 상태가 바로 따라오면 그 사이 update가 같은 값으로 맞춰 두어 아무 일도 없다.
+                        dispatch_after(
+                            dispatch_time(DISPATCH_TIME_NOW, SETTLE_DELAY_NANOS),
+                            dispatch_get_main_queue(),
+                        ) {
+                            if (switch.on != current) switch.setOn(current, animated = true)
+                        }
                     },
                     forControlEvents = UIControlEventValueChanged,
                 )
@@ -87,3 +100,6 @@ private val SwitchSize: Pair<Float, Float> by lazy {
 }
 
 private const val LIQUID_GLASS_IOS = 26
+
+/** 누른 뒤 상태가 따라왔는지 확인하기까지 기다리는 시간. 넘어가는 애니메이션이 끝날 즈음이다. */
+private const val SETTLE_DELAY_NANOS = 350_000_000L
