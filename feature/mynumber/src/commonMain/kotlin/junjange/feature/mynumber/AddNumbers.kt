@@ -6,9 +6,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -139,8 +140,13 @@ internal fun AddNumbersSheet(
         // surface는 회색 바탕이라 시트는 흰 면(다크 모드에서는 바탕보다 한 단 밝은 면)을 쓴다.
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         dragHandle = null,
+        // 기본값(safeDrawing)은 iOS 탭 화면에서 탭 바 높이까지 담고 있어 시트 아래가 크게 비었다.
+        // 시트는 탭 바를 덮으므로 홈 인디케이터·내비게이션 바만 비운다.
+        contentWindowInsets = { WindowInsets.navigationBars },
     ) {
-        Column(modifier = Modifier.navigationBarsPadding().padding(top = LottoSpacing.xl, bottom = LottoSpacing.lg)) {
+        // 하단 안전 영역은 위 contentWindowInsets가 비운다. 여기서 또 비우면 두 번 빈다.
+        // 줄마다 위아래 여백(12)이 있어 마지막 줄 아래는 조금만 더 둔다.
+        Column(modifier = Modifier.padding(top = LottoSpacing.xl, bottom = LottoSpacing.sm)) {
             Column(modifier = Modifier.padding(horizontal = LottoSpacing.xl)) {
                 Text(
                     text = title,
