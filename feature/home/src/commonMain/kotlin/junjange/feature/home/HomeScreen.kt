@@ -24,8 +24,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import junjange.core.designsystem.components.ErrorRetryScreen
-import junjange.core.designsystem.components.LottoFloatingActionButton
 import junjange.core.designsystem.components.LottoToastHost
+import junjange.core.designsystem.components.LottoWeakButton
 import junjange.core.designsystem.components.showToast
 import junjange.core.designsystem.theme.LottoSpacing
 import junjange.core.ui.component.LocalTabBarSpace
@@ -40,7 +40,7 @@ import junjange.feature.home.resources.home_top_bar_title
 import junjange.feature.home.resources.ic_qr_code
 import junjange.feature.home.resources.lotto_number_not_found_message
 import junjange.feature.home.resources.pension_number_not_found_message
-import junjange.feature.home.resources.qr_scan_description
+import junjange.feature.home.resources.qr_check
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -81,19 +81,6 @@ fun HomeScreen(
                 modifier = Modifier.padding(bottom = LocalTabBarSpace.current),
             )
         },
-        floatingActionButton = {
-            // 색은 테마의 primaryContainer가 이미 브랜드 그린이라 따로 지정하지 않는다.
-            // iOS 탭 바 밑에 깔리지 않게 바 높이만큼 띄운다.
-            LottoFloatingActionButton(
-                onClick = navigateToQRScanner,
-                modifier = Modifier.padding(bottom = LocalTabBarSpace.current),
-            ) {
-                Icon(
-                    painter = painterResource(Res.drawable.ic_qr_code),
-                    contentDescription = stringResource(Res.string.qr_scan_description),
-                )
-            }
-        },
     ) { paddingValues ->
         PullToRefreshBox(
             isRefreshing = state.isLoading,
@@ -123,7 +110,18 @@ fun HomeScreen(
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState()),
             ) {
-                LottoLargeTitle(title = stringResource(Res.string.home_top_bar_title))
+                // QR 확인은 화면 위에 떠 있는 버튼(FAB) 대신 제목 오른쪽에 둔다. 떠 있는 버튼은
+                // 스크롤할 때 카드 위를 가렸다.
+                LottoLargeTitle(
+                    title = stringResource(Res.string.home_top_bar_title),
+                    trailing = {
+                        LottoWeakButton(
+                            text = stringResource(Res.string.qr_check),
+                            icon = painterResource(Res.drawable.ic_qr_code),
+                            onClick = navigateToQRScanner,
+                        )
+                    },
+                )
                 PlatformAdBanner(modifier = Modifier.fillMaxWidth())
                 Spacer(modifier = Modifier.height(LottoSpacing.base))
                 LottoContent(
@@ -143,9 +141,8 @@ fun HomeScreen(
                     isPensionFailed = state.isPensionFailed,
                     onRetry = { viewModel.event(Event.Refresh) },
                 )
-                // FAB와 하단 탭에 마지막 카드가 가리지 않을 만큼의 여유.
-                // iOS는 탭 바 밑으로 스크롤되므로 바 높이도 스크롤 안쪽에 더한다.
-                Spacer(modifier = Modifier.height(LottoSpacing.xxxl * 2 + LocalTabBarSpace.current))
+                // 마지막 카드 아래 여유. iOS는 탭 바 밑으로 스크롤되므로 바 높이도 스크롤 안쪽에 더한다.
+                Spacer(modifier = Modifier.height(LottoSpacing.base + LocalTabBarSpace.current))
             }
             // 큰 제목이 스크롤되어 상태 바 시계와 겹치지 않게 덮는다.
             StatusBarFade(modifier = Modifier.align(Alignment.TopCenter))

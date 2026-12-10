@@ -1,9 +1,9 @@
 <resources>
-    <string name="home_top_bar_title">회차별 당첨번호</string>
+    <string name="home_top_bar_title">당첨번호</string>
     <string name="lotto_number_not_found_message">이 회차의 로또 당첨번호를 찾지 못했어요</string>
     <string name="pension_number_not_found_message">이 회차의 연금복권 당첨번호를 찾지 못했어요</string>
 
-    <string name="qr_scan_description">QR 코드로 당첨 확인</string>
+    <string name="qr_check">QR 확인</string>
     <string name="qr_not_lottery_title">복권 QR 코드가 아니에요</string>
     <string name="qr_not_lottery_message">로또 6/45나 연금복권 720+ 용지의 QR 코드를 비춰 주세요</string>
     <string name="qr_alert_confirm">확인</string>
