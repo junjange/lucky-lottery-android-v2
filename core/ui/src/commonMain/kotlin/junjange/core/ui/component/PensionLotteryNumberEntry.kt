@@ -70,6 +70,14 @@ private const val MAX_GAMES = 26
 private val PreviewBallSize = 36.dp
 private val PreviewRingWidth = 2.dp
 
+/**
+ * 미리보기 숫자 사이와 '조' 글자 앞뒤 여백. 예전 3 / 2·4는 36 크기 공에 비해 촘촘해 붙어 보였다.
+ * 360dp 기준 폭: 공 36×7 + '조'(약 12) + 4 + 8 + 6×5 = 306dp, 화면 안쪽 320dp에 들어간다.
+ */
+private val PreviewBallGap = 6.dp
+private val PreviewSuffixStart = 4.dp
+private val PreviewSuffixEnd = 8.dp
+
 /** 다이얼 사이 간격. 360dp 기준 폭: 46×6 + 8×5 = 316dp, 선택 창까지 324dp(화면 안쪽 320 + 좌우 여백으로 2씩). */
 private val DialGap = 8.dp
 private val DialsWidth = DialWidth * PensionRules.DIGITS_PER_GAME + DialGap * (PensionRules.DIGITS_PER_GAME - 1)
@@ -307,12 +315,12 @@ private fun PensionNumberPreview(
     ) {
         PreviewBall(label = group?.toString(), ringColor = MaterialTheme.colorScheme.outlineVariant)
         Text(
-            modifier = Modifier.padding(start = 2.dp, end = LottoSpacing.xs),
+            modifier = Modifier.padding(start = PreviewSuffixStart, end = PreviewSuffixEnd),
             text = stringResource(Res.string.group_title),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(PreviewBallGap)) {
             digits.forEachIndexed { i, digit ->
                 PreviewBall(label = digit?.toString(), ringColor = lotteryColors[i + 1])
             }
