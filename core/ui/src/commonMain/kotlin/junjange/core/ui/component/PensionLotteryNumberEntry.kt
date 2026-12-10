@@ -8,9 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import junjange.core.designsystem.components.LottoSegmentedControl
 import junjange.core.designsystem.theme.LottoSpacing
 import junjange.core.designsystem.theme.lotteryColors
 import junjange.core.domain.model.LottoType
@@ -32,6 +30,7 @@ import junjange.core.ui.resources.auto_pick
 import junjange.core.ui.resources.auto_repick
 import junjange.core.ui.resources.create_title
 import junjange.core.ui.resources.enter_pension_lottery_number
+import junjange.core.ui.resources.group_title
 import junjange.core.ui.resources.lotto_entry_games_count
 import junjange.core.ui.resources.lotto_entry_max_games
 import junjange.core.ui.resources.lotto_entry_remove_game
@@ -185,23 +184,16 @@ fun PensionLotteryNumberEntry(
 
         EntrySectionLabel(text = stringResource(Res.string.pension_entry_group_label))
 
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            repeat(GROUP_COUNT) { index ->
-                val value = index + 1
-                SegmentedButton(
-                    selected = group == value,
-                    onClick = {
-                        group = value
-                        groupAuto = false
-                        tapFeedback(false)
-                    },
-                    shape = SegmentedButtonDefaults.itemShape(index = index, count = GROUP_COUNT),
-                    enabled = !isFull || group == value,
-                ) {
-                    Text(text = value.toString())
-                }
-            }
-        }
+        LottoSegmentedControl(
+            options = (1..GROUP_COUNT).map { "$it" + stringResource(Res.string.group_title) },
+            selectedIndex = group?.let { it - 1 } ?: -1,
+            onSelect = { index ->
+                group = index + 1
+                groupAuto = false
+                tapFeedback(false)
+            },
+            isEnabled = { index -> !isFull || group == index + 1 },
+        )
 
         Spacer(modifier = Modifier.height(LottoSpacing.base))
 

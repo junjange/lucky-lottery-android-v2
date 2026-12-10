@@ -44,9 +44,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -82,6 +79,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import junjange.core.designsystem.components.ErrorRetryScreen
 import junjange.core.designsystem.components.LottoButton
 import junjange.core.designsystem.components.LottoIconButton
+import junjange.core.designsystem.components.LottoSegmentedControl
 import junjange.core.designsystem.components.LottoTextButton
 import junjange.core.designsystem.components.LottoWeakButton
 import junjange.core.designsystem.theme.LottoShapeTokens
@@ -481,33 +479,17 @@ private fun LotteryTypeTabs(
 ) {
     // 상태바 여백은 위의 큰 제목이 이미 비워 둔다. 여기서 또 넣으면 제목과 탭 사이에
     // 상태바 높이만큼(iPhone 17에서 59pt) 빈 자리가 생긴다.
-    SingleChoiceSegmentedButtonRow(
+    LottoSegmentedControl(
         modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(
-                    start = LottoSpacing.screenHorizontal,
-                    end = LottoSpacing.screenHorizontal,
-                    bottom = LottoSpacing.md,
-                ),
-    ) {
-        tabs.forEachIndexed { index, title ->
-            SegmentedButton(
-                selected = selectedIndex == index,
-                onClick = { onSelect(index) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = tabs.size),
-                // 기본 체크 아이콘은 선택될 때만 나타나 라벨을 밀어내므로 쓰지 않는다.
-                icon = {},
-                label = {
-                    Text(
-                        text = stringResource(title),
-                        style = MaterialTheme.typography.titleSmall,
-                        maxLines = 1,
-                    )
-                },
-            )
-        }
-    }
+            Modifier.padding(
+                start = LottoSpacing.screenHorizontal,
+                end = LottoSpacing.screenHorizontal,
+                bottom = LottoSpacing.md,
+            ),
+        options = tabs.map { stringResource(it) },
+        selectedIndex = selectedIndex,
+        onSelect = onSelect,
+    )
 }
 
 /**
