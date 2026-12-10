@@ -1,5 +1,7 @@
 package junjange.core.ui.component
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -19,7 +21,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
@@ -59,6 +61,9 @@ import org.jetbrains.compose.resources.stringResource
 
 /** 하단 고정 버튼 높이. 화면 폭을 다 쓰는 주 동작이므로 목록 안 버튼보다 크게 둔다. */
 private val CtaHeight = 56.dp
+
+/** 버튼 위 그라데이션 높이. 예전 버튼 위 여백(12)보다 길게 잡아 번호판이 서서히 사라진다. */
+private val CtaFadeHeight = 24.dp
 
 /**
  * 번호를 골라 담는 화면의 공통 틀.
@@ -149,39 +154,60 @@ internal fun NumberEntryScaffold(
     ) { top ->
         Scaffold(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            // 하단은 아래 Surface가 시스템 영역을 비운다.
+            // 하단은 아래 버튼 영역이 시스템 영역을 비운다.
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            bottomBar = {
-                Surface(color = MaterialTheme.colorScheme.surfaceContainerLowest) {
-                    LottoButton(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
-                                .padding(
-                                    horizontal = LottoSpacing.screenHorizontal,
-                                    vertical = LottoSpacing.md,
-                                ).height(CtaHeight),
-                        onClick = onAdd,
-                        enabled = addEnabled,
-                        shape = LottoShapeTokens.button,
-                    ) {
-                        Text(text = addLabel, style = MaterialTheme.typography.titleMedium)
-                    }
-                }
-            },
+            bottomBar = { EntryBottomCta(label = addLabel, enabled = addEnabled, onClick = onAdd) },
         ) { innerPadding ->
             Column(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .padding(innerPadding)
                         .verticalScroll(rememberScrollState())
-                        // 스크롤 안쪽에 둬야 iOS에서 내용이 바 밑으로 지나간다.
-                        .padding(top = top)
+                        // 스크롤 안쪽에 둬야 iOS에서 내용이 바 밑으로 지나간다. 아래도 마찬가지로, 내용이 하단 버튼
+                        // 뒤로 지나가며 흐려지고 끝까지 내리면 버튼 위에서 멈춘다.
+                        .padding(top = top, bottom = innerPadding.calculateBottomPadding())
                         .padding(horizontal = LottoSpacing.screenHorizontal),
                 content = content,
             )
+        }
+    }
+}
+
+/**
+ * 하단 고정 '번호 추가' 버튼. 버튼 위에 바탕색으로 넘어가는 그라데이션을 깔아, 뒤로 지나가는 번호판이
+ * 잘리지 않고 서서히 사라지게 한다(TDS BottomCTA 기본 배경과 같은 방식: 그라데이션 + 바탕색).
+ * 예전에는 흰 판으로 덮어 번호판이 버튼 위 선에서 뚝 끊겼다.
+ *
+ * 그라데이션과 바탕에는 누름을 받는 것이 없어서, 그 자리를 짚고 끌어도 뒤 내용이 스크롤된다.
+ */
+@Composable
+private fun EntryBottomCta(
+    label: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    val page = MaterialTheme.colorScheme.surfaceContainerLowest
+    Column {
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(CtaFadeHeight)
+                    .background(Brush.verticalGradient(listOf(page.copy(alpha = 0f), page))),
+        )
+        LottoButton(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .background(page)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
+                    .padding(start = LottoSpacing.screenHorizontal, end = LottoSpacing.screenHorizontal, bottom = LottoSpacing.md)
+                    .height(CtaHeight),
+            onClick = onClick,
+            enabled = enabled,
+            shape = LottoShapeTokens.button,
+        ) {
+            Text(text = label, style = MaterialTheme.typography.titleMedium)
         }
     }
 }
