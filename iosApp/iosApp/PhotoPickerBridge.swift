@@ -17,6 +17,11 @@ enum PhotoPickerBridgeSetup {
 
     static func register() {
         IosImagePickerBridge.shared.pickImage = { onResult in
+            // 앞선 흐름의 화면이 창에서 떨어져 나갔으면(응답이 다시 올 수 없음) 막힌 것으로 보고 푼다.
+            // 그대로 두면 앱을 다시 켤 때까지 사진 불러오기가 계속 무시된다.
+            if let flow = activeFlow, flow.isDetached {
+                activeFlow = nil
+            }
             guard activeFlow == nil, let root = AdBridgeSetup.rootViewController() else {
                 return
             }
@@ -33,6 +38,14 @@ enum PhotoPickerBridgeSetup {
 private final class PickAndCropFlow: NSObject, PHPickerViewControllerDelegate, CropViewControllerDelegate {
     private let onResult: (String?) -> Void
     private var didFinish = false
+    /// 지금 떠 있는 피커 또는 자르기 화면.
+    private weak var current: UIViewController?
+
+    /// 띄운 화면이 사라졌는데 결과가 오지 않은 상태.
+    var isDetached: Bool {
+        guard let current else { return true }
+        return current.view.window == nil && current.presentingViewController == nil
+    }
 
     init(onResult: @escaping (String?) -> Void) {
         self.onResult = onResult
@@ -45,6 +58,7 @@ private final class PickAndCropFlow: NSObject, PHPickerViewControllerDelegate, C
 
         let picker = PHPickerViewController(configuration: configuration)
         picker.delegate = self
+        current = picker
         root.present(picker, animated: true)
     }
 
@@ -92,6 +106,7 @@ private final class PickAndCropFlow: NSObject, PHPickerViewControllerDelegate, C
         crop.rotateButtonsHidden = true
         crop.resetButtonHidden = false
         crop.modalPresentationStyle = .fullScreen
+        current = crop
         presenter.present(crop, animated: true)
     }
 

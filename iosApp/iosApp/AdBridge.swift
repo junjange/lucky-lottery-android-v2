@@ -40,11 +40,17 @@ enum AdBridgeSetup {
         }
     }
 
+    /// 앱 메인 창에서 맨 위에 떠 있는 화면. 광고·사진 피커·카메라를 여기서 띄운다.
+    ///
+    /// key window를 쓰지 않는다. Compose 바텀시트·대화상자는 iOS에서 자기 창을 따로 띄우고
+    /// 떠 있는 동안 그 창이 key window가 된다. 시트에서 '사진으로 불러오기'를 고르면 피커가
+    /// 곧 닫힐 시트 창 위에 붙었다가 시트와 함께 사라져서 아무 일도 일어나지 않았다.
+    /// 메인 창은 앱이 처음 만든 보통 높이(normal level)의 창이다.
     static func rootViewController() -> UIViewController? {
         var top = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .flatMap { $0.windows }
-            .first { $0.isKeyWindow }?
+            .first { !$0.isHidden && $0.windowLevel == .normal }?
             .rootViewController
         while let presented = top?.presentedViewController {
             top = presented
