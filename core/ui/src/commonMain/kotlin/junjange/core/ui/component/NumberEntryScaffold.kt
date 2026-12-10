@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -37,6 +36,7 @@ import junjange.core.designsystem.components.TopBarAction
 import junjange.core.designsystem.components.TopBarNav
 import junjange.core.designsystem.components.TopBarScaffold
 import junjange.core.designsystem.components.dialog.LottoTwoButtonDialog
+import junjange.core.designsystem.components.lottoWeakButtonColors
 import junjange.core.designsystem.theme.LottoShapeTokens
 import junjange.core.designsystem.theme.LottoSpacing
 import junjange.core.ui.resources.Res
@@ -149,11 +149,7 @@ internal fun NumberEntryScaffold(
                             onClick = onAuto,
                             enabled = autoEnabled,
                             shape = LottoShapeTokens.button,
-                            colors =
-                                ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    contentColor = MaterialTheme.colorScheme.onSurface,
-                                ),
+                            colors = lottoWeakButtonColors(),
                         ) {
                             Text(text = autoLabel, style = MaterialTheme.typography.titleMedium)
                         }

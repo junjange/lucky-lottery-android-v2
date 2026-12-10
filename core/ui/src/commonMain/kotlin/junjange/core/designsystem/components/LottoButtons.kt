@@ -70,6 +70,17 @@ fun LottoButton(
 }
 
 /**
+ * 큰 버튼의 옅은 회색 색. 두 버튼을 나란히 둘 때 왼쪽 보조 동작(취소, 자동)에 쓴다.
+ * 주 동작은 기본 색(브랜드 초록)으로 두어 둘 중 무엇이 앞으로 가는 쪽인지 색으로 갈린다.
+ */
+@Composable
+fun lottoWeakButtonColors(): ButtonColors =
+    ButtonDefaults.buttonColors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    )
+
+/**
  * 옅은 회색 보조 버튼. 큰 제목 오른쪽의 '편집'처럼 화면의 주 동작이 아닌 것에 쓴다.
  * 바탕에 살짝 어두운 면만 깔고 글자는 본문 보조색이라 주 버튼(초록)과 다투지 않는다.
  */
