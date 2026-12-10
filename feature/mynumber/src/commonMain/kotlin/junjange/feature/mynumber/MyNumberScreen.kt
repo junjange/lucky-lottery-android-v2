@@ -33,6 +33,8 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.rounded.Check
@@ -1188,17 +1190,18 @@ private fun RankBadge(rank: String?) {
         color = container,
         contentColor = content,
     ) {
-        Text(
+        // 칸 폭(52dp)이 고정이라 글자 크기를 키우면 '미발표'가 '미…'로 잘렸다. 칸을 넓히면 360dp 화면에서
+        // 번호 줄이 넘친다(276/280dp). 들어가지 않을 때만 글자를 줄여 칸에 맞춘다.
+        BasicText(
             modifier =
                 Modifier.padding(
                     horizontal = RankBadgeHorizontalPadding,
                     vertical = LottoSpacing.xs,
                 ),
             text = rank.toRankTitle(),
-            style = MaterialTheme.typography.labelMedium,
-            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.labelMedium.copy(color = content, textAlign = TextAlign.Center),
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = MaterialTheme.typography.labelMedium.fontSize),
         )
     }
 }
