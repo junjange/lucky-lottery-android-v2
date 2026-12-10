@@ -3,6 +3,7 @@ package junjange.core.ui.component
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -38,7 +40,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import junjange.core.designsystem.components.LottoButton
-import junjange.core.designsystem.components.LottoTextButton
+import junjange.core.designsystem.components.LottoPlainTextButton
 import junjange.core.designsystem.components.TopBarAction
 import junjange.core.designsystem.components.TopBarNav
 import junjange.core.designsystem.components.TopBarScaffold
@@ -203,20 +205,19 @@ internal fun MyNumberHeader(
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onSurface,
         )
-        LottoTextButton(onClick = onReset, enabled = resetEnabled) {
-            Text(
-                text = stringResource(Res.string.entry_reset),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        LottoTextButton(onClick = onAuto, enabled = autoEnabled) {
-            Text(
-                text = stringResource(Res.string.entry_auto),
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.primary,
-            )
-        }
+        LottoPlainTextButton(
+            text = stringResource(Res.string.entry_reset),
+            onClick = onReset,
+            enabled = resetEnabled,
+        )
+        Spacer(modifier = Modifier.width(LottoSpacing.md))
+        LottoPlainTextButton(
+            text = stringResource(Res.string.entry_auto),
+            onClick = onAuto,
+            enabled = autoEnabled,
+            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+        )
     }
 }
 

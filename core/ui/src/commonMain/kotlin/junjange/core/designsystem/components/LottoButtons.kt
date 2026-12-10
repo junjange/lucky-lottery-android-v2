@@ -33,8 +33,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 
 /*
@@ -83,6 +86,39 @@ fun lottoButtonColors(): ButtonColors =
     )
 
 private const val DISABLED_PRIMARY_ALPHA = 0.3f
+
+/**
+ * 바탕·여백 없이 글자만 있는 버튼. "내 번호" 줄의 '지우기', 카드의 '다시 시도'처럼 내용 안의 작은 동작에 쓴다.
+ *
+ * Material TextButton은 안쪽 여백(12dp)과 높이가 있어, 줄 끝에 두면 글자가 화면 여백보다 안쪽에서 끝났다.
+ * 글자 색을 직접 주면 꺼져도 흐려지지 않아 누를 수 없는 버튼이 켜진 것처럼 보였다. 여기서는 꺼지면 흐린다.
+ * 누르는 영역은 Compose가 최소 터치 크기(48dp)까지 넓혀 준다.
+ */
+@Composable
+fun LottoPlainTextButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    style: TextStyle = MaterialTheme.typography.bodyMedium,
+) {
+    Text(
+        modifier =
+            modifier.pressable(
+                onClick = onClick,
+                effect = PressEffect.Fade,
+                enabled = enabled,
+                role = Role.Button,
+            ),
+        text = text,
+        style = style,
+        color = if (enabled) color else color.copy(alpha = DISABLED_TEXT_ALPHA),
+    )
+}
+
+/** 꺼진 글자 버튼의 진하기. M3 비활성 기준값. */
+private const val DISABLED_TEXT_ALPHA = 0.38f
 
 /**
  * 큰 버튼의 옅은 회색 색. 두 버튼을 나란히 둘 때 왼쪽 보조 동작(취소, 자동)에 쓴다.

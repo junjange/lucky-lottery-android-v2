@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import junjange.core.designsystem.components.LottoFilledIconButton
-import junjange.core.designsystem.components.LottoTextButton
+import junjange.core.designsystem.components.LottoPlainTextButton
 import junjange.core.designsystem.theme.LottoBlack
 import junjange.core.designsystem.theme.LottoBlue
 import junjange.core.designsystem.theme.LottoError
@@ -325,9 +325,12 @@ private fun LotteryCardFailed(
         title = title,
         subtitle = stringResource(Res.string.lottery_card_failed),
         trailing = {
-            LottoTextButton(onClick = onRetry) {
-                Text(text = stringResource(Res.string.error_retry_button))
-            }
+            LottoPlainTextButton(
+                text = stringResource(Res.string.error_retry_button),
+                onClick = onRetry,
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+            )
         },
     ) {}
 }
