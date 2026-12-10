@@ -73,6 +73,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -1133,20 +1137,35 @@ private fun SavedNumberRow(
     // 예전에는 볼 하나하나를 따로 읽다가 마지막 번호가 빠지기도 했다.
     Surface(
         modifier =
-            Modifier.fillMaxWidth().clip(LottoShapes.small).clearAndSetSemantics { contentDescription = description }.then(
-                if (isDeleteMode) {
-                    Modifier.toggleable(
-                        // 누르면 바로 고른 표시가 바뀌므로 따로 누름 효과를 두지 않는다(템플릿 DESIGN.md 3장).
-                        interactionSource = null,
-                        indication = null,
-                        value = checked,
-                        role = Role.Checkbox,
-                        onValueChange = { onCheckedChange() },
-                    )
-                } else {
-                    Modifier
-                },
-            ),
+            Modifier
+                .fillMaxWidth()
+                .clip(LottoShapes.small)
+                // 자식 볼의 글자를 지우고 줄 이름을 하나로 붙인다. 이렇게 지우면 아래 toggleable의 정보도
+                // 함께 사라지므로, 삭제 모드의 체크 역할·상태·누르기를 여기서 다시 넣는다.
+                .clearAndSetSemantics {
+                    contentDescription = description
+                    if (isDeleteMode) {
+                        role = Role.Checkbox
+                        toggleableState = ToggleableState(checked)
+                        onClick {
+                            onCheckedChange()
+                            true
+                        }
+                    }
+                }.then(
+                    if (isDeleteMode) {
+                        Modifier.toggleable(
+                            // 누르면 바로 고른 표시가 바뀌므로 따로 누름 효과를 두지 않는다(템플릿 DESIGN.md 3장).
+                            interactionSource = null,
+                            indication = null,
+                            value = checked,
+                            role = Role.Checkbox,
+                            onValueChange = { onCheckedChange() },
+                        )
+                    } else {
+                        Modifier
+                    },
+                ),
         shape = LottoShapes.small,
         // 고른 줄은 배경으로 표시한다. 지울 대상이라 빨강이 맞아 보이지만, 여러 줄이 붉게 물들면
         // 목록 전체가 경고처럼 읽힌다. 되돌릴 수 없다는 신호는 하단 버튼 하나로 충분하다.
