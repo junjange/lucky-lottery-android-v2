@@ -2,7 +2,6 @@ package junjange.core.data.repository
 
 import junjange.core.data.datasource.LotteryDataSource
 import junjange.core.data.datasource.PensionLotteryRoomDataSource
-import junjange.core.data.mapper.pensionRank
 import junjange.core.data.mapper.toBonusCorrectNumbers
 import junjange.core.data.mapper.toCorrectNumbers
 import junjange.core.data.mapper.toDomain
@@ -15,6 +14,7 @@ import junjange.core.domain.model.PensionLotteryHome
 import junjange.core.domain.model.PensionLotteryNumbers
 import junjange.core.domain.repository.PensionLotteryRepository
 import junjange.core.domain.rule.DrawSchedule
+import junjange.core.domain.rule.pensionRank
 
 internal class PensionLotteryRepositoryImpl
     constructor(
@@ -166,7 +166,7 @@ internal class PensionLotteryRepositoryImpl
                                                     )
                                                 },
                                         )
-                                    } ?: "미발표"
+                                    }
 
                                 PensionLotteryNumbers(
                                     id = pensionLottery.id,

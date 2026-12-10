@@ -9,7 +9,8 @@ data class PensionLotteryNumbers(
     val fourthNum: Int,
     val fifthNum: Int,
     val sixthNum: Int,
-    val rank: String?,
+    /** 추첨 전이면 null. */
+    val rank: Rank?,
     val checkWinningBonus: Boolean,
     val correctNumbers: List<Boolean>?,
     val bonusCorrectNumbers: List<Boolean>?,

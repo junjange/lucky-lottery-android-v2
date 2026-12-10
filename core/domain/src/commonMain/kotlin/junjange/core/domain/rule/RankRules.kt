@@ -1,7 +1,9 @@
-package junjange.core.data.mapper
+package junjange.core.domain.rule
+
+import junjange.core.domain.model.Rank
 
 /*
- * 등수 계산. 동행복권이 안내하는 당첨 기준을 그대로 옮긴다. 결과는 화면이 읽는 등수 코드 문자열이다.
+ * 등수 계산. 동행복권이 안내하는 당첨 기준을 그대로 옮긴다. 업무 규칙이라 domain에 둔다.
  *
  * 예전 계산은 두 복권 모두 틀렸다.
  * - 로또 6/45: 보너스 번호를 여섯 개 맞춘 수에 함께 셌다. 그래서 다섯 개 + 보너스가 1등으로 나왔고,
@@ -20,13 +22,13 @@ fun lottoRank(
     numbers: List<Int>,
     winning: List<Int>,
     bonus: Int,
-): String =
+): Rank =
     when (numbers.count { it in winning }) {
-        6 -> "FIRST"
-        5 -> if (bonus in numbers) "SECOND" else "THIRD"
-        4 -> "FOURTH"
-        3 -> "FIFTH"
-        else -> "NONE"
+        6 -> Rank.FIRST
+        5 -> if (bonus in numbers) Rank.SECOND else Rank.THIRD
+        4 -> Rank.FOURTH
+        3 -> Rank.FIFTH
+        else -> Rank.NONE
     }
 
 /**
@@ -43,8 +45,8 @@ fun pensionRank(
     winningGroup: Int,
     winningDigits: List<Int>,
     bonusDigits: List<Int>?,
-): String {
-    if (digits == winningDigits) return if (group == winningGroup) "FIRST" else "SECOND"
+): Rank {
+    if (digits == winningDigits) return if (group == winningGroup) Rank.FIRST else Rank.SECOND
     val trailing =
         digits
             .reversed()
@@ -52,11 +54,11 @@ fun pensionRank(
             .takeWhile { (mine, win) -> mine == win }
             .size
     return when (trailing) {
-        5 -> "THIRD"
-        4 -> "FOURTH"
-        3 -> "FIFTH"
-        2 -> "SIXTH"
-        1 -> "SEVENTH"
-        else -> if (bonusDigits != null && digits == bonusDigits) "BONUS" else "NONE"
+        5 -> Rank.THIRD
+        4 -> Rank.FOURTH
+        3 -> Rank.FIFTH
+        2 -> Rank.SIXTH
+        1 -> Rank.SEVENTH
+        else -> if (bonusDigits != null && digits == bonusDigits) Rank.BONUS else Rank.NONE
     }
 }

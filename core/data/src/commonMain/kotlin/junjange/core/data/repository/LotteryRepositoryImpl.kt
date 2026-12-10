@@ -2,7 +2,6 @@ package junjange.core.data.repository
 
 import junjange.core.data.datasource.LotteryDataSource
 import junjange.core.data.datasource.LotteryRoomDataSource
-import junjange.core.data.mapper.lottoRank
 import junjange.core.data.mapper.toCorrectNumbers
 import junjange.core.data.mapper.toDomain
 import junjange.core.data.mapper.toWinningLotteryNumbers
@@ -13,6 +12,7 @@ import junjange.core.domain.model.LotteryGetNumbers
 import junjange.core.domain.model.LotteryNumbers
 import junjange.core.domain.repository.LotteryRepository
 import junjange.core.domain.rule.DrawSchedule
+import junjange.core.domain.rule.lottoRank
 
 internal class LotteryRepositoryImpl
     constructor(
@@ -117,7 +117,7 @@ internal class LotteryRepositoryImpl
                                                 ),
                                             bonus = winning.bonusNum,
                                         )
-                                    } ?: "미발표"
+                                    }
 
                                 LotteryGetNumbers(
                                     id = lottery.id,

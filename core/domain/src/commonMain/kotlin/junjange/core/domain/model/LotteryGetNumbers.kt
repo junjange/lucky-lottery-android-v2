@@ -9,5 +9,6 @@ data class LotteryGetNumbers(
     val fifthNum: Int,
     val sixthNum: Int,
     val correctNumbers: List<Boolean>?,
-    val rank: String?,
+    /** 추첨 전이면 null. */
+    val rank: Rank?,
 )

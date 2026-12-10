@@ -103,6 +103,7 @@ import junjange.core.domain.model.LotteryGetNumbers
 import junjange.core.domain.model.LottoType
 import junjange.core.domain.model.PensionLotteryGetContent
 import junjange.core.domain.model.PensionLotteryNumbers
+import junjange.core.domain.model.Rank
 import junjange.core.ui.component.LocalTabBarSpace
 import junjange.core.ui.component.LotteryCard
 import junjange.core.ui.component.LotteryCardSkeleton
@@ -932,7 +933,7 @@ fun MyLotteryNumber(
                 rank = lotteryGetNumber.rank,
                 description =
                     listOf(
-                        lotteryGetNumber.rank.toRankTitle(),
+                        lotteryGetNumber.rank.title(),
                         lotteryGetNumber.firstNum,
                         lotteryGetNumber.secondNum,
                         lotteryGetNumber.thirdNum,
@@ -1093,7 +1094,7 @@ fun MyPensionLotteryNumber(
             SavedNumberRow(
                 rank = pensionLotteryNumber.rank,
                 description =
-                    pensionLotteryNumber.rank.toRankTitle() + ", " + pensionLotteryNumber.group + "조, " +
+                    pensionLotteryNumber.rank.title() + ", " + pensionLotteryNumber.group + "조, " +
                         listOf(
                             pensionLotteryNumber.firstNum,
                             pensionLotteryNumber.secondNum,
@@ -1175,7 +1176,7 @@ private fun SavedNumberList(
  */
 @Composable
 private fun SavedNumberRow(
-    rank: String?,
+    rank: Rank?,
     description: String,
     isDeleteMode: Boolean,
     checked: Boolean,
@@ -1249,10 +1250,10 @@ private fun SavedNumberRow(
 }
 
 /** 크게 당첨된 등수. 진한 배지로 올린다. 연금복권 보너스는 월 100만원씩 10년이라 여기에 든다. */
-private val TopRanks = setOf("FIRST", "SECOND", "THIRD", "BONUS")
+private val TopRanks = setOf(Rank.FIRST, Rank.SECOND, Rank.THIRD, Rank.BONUS)
 
 /** 그 밖의 당첨 등수. 옅은 배지로 둔다. */
-private val MinorRanks = setOf("FOURTH", "FIFTH", "SIXTH", "SEVENTH")
+private val MinorRanks = setOf(Rank.FOURTH, Rank.FIFTH, Rank.SIXTH, Rank.SEVENTH)
 
 /** 옅은 배지 바탕의 브랜드 색 진하기. */
 private const val WEAK_BADGE_ALPHA = 0.12f
@@ -1264,7 +1265,7 @@ private const val WEAK_BADGE_ALPHA = 0.12f
  * 'NONE만 아니면 당첨'으로 두면 추첨 전(미발표)까지 당첨으로 칠해진다. 등수 코드를 직접 확인한다.
  */
 @Composable
-private fun RankBadge(rank: String?) {
+private fun RankBadge(rank: Rank?) {
     val (container, content) =
         when (rank) {
             in TopRanks -> {
@@ -1292,7 +1293,7 @@ private fun RankBadge(rank: String?) {
                     horizontal = RankBadgeHorizontalPadding,
                     vertical = LottoSpacing.xs,
                 ),
-            text = rank.toRankTitle(),
+            text = rank.title(),
             style = MaterialTheme.typography.labelMedium.copy(color = content, textAlign = TextAlign.Center),
             maxLines = 1,
             autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = MaterialTheme.typography.labelMedium.fontSize),

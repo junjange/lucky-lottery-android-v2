@@ -1,7 +1,21 @@
 package junjange.feature.mynumber
 
+import androidx.compose.runtime.Composable
 import junjange.core.domain.model.LotteryGetContent
 import junjange.core.domain.model.PensionLotteryGetContent
+import junjange.core.domain.model.Rank
+import junjange.feature.mynumber.resources.Res
+import junjange.feature.mynumber.resources.rank_bonus
+import junjange.feature.mynumber.resources.rank_fifth
+import junjange.feature.mynumber.resources.rank_first
+import junjange.feature.mynumber.resources.rank_fourth
+import junjange.feature.mynumber.resources.rank_none
+import junjange.feature.mynumber.resources.rank_second
+import junjange.feature.mynumber.resources.rank_seventh
+import junjange.feature.mynumber.resources.rank_sixth
+import junjange.feature.mynumber.resources.rank_third
+import junjange.feature.mynumber.resources.rank_unannounced
+import org.jetbrains.compose.resources.stringResource
 
 sealed interface MyNumberContract {
     enum class PageLoadState {
@@ -82,16 +96,20 @@ sealed interface MyNumberContract {
     }
 }
 
-fun String?.toRankTitle(): String =
-    when (this) {
-        "FIRST" -> "1등"
-        "SECOND" -> "2등"
-        "THIRD" -> "3등"
-        "FOURTH" -> "4등"
-        "FIFTH" -> "5등"
-        "SIXTH" -> "6등"
-        "SEVENTH" -> "7등"
-        "BONUS" -> "보너스"
-        "NONE" -> "낙첨"
-        else -> "미발표"
-    }
+/** 등수 이름. 추첨 전(null)이면 '미발표'. */
+@Composable
+fun Rank?.title(): String =
+    stringResource(
+        when (this) {
+            Rank.FIRST -> Res.string.rank_first
+            Rank.SECOND -> Res.string.rank_second
+            Rank.THIRD -> Res.string.rank_third
+            Rank.FOURTH -> Res.string.rank_fourth
+            Rank.FIFTH -> Res.string.rank_fifth
+            Rank.SIXTH -> Res.string.rank_sixth
+            Rank.SEVENTH -> Res.string.rank_seventh
+            Rank.BONUS -> Res.string.rank_bonus
+            Rank.NONE -> Res.string.rank_none
+            null -> Res.string.rank_unannounced
+        },
+    )
