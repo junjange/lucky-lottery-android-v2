@@ -18,6 +18,7 @@ import junjange.feature.mynumber.MyNumberContract.PagedContent
 import junjange.feature.mynumber.MyNumberContract.State
 import junjange.feature.mynumber.MyNumberContract.UserRoundId
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -46,10 +47,11 @@ class MyNumberViewModel
         private var lotteryPage = 0
         private var pensionLotteryPage = 0
 
-        init {
-            loadLottery(refresh = true)
-            loadPensionLottery(refresh = true)
-        }
+        // 진행 중인 불러오기. 새로 고칠 때 앞의 것을 취소해, 두 요청이 겹쳐 페이지 번호가 두 번 오르지 않게 한다.
+        // 처음 불러오기는 화면이 보일 때(LifecycleResumeEffect의 Refresh) 한 번만 한다. 예전에는 init에서도
+        // 불러와 처음 열 때 두 요청이 겹쳤고, 페이지 번호가 2로 뛰어 11~20번째 회차가 빠질 수 있었다.
+        private var lotteryJob: Job? = null
+        private var pensionLotteryJob: Job? = null
 
         fun event(event: Event) {
             when (event) {
@@ -78,92 +80,96 @@ class MyNumberViewModel
             val current = state.value.lottery
             if (!refresh && (current.loadState == PageLoadState.Loading || current.endReached)) return
 
-            launch {
-                if (refresh) lotteryPage = 0
-                _state.update {
-                    it.copy(
-                        lottery =
-                            it.lottery.copy(
-                                loadState = PageLoadState.Loading,
-                                isRefreshing = refresh,
-                                endReached = if (refresh) false else it.lottery.endReached,
-                            ),
-                    )
-                }
-
-                loadLotteryRoundsUseCase(page = lotteryPage, size = PAGE_SIZE)
-                    .onSuccess { loaded ->
-                        lotteryPage++
-                        _state.update {
-                            val items = if (refresh) loaded else it.lottery.items + loaded
-                            it.copy(
-                                lottery =
-                                    PagedContent(
-                                        items = items,
-                                        loadState = PageLoadState.Idle,
-                                        endReached = loaded.size < PAGE_SIZE,
-                                        isRefreshing = false,
-                                    ),
-                            )
-                        }
-                    }.onFailure {
-                        _state.update {
-                            it.copy(
-                                lottery =
-                                    it.lottery.copy(
-                                        loadState = PageLoadState.Error,
-                                        isRefreshing = false,
-                                    ),
-                            )
-                        }
+            if (refresh) lotteryJob?.cancel()
+            val page = if (refresh) 0 else lotteryPage
+            lotteryJob =
+                launch {
+                    _state.update {
+                        it.copy(
+                            lottery =
+                                it.lottery.copy(
+                                    loadState = PageLoadState.Loading,
+                                    isRefreshing = refresh,
+                                    endReached = if (refresh) false else it.lottery.endReached,
+                                ),
+                        )
                     }
-            }
+
+                    loadLotteryRoundsUseCase(page = page, size = PAGE_SIZE)
+                        .onSuccess { loaded ->
+                            lotteryPage = page + 1
+                            _state.update {
+                                val items = if (refresh) loaded else it.lottery.items + loaded
+                                it.copy(
+                                    lottery =
+                                        PagedContent(
+                                            items = items,
+                                            loadState = PageLoadState.Idle,
+                                            endReached = loaded.size < PAGE_SIZE,
+                                            isRefreshing = false,
+                                        ),
+                                )
+                            }
+                        }.onFailure {
+                            _state.update {
+                                it.copy(
+                                    lottery =
+                                        it.lottery.copy(
+                                            loadState = PageLoadState.Error,
+                                            isRefreshing = false,
+                                        ),
+                                )
+                            }
+                        }
+                }
         }
 
         private fun loadPensionLottery(refresh: Boolean) {
             val current = state.value.pensionLottery
             if (!refresh && (current.loadState == PageLoadState.Loading || current.endReached)) return
 
-            launch {
-                if (refresh) pensionLotteryPage = 0
-                _state.update {
-                    it.copy(
-                        pensionLottery =
-                            it.pensionLottery.copy(
-                                loadState = PageLoadState.Loading,
-                                isRefreshing = refresh,
-                                endReached = if (refresh) false else it.pensionLottery.endReached,
-                            ),
-                    )
-                }
-
-                loadPensionLotteryRoundsUseCase(page = pensionLotteryPage, size = PAGE_SIZE)
-                    .onSuccess { loaded ->
-                        pensionLotteryPage++
-                        _state.update {
-                            val items = if (refresh) loaded else it.pensionLottery.items + loaded
-                            it.copy(
-                                pensionLottery =
-                                    PagedContent(
-                                        items = items,
-                                        loadState = PageLoadState.Idle,
-                                        endReached = loaded.size < PAGE_SIZE,
-                                        isRefreshing = false,
-                                    ),
-                            )
-                        }
-                    }.onFailure {
-                        _state.update {
-                            it.copy(
-                                pensionLottery =
-                                    it.pensionLottery.copy(
-                                        loadState = PageLoadState.Error,
-                                        isRefreshing = false,
-                                    ),
-                            )
-                        }
+            if (refresh) pensionLotteryJob?.cancel()
+            val page = if (refresh) 0 else pensionLotteryPage
+            pensionLotteryJob =
+                launch {
+                    _state.update {
+                        it.copy(
+                            pensionLottery =
+                                it.pensionLottery.copy(
+                                    loadState = PageLoadState.Loading,
+                                    isRefreshing = refresh,
+                                    endReached = if (refresh) false else it.pensionLottery.endReached,
+                                ),
+                        )
                     }
-            }
+
+                    loadPensionLotteryRoundsUseCase(page = page, size = PAGE_SIZE)
+                        .onSuccess { loaded ->
+                            pensionLotteryPage = page + 1
+                            _state.update {
+                                val items = if (refresh) loaded else it.pensionLottery.items + loaded
+                                it.copy(
+                                    pensionLottery =
+                                        PagedContent(
+                                            items = items,
+                                            loadState = PageLoadState.Idle,
+                                            endReached = loaded.size < PAGE_SIZE,
+                                            isRefreshing = false,
+                                        ),
+                                )
+                            }
+                        }.onFailure {
+                            _state.update {
+                                it.copy(
+                                    pensionLottery =
+                                        it.pensionLottery.copy(
+                                            loadState = PageLoadState.Error,
+                                            isRefreshing = false,
+                                        ),
+                                )
+                            }
+                        }
+                }
         }
 
         private fun insertLotteries(lotteries: List<List<String>>) {
