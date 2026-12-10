@@ -46,21 +46,24 @@ internal class PensionLotteryRepositoryImpl
         override suspend fun loadPensionLotteryRounds(
             page: Int,
             size: Int,
-        ): Result<List<PensionLotteryGetContent>> {
-            val pagedRounds =
-                pensionLotteryRoomDataSource
-                    .getPagedRounds(limit = size, offset = page * size)
-                    .getOrThrow()
+        ): Result<List<PensionLotteryGetContent>> =
+            // Room 실패를 Result로 돌려준다. 예전에는 getOrThrow가 예외를 밖으로 던져, ViewModel이 실패를 받지 못하고
+            // 로딩이 끝나지 않았다.
+            suspendRunCatching {
+                val pagedRounds =
+                    pensionLotteryRoomDataSource
+                        .getPagedRounds(limit = size, offset = page * size)
+                        .getOrThrow()
 
-            if (pagedRounds.isEmpty()) return Result.success(emptyList())
+                if (pagedRounds.isEmpty()) return@suspendRunCatching emptyList()
 
-            val lotteries =
-                pensionLotteryRoomDataSource
-                    .getPensionLotteriesByRound(pagedRounds)
-                    .getOrThrow()
+                val lotteries =
+                    pensionLotteryRoomDataSource
+                        .getPensionLotteriesByRound(pagedRounds)
+                        .getOrThrow()
 
-            return getWinningPensionLotteries(pagedRounds, lotteries)
-        }
+                getWinningPensionLotteries(pagedRounds, lotteries).getOrThrow()
+            }
 
         override suspend fun insertPensionLottery(
             group: Int,
