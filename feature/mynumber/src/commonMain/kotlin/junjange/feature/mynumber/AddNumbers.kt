@@ -77,7 +77,8 @@ internal fun AddNumbersRow(
                 .padding(horizontal = LottoSpacing.screenHorizontal, vertical = LottoSpacing.sm)
                 .pressable(onClick = onClick, effect = PressEffect.Shrink, shape = LottoShapeTokens.card),
         shape = LottoShapeTokens.card,
-        color = MaterialTheme.colorScheme.surface,
+        // 이 앱의 surface는 회색 바탕이다. 카드는 다른 회차 카드와 같은 흰 면을 쓴다.
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
     ) {
         ListRow(
             asset = {
@@ -134,7 +135,8 @@ internal fun AddNumbersSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         shape = RoundedCornerShape(topStart = SheetCorner, topEnd = SheetCorner),
-        containerColor = MaterialTheme.colorScheme.surface,
+        // surface는 회색 바탕이라 시트는 흰 면(다크 모드에서는 바탕보다 한 단 밝은 면)을 쓴다.
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         dragHandle = null,
     ) {
         Column(modifier = Modifier.navigationBarsPadding().padding(top = LottoSpacing.xl, bottom = LottoSpacing.lg)) {
