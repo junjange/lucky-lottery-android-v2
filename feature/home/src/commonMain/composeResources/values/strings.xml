@@ -9,6 +9,4 @@
     <string name="qr_alert_confirm">확인</string>
 
     <!-- Error Screen -->
-    <string name="error_network_title">인터넷 연결이 불안정해요</string>
-    <string name="error_network_description">Wi-Fi나 셀룰러 데이터 연결 상태를\n확인하고 다시 시도해 주세요</string>
 </resources>

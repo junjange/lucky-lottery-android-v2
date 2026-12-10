@@ -43,5 +43,7 @@
     <string name="lotto_720_title">연금복권 720+</string>
 
     <string name="error_retry_button">다시 시도</string>
+    <string name="error_network_title">인터넷 연결이 불안정해요</string>
+    <string name="error_network_description">Wi-Fi나 셀룰러 데이터를 확인하고\n다시 시도해 주세요</string>
     <string name="lottery_card_failed">당첨번호를 불러오지 못했어요</string>
 </resources>

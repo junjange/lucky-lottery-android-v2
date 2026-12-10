@@ -1,8 +1,8 @@
 <resources>
-    <string name="empty_lotto_title">내 로또 번호가 비어 있어요</string>
-    <string name="empty_lotto_description">위의 ‘번호 담기’로 나만의 행운 번호를 담아 보세요</string>
-    <string name="empty_pension_lotto_title">내 연금복권 번호가 비어 있어요</string>
-    <string name="empty_pension_lotto_description">위의 ‘번호 담기’로 나만의 행운 번호를 담아 보세요</string>
+    <string name="empty_lotto_title">아직 담은 로또 번호가 없어요</string>
+    <string name="empty_lotto_description">산 번호를 담아 두면\n추첨 뒤에 등수를 알려 드려요</string>
+    <string name="empty_pension_lotto_title">아직 담은 연금복권 번호가 없어요</string>
+    <string name="empty_pension_lotto_description">산 번호를 담아 두면\n추첨 뒤에 등수를 알려 드려요</string>
     <string name="group_title">조</string>
     <string name="my_numbers_title">내 번호</string>
     <string name="winning_numbers_title">당첨번호</string>

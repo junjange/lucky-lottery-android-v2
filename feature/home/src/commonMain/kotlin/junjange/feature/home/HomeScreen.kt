@@ -36,8 +36,6 @@ import junjange.core.ui.platform.PlatformAdBanner
 import junjange.feature.home.HomeContract.Effect
 import junjange.feature.home.HomeContract.Event
 import junjange.feature.home.resources.Res
-import junjange.feature.home.resources.error_network_description
-import junjange.feature.home.resources.error_network_title
 import junjange.feature.home.resources.home_top_bar_title
 import junjange.feature.home.resources.ic_qr_code
 import junjange.feature.home.resources.lotto_number_not_found_message
@@ -116,13 +114,7 @@ fun HomeScreen(
             },
         ) {
             if (state.isError) {
-                ErrorRetryScreen(
-                    title = stringResource(Res.string.error_network_title),
-                    description = stringResource(Res.string.error_network_description),
-                    onRetry = {
-                        viewModel.event(Event.Refresh)
-                    },
-                )
+                ErrorRetryScreen(onRetry = { viewModel.event(Event.Refresh) })
                 return@PullToRefreshBox
             }
 

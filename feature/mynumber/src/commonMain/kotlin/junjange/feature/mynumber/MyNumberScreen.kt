@@ -78,6 +78,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import junjange.core.designsystem.components.ErrorRetryScreen
 import junjange.core.designsystem.components.LottoButton
 import junjange.core.designsystem.components.LottoIconButton
+import junjange.core.designsystem.components.LottoResult
 import junjange.core.designsystem.components.LottoSegmentedControl
 import junjange.core.designsystem.components.LottoTextButton
 import junjange.core.designsystem.components.LottoToastHost
@@ -92,7 +93,6 @@ import junjange.core.domain.model.LotteryGetNumbers
 import junjange.core.domain.model.LottoType
 import junjange.core.domain.model.PensionLotteryGetContent
 import junjange.core.domain.model.PensionLotteryNumbers
-import junjange.core.ui.component.EmptyScreen
 import junjange.core.ui.component.LocalTabBarSpace
 import junjange.core.ui.component.LotteryCard
 import junjange.core.ui.component.Lotto645WinningSection
@@ -104,6 +104,7 @@ import junjange.core.ui.component.LottoPensionBalls
 import junjange.core.ui.component.PensionLotteryNumberEntry
 import junjange.core.ui.component.lotteryRoundSubtitle
 import junjange.core.ui.component.pensionBallColors
+import junjange.core.ui.resources.ic_clover
 import junjange.feature.mynumber.MyNumberContract.Effect.NavigateToGallery
 import junjange.feature.mynumber.MyNumberContract.Effect.ShowMessage
 import junjange.feature.mynumber.MyNumberContract.Event.DeleteAllLottery
@@ -125,6 +126,7 @@ import junjange.feature.mynumber.MyNumberContract.PagedContent
 import junjange.feature.mynumber.MyNumberContract.UserRoundId
 import junjange.feature.mynumber.dialog.LotteryDeleteDialog
 import junjange.feature.mynumber.resources.Res
+import junjange.feature.mynumber.resources.add_numbers
 import junjange.feature.mynumber.resources.add_sheet_lotto_title
 import junjange.feature.mynumber.resources.add_sheet_pension_title
 import junjange.feature.mynumber.resources.delete
@@ -154,7 +156,9 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import junjange.core.ui.resources.Res as UiRes
 
 // BackHandler는 실험 API라 OptIn이 필요하다. NavigationEventHandler로 옮길 때 함께 지운다.
 
@@ -771,24 +775,20 @@ fun MyLotteryContent(
         },
     ) {
         if (contents.loadState == PageLoadState.Error) {
-            ErrorRetryScreen(
-                title = "인터넷 연결이 불안정해요.",
-                description = "Wi-Fi나 셀룰러 데이터 연결 상태를\n확인하고 다시 시도해주세요.",
-                onRetry = onRefresh,
-            )
+            ErrorRetryScreen(onRetry = onRefresh)
             return@PullToRefreshBox
         }
 
         if (contents.items.isEmpty()) {
             if (contents.loadState == PageLoadState.Idle) {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    AddNumbersRow(onClick = onAddClick)
-                    EmptyScreen(
-                        modifier = Modifier.weight(1f),
-                        title = stringResource(Res.string.empty_lotto_title),
-                        description = stringResource(Res.string.empty_lotto_description),
-                    )
-                }
+                // 비어 있을 때는 맨 위 '번호 담기' 줄 대신 가운데 버튼 하나로 담기를 안내한다.
+                LottoResult(
+                    figure = painterResource(UiRes.drawable.ic_clover),
+                    title = stringResource(Res.string.empty_lotto_title),
+                    description = stringResource(Res.string.empty_lotto_description),
+                    buttonText = stringResource(Res.string.add_numbers),
+                    onButtonClick = onAddClick,
+                )
             }
         } else {
             LazyColumn(
@@ -929,23 +929,19 @@ fun MyPensionLotteryContent(
         },
     ) {
         if (contents.loadState == PageLoadState.Error) {
-            ErrorRetryScreen(
-                title = "인터넷 연결이 불안정해요.",
-                description = "Wi-Fi나 셀룰러 데이터 연결 상태를\n확인하고 다시 시도해주세요.",
-                onRetry = onRefresh,
-            )
+            ErrorRetryScreen(onRetry = onRefresh)
             return@PullToRefreshBox
         }
         if (contents.items.isEmpty()) {
             if (contents.loadState == PageLoadState.Idle) {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    AddNumbersRow(onClick = onAddClick)
-                    EmptyScreen(
-                        modifier = Modifier.weight(1f),
-                        title = stringResource(Res.string.empty_pension_lotto_title),
-                        description = stringResource(Res.string.empty_pension_lotto_description),
-                    )
-                }
+                // 비어 있을 때는 맨 위 '번호 담기' 줄 대신 가운데 버튼 하나로 담기를 안내한다.
+                LottoResult(
+                    figure = painterResource(UiRes.drawable.ic_clover),
+                    title = stringResource(Res.string.empty_pension_lotto_title),
+                    description = stringResource(Res.string.empty_pension_lotto_description),
+                    buttonText = stringResource(Res.string.add_numbers),
+                    onButtonClick = onAddClick,
+                )
             }
         } else {
             LazyColumn(
