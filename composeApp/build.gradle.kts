@@ -35,6 +35,8 @@ val syncIosVersion by tasks.registering {
     description = "Writes the app version from libs.versions.toml into the iOS xcconfig."
     val file = iosVersionFile.asFile
     val text = iosVersionText
+    // 쓸 내용을 입력으로 알려야 버전만 바뀌었을 때 '이미 최신'으로 건너뛰지 않는다.
+    inputs.property("text", text)
     outputs.file(file)
     doLast { file.writeText(text) }
 }
