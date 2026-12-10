@@ -112,6 +112,7 @@ import junjange.core.ui.component.LottoPensionBalls
 import junjange.core.ui.component.PensionLotteryNumberEntry
 import junjange.core.ui.component.lotteryRoundSubtitle
 import junjange.core.ui.component.pensionBallColors
+import junjange.core.ui.component.pensionRingColor
 import junjange.core.ui.resources.ic_clover
 import junjange.feature.mynumber.MyNumberContract.Effect.NavigateToGallery
 import junjange.feature.mynumber.MyNumberContract.Effect.ShowMessage
@@ -1334,7 +1335,7 @@ fun MyPensionLotteryBall(
 ) {
     Surface(
         modifier = Modifier.size(SavedPensionBallSize),
-        border = if (isSuccess) BorderStroke(3.dp, pensionBallColors[index]) else null,
+        border = if (isSuccess) BorderStroke(3.dp, pensionRingColor(pensionBallColors[index])) else null,
         shape = CircleShape,
         color =
             if (isSuccess) {

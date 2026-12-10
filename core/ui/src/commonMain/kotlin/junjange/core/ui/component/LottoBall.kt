@@ -13,9 +13,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import junjange.core.designsystem.theme.LottoBlack
 import junjange.core.domain.model.LottoType
 
 /** 볼 지름 기본값. 목록·입력 화면처럼 볼이 여러 줄 들어가는 곳의 크기. */
@@ -65,6 +67,26 @@ fun LottoBallPlaceholder(
     }
 }
 
+/** 다크 모드에서 검정 테두리 대신 쓰는 회색. 다른 다섯 자리 색과 겹치지 않는다. */
+private val DarkModeBlackRing = Color(0xFF8B95A1)
+
+/** 바탕이 이보다 어두우면 다크 모드로 본다. */
+private const val DARK_LUMINANCE = 0.5f
+
+/**
+ * 연금복권 볼 테두리 색. 다크 모드에서는 검정 테두리를 회색으로 바꾼다.
+ *
+ * 실물 색을 그대로 쓰면 여섯째 자리의 검정 테두리가 어두운 카드와 같은 색이라, 그 볼만 테두리 없이
+ * 작아 보였다. 볼 색이 하는 일은 몇째 자리인지 가르는 것이라 회색으로도 그 역할을 한다.
+ */
+@Composable
+fun pensionRingColor(color: Color): Color =
+    if (color == LottoBlack && MaterialTheme.colorScheme.surface.luminance() < DARK_LUMINANCE) {
+        DarkModeBlackRing
+    } else {
+        color
+    }
+
 @Composable
 fun LottoBall(
     lottoType: LottoType,
@@ -77,7 +99,7 @@ fun LottoBall(
     Surface(
         modifier = Modifier.size(size),
         // 연금복권은 실물이 흰 볼에 색 테두리라 채우지 않고 테두리로만 색을 준다.
-        border = if (isPension) BorderStroke(width = 4.dp, color = lottoColor) else null,
+        border = if (isPension) BorderStroke(width = 4.dp, color = pensionRingColor(lottoColor)) else null,
         shape = CircleShape,
     ) {
         Box(
