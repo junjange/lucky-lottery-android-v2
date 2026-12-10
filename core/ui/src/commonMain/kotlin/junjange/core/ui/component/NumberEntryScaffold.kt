@@ -124,12 +124,15 @@ internal fun NumberEntryScaffold(
         nav = TopBarNav.Close,
         onNav = { requestClose() },
         action = TopBarAction(label = confirmLabel, enabled = confirmEnabled, onClick = onConfirm),
+        // 번호를 고르는 화면은 흰 바탕에 옅은 회색 볼·다이얼을 둔다(그냥복권 앱과 같은 결).
+        pageColor = MaterialTheme.colorScheme.surfaceContainerLowest,
     ) { top ->
         Scaffold(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
             // 하단은 아래 Surface가 시스템 영역을 비운다.
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             bottomBar = {
-                Surface(color = MaterialTheme.colorScheme.surface) {
+                Surface(color = MaterialTheme.colorScheme.surfaceContainerLowest) {
                     LottoButton(
                         modifier =
                             Modifier

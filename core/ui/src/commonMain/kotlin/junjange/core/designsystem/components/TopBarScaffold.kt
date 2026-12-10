@@ -24,6 +24,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -77,6 +78,7 @@ val LocalSystemTopBar = staticCompositionLocalOf<SystemTopBar?> { null }
  *
  * @param scrollsUnderBar 내용이 바 밑으로 스크롤되지 않는 화면이면 false. iOS 그라데이션을 깔지 않고
  *   Android 바도 색을 바꾸지 않는다.
+ * @param pageColor 화면 바탕색. 상단 바와 iOS 그라데이션도 이 색을 쓴다(기본은 앱의 회색 바탕).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -87,6 +89,7 @@ fun TopBarScaffold(
     modifier: Modifier = Modifier,
     action: TopBarAction? = null,
     scrollsUnderBar: Boolean = true,
+    pageColor: Color = MaterialTheme.colorScheme.surface,
     content: @Composable BoxScope.(top: Dp) -> Unit,
 ) {
     val system = LocalSystemTopBar.current
@@ -94,16 +97,16 @@ fun TopBarScaffold(
         SystemTopBarEffect(system, title, nav, onNav, action)
         // 내비게이션 바 아래에서는 statusBars 위 여백이 바 아래 끝까지 닿는다.
         val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-        Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+        Box(modifier.fillMaxSize().background(pageColor)) {
             content(top)
-            if (scrollsUnderBar) EdgeFade(top, fromTop = true, modifier = Modifier.align(Alignment.TopCenter))
+            if (scrollsUnderBar) EdgeFade(top, fromTop = true, modifier = Modifier.align(Alignment.TopCenter), color = pageColor)
         }
         return
     }
 
     val behavior = if (scrollsUnderBar) TopAppBarDefaults.pinnedScrollBehavior() else null
     val scrolling = behavior?.let { Modifier.nestedScroll(it.nestedScrollConnection) } ?: Modifier
-    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).then(scrolling)) {
+    Column(modifier.fillMaxSize().background(pageColor).then(scrolling)) {
         CenterAlignedTopAppBar(
             title = {
                 Text(
@@ -139,8 +142,8 @@ fun TopBarScaffold(
             },
             colors =
                 TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    containerColor = pageColor,
+                    scrolledContainerColor = pageColor,
                 ),
             scrollBehavior = behavior,
         )

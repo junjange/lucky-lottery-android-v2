@@ -218,7 +218,8 @@ internal fun PensionDial(
             modifier
                 .size(width = DialWidth, height = DialRowHeight * 3)
                 .clip(RoundedCornerShape(DialWidth / 2))
-                .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+                // 흰 화면 위의 옅은 회색 칸. 가운데 공은 흰 면이라 칸 안에서 떠 보인다.
+                .background(MaterialTheme.colorScheme.surfaceContainer)
                 .semantics {
                     contentDescription = label
                     stateDescription = value?.toString() ?: "비어 있음"

@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -52,8 +53,9 @@ fun EdgeFade(
     height: Dp,
     fromTop: Boolean,
     modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.surface,
 ) {
-    val bg = MaterialTheme.colorScheme.surface
+    val bg = color
     val clear = bg.copy(alpha = 0f)
     val brush =
         if (fromTop) {

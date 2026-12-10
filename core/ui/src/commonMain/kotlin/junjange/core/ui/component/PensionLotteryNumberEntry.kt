@@ -357,7 +357,7 @@ private fun BandChips(
         for (band in 1..GROUP_COUNT) {
             val checked = band == value
             val container by animateColorAsState(
-                if (checked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.surfaceContainerLowest,
+                if (checked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.surfaceContainer,
                 tween(CHIP_TRANSITION_MS),
             )
             val content by animateColorAsState(
