@@ -4,11 +4,9 @@ import junjange.core.domain.usecase.DeleteAllLotteryUseCase
 import junjange.core.domain.usecase.DeleteAllPensionLotteryUseCase
 import junjange.core.domain.usecase.DeleteLotteryByRoundAndIdUseCase
 import junjange.core.domain.usecase.DeletePensionLotteryByRoundAndIdUseCase
-import junjange.core.domain.usecase.GetLotteryRandomUseCase
 import junjange.core.domain.usecase.GetLotteryRoundUseCase
 import junjange.core.domain.usecase.GetLotteryUseCase
 import junjange.core.domain.usecase.GetNotificationUseCase
-import junjange.core.domain.usecase.GetPensionLotteryRandomUseCase
 import junjange.core.domain.usecase.GetPensionLotteryRoundUseCase
 import junjange.core.domain.usecase.GetPensionLotteryUseCase
 import junjange.core.domain.usecase.InsertDummyDataUseCase
@@ -25,7 +23,6 @@ val useCaseModule =
         // Lottery UseCases
         factory { GetLotteryUseCase(get()) }
         factory { GetLotteryRoundUseCase(get()) }
-        factory { GetLotteryRandomUseCase(get()) }
         factory { InsertLotteryUseCase(get()) }
         factory { LoadLotteryRoundsUseCase(get()) }
         factory { DeleteLotteryByRoundAndIdUseCase(get()) }
@@ -34,7 +31,6 @@ val useCaseModule =
         // Pension Lottery UseCases
         factory { GetPensionLotteryUseCase(get()) }
         factory { GetPensionLotteryRoundUseCase(get()) }
-        factory { GetPensionLotteryRandomUseCase(get()) }
         factory { InsertPensionLotteryUseCase(get()) }
         factory { LoadPensionLotteryRoundsUseCase(get()) }
         factory { DeletePensionLotteryByRoundAndIdUseCase(get()) }

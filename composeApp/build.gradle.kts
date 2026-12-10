@@ -104,8 +104,6 @@ kotlin {
             api(projects.feature.home)
             implementation(projects.feature.mynumber)
             implementation(projects.feature.notification)
-            implementation(projects.feature.randomnumber)
-            implementation(projects.feature.randomnumbergeneration)
             implementation(projects.feature.setting)
         }
         androidMain.dependencies {

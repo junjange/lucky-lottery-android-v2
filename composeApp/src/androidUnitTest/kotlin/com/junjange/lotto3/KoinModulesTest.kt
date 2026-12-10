@@ -11,8 +11,6 @@ import junjange.core.remote.di.remoteModule
 import junjange.feature.home.di.homeViewModelModule
 import junjange.feature.mynumber.di.myNumberViewModelModule
 import junjange.feature.notification.di.notificationViewModelModule
-import junjange.feature.randomnumber.di.randomNumberViewModelModule
-import junjange.feature.randomnumbergeneration.di.randomNumberGenerationViewModelModule
 import junjange.feature.setting.di.settingViewModelModule
 import org.junit.After
 import org.junit.Test
@@ -58,8 +56,6 @@ class KoinModulesTest : KoinTest {
                 homeViewModelModule,
                 myNumberViewModelModule,
                 notificationViewModelModule,
-                randomNumberViewModelModule,
-                randomNumberGenerationViewModelModule,
                 settingViewModelModule,
             )
         }.verify(

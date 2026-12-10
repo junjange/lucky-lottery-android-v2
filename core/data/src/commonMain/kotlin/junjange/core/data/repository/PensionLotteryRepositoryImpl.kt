@@ -13,7 +13,6 @@ import junjange.core.data.util.suspendRunCatching
 import junjange.core.domain.model.PensionLotteryGetContent
 import junjange.core.domain.model.PensionLotteryHome
 import junjange.core.domain.model.PensionLotteryNumbers
-import junjange.core.domain.model.PensionLotteryRandom
 import junjange.core.domain.repository.PensionLotteryRepository
 import kotlinx.datetime.Clock
 import kotlinx.datetime.DateTimeUnit
@@ -35,33 +34,6 @@ internal class PensionLotteryRepositoryImpl
 
         private val nextWinningDate
             get() = addDaysToDate(pensionLottery.values.firstOrNull()?.winningDate)
-
-        override suspend fun getPensionLotteryRandom(): Result<PensionLotteryRandom> =
-            suspendRunCatching {
-                val pensionRound =
-                    nextRound ?: run {
-                        getPensionLotteryRound()
-                            .map { it + 1 }
-                            .getOrElse { throw it }
-                    }
-
-                val randomNumbers = generateNumbers()
-                val group = generateGroupNumber()
-                PensionLotteryRandom(
-                    pensionRound = pensionRound,
-                    pensionGroup = group,
-                    pensionFirstNum = randomNumbers[0],
-                    pensionSecondNum = randomNumbers[1],
-                    pensionThirdNum = randomNumbers[2],
-                    pensionFourthNum = randomNumbers[3],
-                    pensionFifthNum = randomNumbers[4],
-                    pensionSixthNum = randomNumbers[5],
-                )
-            }
-
-        private fun generateGroupNumber(): Int = (1..5).shuffled().first()
-
-        private fun generateNumbers(): List<Int> = (0..9).shuffled().take(6)
 
         override suspend fun getPensionLotteryRound(): Result<Int> = lotteryDataSource.getPensionLotteryRound()
 

@@ -11,7 +11,6 @@ import junjange.core.data.util.suspendRunCatching
 import junjange.core.domain.model.LotteryGetContent
 import junjange.core.domain.model.LotteryGetNumbers
 import junjange.core.domain.model.LotteryNumbers
-import junjange.core.domain.model.LotteryRandomNumbers
 import junjange.core.domain.repository.LotteryRepository
 import kotlinx.datetime.Clock
 import kotlinx.datetime.DateTimeUnit
@@ -150,31 +149,6 @@ internal class LotteryRepositoryImpl
             }
 
         override suspend fun getLotteryRound(): Result<Int> = lotteryDataSource.getLotteryRound()
-
-        override suspend fun getLotteryRandom(): Result<LotteryRandomNumbers> =
-            suspendRunCatching {
-                val round =
-                    nextLotteryRound ?: run {
-                        getLotteryRound()
-                            .map { it + 1 }
-                            .getOrElse { throw it }
-                    }
-
-                val randomNumbers = generateNumbers()
-                LotteryRandomNumbers(
-                    round = round,
-                    winningDate = nextLotteryWinningDate,
-                    firstNum = randomNumbers[0],
-                    secondNum = randomNumbers[1],
-                    thirdNum = randomNumbers[2],
-                    fourthNum = randomNumbers[3],
-                    fifthNum = randomNumbers[4],
-                    sixthNum = randomNumbers[5],
-                )
-            }
-
-        // 로또 번호는 늘 작은 수부터 읽는다(용지, 당첨번호, 내 번호 목록 모두 오름차순).
-        private fun generateNumbers(): List<Int> = (1..45).shuffled().take(6).sorted()
 
         override suspend fun getLottoNumber(drwNo: Int): Result<LotteryNumbers> {
             lottery[drwNo]?.let {

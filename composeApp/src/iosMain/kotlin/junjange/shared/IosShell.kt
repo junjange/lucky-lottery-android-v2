@@ -34,10 +34,6 @@ import junjange.feature.mynumber.MyNumberScreen
 import junjange.feature.mynumber.MyNumberViewModel
 import junjange.feature.notification.NotificationRoute
 import junjange.feature.notification.NotificationViewModel
-import junjange.feature.randomnumber.RandomNumberScreen
-import junjange.feature.randomnumber.RandomNumberViewModel
-import junjange.feature.randomnumbergeneration.RandomNumberGenerationScreen
-import junjange.feature.randomnumbergeneration.RandomNumberGenerationViewModel
 import junjange.feature.setting.SettingScreen
 import junjange.feature.setting.SettingViewModel
 import junjange.feature.setting.rememberSettingActions
@@ -56,7 +52,7 @@ import kotlin.native.Platform
  *
  * @param isTab 탭 화면인지. 탭 화면은 SwiftUI 탭 바 밑까지 그리고, 바 높이를 [LocalTabBarSpace]로 넘겨
  *   스크롤 안쪽 여백으로 쓰게 한다(템플릿 docs/DESIGN.md 4장 iOS). 예전에는 화면 전체를 바 높이만큼
- *   줄여서 내용이 바 위에서 뚝 끊겼다. 탭 밖 화면(랜덤 생성)은 아래 버튼이 직접 안전 영역을 비운다.
+ *   줄여서 내용이 바 위에서 뚝 끊겼다. 탭 밖 화면(번호 담기)은 아래 버튼이 직접 안전 영역을 비운다.
  */
 private fun themed(
     isTab: Boolean = true,
@@ -127,14 +123,12 @@ fun homeViewController(): UIViewController =
  *   담는다. 담은 번호는 함께 넘긴 콜백으로 이 화면의 ViewModel에 돌아온다.
  */
 fun myNumberViewController(
-    initialPage: Int,
     onChromeHidden: (Boolean) -> Unit,
     openEntry: (lottoType: String, onSubmit: (List<List<String>>) -> Unit) -> Unit,
 ): UIViewController =
     themed {
         MyNumberScreen(
             viewModel = lifecycleViewModel<MyNumberViewModel>(),
-            initialPage = initialPage,
             onChromeHidden = onChromeHidden,
             openEntry = { type, onSubmit -> openEntry(type.name, onSubmit) },
         )
@@ -156,31 +150,6 @@ fun numberEntryViewController(
             } else {
                 PensionLotteryNumberEntry(onClose = onClose, onSubmit = onSubmit)
             }
-        }
-    }
-
-fun randomNumberViewController(navigateToGeneration: (String) -> Unit): UIViewController =
-    themed {
-        RandomNumberScreen(
-            viewModel = viewModel { RandomNumberViewModel() },
-            navigateRandomNumberGeneration = { lottoType: LottoType -> navigateToGeneration(lottoType.name) },
-        )
-    }
-
-/** 상단 바는 Swift의 시스템 내비게이션 바다(뒤로 버튼/스와이프는 시스템, [topBar]가 제목과 '저장'을 받는다). */
-fun randomNumberGenerationViewController(
-    lottoType: String,
-    topBar: SystemTopBar,
-    navigateToMyNumber: (String) -> Unit,
-    onBack: () -> Unit,
-): UIViewController =
-    themed(isTab = false) {
-        CompositionLocalProvider(LocalSystemTopBar provides topBar) {
-            RandomNumberGenerationScreen(
-                viewModel = lifecycleViewModel<RandomNumberGenerationViewModel>(key = lottoType) { parametersOf(lottoType) },
-                navigateToMain = navigateToMyNumber,
-                onBack = onBack,
-            )
         }
     }
 

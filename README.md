@@ -26,7 +26,7 @@
 - QR코드 스캔을 통한 당첨 여부 즉시 확인
 - OCR을 활용한 복권 용지 번호 자동 인식
 - 내 번호 저장 및 자동 당첨 확인
-- 랜덤 번호 생성
+- 번호 직접 고르기와 자동·반자동 채우기
 - 추첨일 로컬 알림
 
 ## 지원 플랫폼
@@ -34,7 +34,7 @@
 | | 최소 버전 | 셸 | UI |
 |---|---|---|---|
 | Android | minSdk 24 (compileSdk 36) | 단일 `MainActivity` + Compose Navigation | Compose Multiplatform |
-| iOS | iOS 17.0+ | SwiftUI `TabView` / `NavigationStack` | Compose Multiplatform 화면을 embed |
+| iOS | iOS 17.0+ | SwiftUI `TabView` | Compose Multiplatform 화면을 embed |
 
 ## 스크린샷
 
@@ -47,9 +47,9 @@
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/android/01_home.png" width="240"/> | <img src="docs/screenshots/android/02_mynumber_lotto.png" width="240"/> | <img src="docs/screenshots/android/03_mynumber_pension.png" width="240"/> |
 
-| 랜덤 번호 | 번호 생성 | 설정 |
-|:---:|:---:|:---:|
-| <img src="docs/screenshots/android/04_randomnumber.png" width="240"/> | <img src="docs/screenshots/android/05_generation.png" width="240"/> | <img src="docs/screenshots/android/06_setting.png" width="240"/> |
+| 설정 |
+|:---:|
+| <img src="docs/screenshots/android/06_setting.png" width="240"/> |
 
 ### iOS
 
@@ -57,9 +57,9 @@
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/ios/01_home.png" width="240"/> | <img src="docs/screenshots/ios/02_mynumber_lotto.png" width="240"/> | <img src="docs/screenshots/ios/03_mynumber_pension.png" width="240"/> |
 
-| 랜덤 번호 | 번호 생성 | 설정 |
-|:---:|:---:|:---:|
-| <img src="docs/screenshots/ios/04_randomnumber.png" width="240"/> | <img src="docs/screenshots/ios/05_generation.png" width="240"/> | <img src="docs/screenshots/ios/06_setting.png" width="240"/> |
+| 설정 |
+|:---:|
+| <img src="docs/screenshots/ios/06_setting.png" width="240"/> |
 
 <br/>
 
@@ -126,13 +126,12 @@ Kotlin 소스의 대부분이 `commonMain`에 있습니다. 화면·상태·비�
 두 플랫폼 모두 화면 자체는 `commonMain`의 Compose 화면을 그대로 쓰고, **바깥 껍데기만 다릅니다.**
 
 **Android** — `composeApp/androidMain`의 단일 `MainActivity`가
-공용 `LotteryNavHost`(Compose Multiplatform Navigation)를 띄웁니다.
-스플래시 → 메인(4탭) → 번호 생성 / 알림 설정이 하나의 NavGraph로 이어집니다.
+공용 `LotteryNavHost`를 띄웁니다. 하단 3탭(홈 / 내 번호 / 설정)으로 이루어집니다.
 
 **iOS** — `iosApp/iosApp/ContentView.swift`의 SwiftUI 셸이 탭/내비게이션을 담당하고,
 각 탭 콘텐츠는 `IosShell.kt`가 노출하는 `ComposeUIViewController` 팩토리를 embed합니다.
 Liquid Glass 탭바·내비게이션 바 등 **iOS 네이티브 UI를 그대로 살리기 위한 하이브리드 구성**입니다.
-"랜덤 번호"는 Android의 탭 밖 전체화면 라우트와 UX를 맞추려고 `fullScreenCover`로 띄웁니다.
+번호 담기 화면은 시스템 전체 화면(`fullScreenCover` + 내비게이션 바)으로 띄웁니다.
 
 ```
 Android                              iOS
@@ -196,8 +195,7 @@ Android `application` 모듈이자 iOS `LuckyLotteryShared` 프레임워크를 �
 
 ### Feature Modules
 
-`feature:splash` · `feature:home` · `feature:mynumber` · `feature:randomnumber` ·
-`feature:randomnumbergeneration` · `feature:notification` · `feature:setting`
+`feature:home` · `feature:mynumber` · `feature:notification` · `feature:setting`
 
 각 모듈은 Screen / ViewModel / Contract / DI 모듈을 `commonMain`에 두고,
 플랫폼 구현이 필요한 부분만 `androidMain` · `iosMain`에 `actual`을 둡니다.
@@ -222,7 +220,7 @@ Android `application` 모듈이자 iOS `LuckyLotteryShared` 프레임워크를 �
 - **Compose Multiplatform 1.10.1** - Android · iOS 공용 선언형 UI
 - **Material 3** - 디자인 시스템
 - **Navigation Compose Multiplatform** - 공용 네비게이션 그래프
-- **SwiftUI** - iOS 셸(TabView / NavigationStack)
+- **SwiftUI** - iOS 셸(TabView, 번호 담기용 NavigationStack)
 - **Coil 3** - 멀티플랫폼 이미지 로딩
 
 ## Asynchronous

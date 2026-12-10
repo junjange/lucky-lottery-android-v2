@@ -166,13 +166,12 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun MyNumberScreen(
     viewModel: MyNumberViewModel,
-    initialPage: Int,
     onChromeHidden: (Boolean) -> Unit = {},
     openEntry: ((type: LottoType, onSubmit: (List<List<String>>) -> Unit) -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsState()
     val tabs = listOf(Res.string.lotto_645_title, Res.string.lotto_720_title)
-    val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { tabs.size })
+    val pagerState = rememberPagerState(pageCount = { tabs.size })
     val coroutineScope = rememberCoroutineScope()
 
     val launchImagePicker =
@@ -219,9 +218,8 @@ fun MyNumberScreen(
     // 화면이 다시 보일 때마다 갱신한다.
     //
     // LaunchedEffect(Unit)로는 첫 컴포지션에서 한 번만 돌았다. iOS에서 탭 콘텐츠는 SwiftUI가
-    // 살려 두므로, 랜덤 생성 화면에서 저장한 뒤 뒤로 가기로 나와 이 탭으로 돌아오면
-    // 컴포지션이 그대로 남아 있어 목록이 갱신되지 않았다(당겨서 새로고침해야 보였다).
-    // 저장 후 스낵바의 '번호 확인'으로 올 때만 셸이 화면을 다시 만들어 갱신됐다.
+    // 살려 두므로, 다른 탭에 다녀와도 컴포지션이 그대로 남아 목록이 갱신되지 않았다
+    // (예: 홈에서 새 회차가 발표된 뒤 돌아와도 등수가 '미발표'로 남았다).
     //
     // CMP의 Lifecycle은 뷰 컨트롤러의 viewWillAppear를 따르므로 탭이 다시 보이는 순간
     // RESUMED가 온다. Android도 같은 신호를 쓴다.

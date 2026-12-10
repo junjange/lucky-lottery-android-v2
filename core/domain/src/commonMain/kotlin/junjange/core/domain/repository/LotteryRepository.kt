@@ -2,12 +2,9 @@ package junjange.core.domain.repository
 
 import junjange.core.domain.model.LotteryGetContent
 import junjange.core.domain.model.LotteryNumbers
-import junjange.core.domain.model.LotteryRandomNumbers
 
 interface LotteryRepository {
     suspend fun getLotteryRound(): Result<Int>
-
-    suspend fun getLotteryRandom(): Result<LotteryRandomNumbers>
 
     suspend fun getLottoNumber(drwNo: Int): Result<LotteryNumbers>
 
