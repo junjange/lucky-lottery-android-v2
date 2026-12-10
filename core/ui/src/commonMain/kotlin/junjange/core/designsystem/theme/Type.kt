@@ -53,7 +53,8 @@ fun lottoTypography(fontFamily: FontFamily): Typography =
         headlineMedium = scaleStyle(fontFamily, 22, 30, FontWeight.Bold, -0.02f),
         headlineSmall = scaleStyle(fontFamily, 20, 28, FontWeight.Bold, -0.02f),
         // title — 카드·섹션 제목
-        titleLarge = scaleStyle(fontFamily, 18, 26, FontWeight.SemiBold, -0.02f),
+        // 카드·시트·알림 창·결과 화면의 제목. 본문(17)보다 한 단 크고 굵게 둔다.
+        titleLarge = scaleStyle(fontFamily, 20, 28, FontWeight.Bold, -0.02f),
         titleMedium = scaleStyle(fontFamily, 16, 24, FontWeight.SemiBold, -0.015f),
         titleSmall = scaleStyle(fontFamily, 15, 22, FontWeight.SemiBold, -0.01f),
         // body — 본문
