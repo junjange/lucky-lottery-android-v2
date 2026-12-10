@@ -26,8 +26,10 @@
     <string name="lotto_entry_remove_game">%1$s게임 지우기</string>
     <string name="lotto_entry_guide">번호 6개를 골라 ‘번호 추가’를 눌러 주세요. ‘자동’은 빈 자리를 채워요</string>
 
-    <string name="pension_entry_group_label">조</string>
-    <string name="pension_entry_guide">조와 번호 6자리를 골라 ‘번호 추가’를 눌러 주세요. ‘자동’은 빈 자리를 채워요</string>
+    <string name="pension_my_number">내 번호</string>
+    <string name="pension_reset">지우기</string>
+    <string name="pension_auto">자동으로 뽑기</string>
+    <string name="pension_dial_hint">위아래로 굴려요</string>
 
     <string name="winning_numbers_title">당첨번호</string>
     <string name="bonus_numbers_title">보너스</string>

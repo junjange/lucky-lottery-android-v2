@@ -68,7 +68,8 @@ private val CtaHeight = 56.dp
  * 보조 동작을 왼쪽에 옅게, 주 동작을 오른쪽에 채워 두는 하단 두 버튼 배치를 따른다.
  *
  * @param addLabel 하단 담기 버튼 문구.
- * @param autoLabel 하단 왼쪽 자동 버튼 문구. 다 고른 뒤에는 '다시 뽑기'가 된다.
+ * @param autoLabel 하단 왼쪽 자동 버튼 문구. 다 고른 뒤에는 '다시 뽑기'가 된다. null이면 자동 버튼 없이
+ *   '번호 추가' 하나만 둔다(연금복권은 '자동으로 뽑기'가 화면 안 "내 번호" 줄에 있다).
  * @param confirmLabel 상단 오른쪽 저장 버튼 문구.
  * @param hasUnsaved 아직 저장하지 않은 번호가 있는지. 있으면 닫기·뒤로 가기에서 먼저 되묻는다.
  */
@@ -78,7 +79,7 @@ internal fun NumberEntryScaffold(
     title: String,
     addLabel: String,
     addEnabled: Boolean,
-    autoLabel: String,
+    autoLabel: String?,
     autoEnabled: Boolean,
     confirmLabel: String,
     confirmEnabled: Boolean,
@@ -144,14 +145,16 @@ internal fun NumberEntryScaffold(
                                 ),
                         horizontalArrangement = Arrangement.spacedBy(LottoSpacing.sm),
                     ) {
-                        LottoButton(
-                            modifier = Modifier.weight(1f).height(CtaHeight),
-                            onClick = onAuto,
-                            enabled = autoEnabled,
-                            shape = LottoShapeTokens.button,
-                            colors = lottoWeakButtonColors(),
-                        ) {
-                            Text(text = autoLabel, style = MaterialTheme.typography.titleMedium)
+                        if (autoLabel != null) {
+                            LottoButton(
+                                modifier = Modifier.weight(1f).height(CtaHeight),
+                                onClick = onAuto,
+                                enabled = autoEnabled,
+                                shape = LottoShapeTokens.button,
+                                colors = lottoWeakButtonColors(),
+                            ) {
+                                Text(text = autoLabel, style = MaterialTheme.typography.titleMedium)
+                            }
                         }
                         LottoButton(
                             modifier = Modifier.weight(1f).height(CtaHeight),
