@@ -130,11 +130,41 @@ android {
         }
     }
 
+    // 릴리스 업로드 키(compose-multiplatform-template docs/RELEASE.md 1장과 같은 방식).
+    // 키와 비밀번호는 레포 밖에 둔다. 이 레포에는 이름(release.signing.name)만 있고, 값 네 개는
+    // ~/.gradle/gradle.properties의 <이름>.upload.storeFile(절대 경로)/storePassword/keyAlias/keyPassword에서 읽는다.
+    // 넷 중 하나라도 없으면 서명하지 않은 채 빌드하고 경고를 남긴다(Play는 받지 않는다).
+    val signingName = (findProperty("release.signing.name") as String?)?.takeIf { it.isNotBlank() }
+    val upload =
+        signingName?.let { name ->
+            listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+                .associateWith { findProperty("$name.upload.$it") as String? }
+        }
+    val missing = upload?.filterValues { it == null }?.keys.orEmpty()
+    if (missing.isNotEmpty()) {
+        logger.warn(
+            "Release signing: missing ${missing.map { "$signingName.upload.$it" }}" +
+                " in ~/.gradle/gradle.properties, the release build stays unsigned",
+        )
+    }
+    val uploadSigning =
+        if (upload != null && missing.isEmpty()) {
+            signingConfigs.create("upload") {
+                storeFile = file(upload.getValue("storeFile")!!)
+                storePassword = upload["storePassword"]
+                keyAlias = upload["keyAlias"]
+                keyPassword = upload["keyPassword"]
+            }
+        } else {
+            null
+        }
+
     buildTypes {
         debug {
             resValue("string", "AD_MOB_APP_ID", "ca-app-pub-3940256099942544~3347511713")
         }
         release {
+            signingConfig = uploadSigning
             resValue("string", "AD_MOB_APP_ID", adMobAppId)
             // R8 축소/난독화(템플릿 docs/SECURITY.md 1장). 규칙은 proguard-rules.pro.
             // mapping.txt는 출시마다 Play Console(앱 번들 탐색기)에 올려 크래시 기록을 읽는다.
