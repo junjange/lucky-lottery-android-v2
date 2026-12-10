@@ -1,5 +1,8 @@
 package junjange.feature.mynumber
 
+import junjange.core.domain.rule.LottoRules
+import junjange.core.domain.rule.PensionRules
+
 /**
  * 복권 용지 사진에서 읽은 글자(한 줄에 한 덩어리)에서 번호 줄만 골라낸다.
  *
@@ -18,9 +21,7 @@ object LotteryTicketText {
             val valid =
                 numbers.size == LOTTO_SIZE &&
                     numbers.all { it.length <= 2 } &&
-                    numbers.map { it.toInt() }.let { values ->
-                        values.all { it in 1..45 } && values.distinct().size == LOTTO_SIZE
-                    }
+                    LottoRules.isValidGame(numbers.map { it.toInt() })
             if (valid) numbers.map { it.toInt() } else null
         }
 
@@ -38,7 +39,7 @@ object LotteryTicketText {
                 looksLikePension &&
                     digits.length == PENSION_SIZE &&
                     digits.all { it.isDigit() } &&
-                    digits.first().digitToInt() in 1..5
+                    digits.first().digitToInt() in PensionRules.Groups
             if (valid) digits.map { it.digitToInt() } else null
         }
 

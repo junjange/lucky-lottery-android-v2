@@ -52,6 +52,7 @@ import junjange.core.designsystem.theme.LottoSpacing
 import junjange.core.designsystem.theme.keepWords
 import junjange.core.designsystem.theme.toLotteryColor
 import junjange.core.domain.model.LottoType
+import junjange.core.domain.rule.LottoRules
 import junjange.core.ui.resources.Res
 import junjange.core.ui.resources.add_number
 import junjange.core.ui.resources.enter_lotto_numbers
@@ -60,12 +61,6 @@ import junjange.core.ui.resources.lotto_entry_max_games
 import junjange.core.ui.resources.lotto_entry_remove_game
 import junjange.core.ui.resources.save_title
 import org.jetbrains.compose.resources.stringResource
-
-/** 로또 번호의 최댓값(1~45). */
-private const val LOTTO_MAX_NUMBER = 45
-
-/** 한 게임에 담기는 번호 개수. */
-private const val NUMBERS_PER_GAME = 6
 
 /**
  * 담을 수 있는 게임 수.
@@ -130,7 +125,7 @@ fun LottoNumberEntry(
     val haptics = LocalHapticFeedback.current
 
     val filledCount = picks.count { it != null }
-    val isPickingComplete = filledCount == NUMBERS_PER_GAME
+    val isPickingComplete = filledCount == LottoRules.NUMBERS_PER_GAME
     val completeGameCount = games.size + if (isPickingComplete) 1 else 0
     // 이미 담은 게임이 상한이면 새 게임을 고를 수 없다. 지금 고르는 게임은 세지 않는다. 예전에는 마지막 게임을
     // 다 고르는 순간 잠겨 그 게임을 고칠 수 없었다.
@@ -143,12 +138,10 @@ fun LottoNumberEntry(
 
     // 새 번호 6개를 작은 수부터 채운다. 골라 둔 번호도 새 번호로 바뀐다.
     fun pickAuto() {
-        (1..LOTTO_MAX_NUMBER)
-            .shuffled()
-            .take(NUMBERS_PER_GAME)
-            .sorted()
+        LottoRules
+            .randomGame()
             .forEachIndexed { i, n -> picks[i] = n }
-        activeIndex = NUMBERS_PER_GAME - 1
+        activeIndex = LottoRules.NUMBERS_PER_GAME - 1
         haptics.performHapticFeedback(HapticFeedbackType.VirtualKey)
     }
 
@@ -162,7 +155,7 @@ fun LottoNumberEntry(
         }
         if (number in picks) return
         picks[activeIndex] = number
-        activeIndex = minOf(activeIndex + 1, NUMBERS_PER_GAME - 1)
+        activeIndex = minOf(activeIndex + 1, LottoRules.NUMBERS_PER_GAME - 1)
     }
 
     fun currentGame(): List<Int> = picks.filterNotNull().sorted()
@@ -400,7 +393,7 @@ private fun NumberGrid(
         verticalArrangement = Arrangement.spacedBy(GridRowGap),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        for (row in (1..LOTTO_MAX_NUMBER).chunked(GRID_COLUMNS)) {
+        for (row in LottoRules.Numbers.chunked(GRID_COLUMNS)) {
             Row(horizontalArrangement = Arrangement.spacedBy(GridGap)) {
                 row.forEach { number ->
                     Box(modifier = Modifier.width(GridCellWidth), contentAlignment = Alignment.Center) {

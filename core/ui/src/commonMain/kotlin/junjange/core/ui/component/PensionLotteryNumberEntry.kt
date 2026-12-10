@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import junjange.core.designsystem.theme.LottoSpacing
 import junjange.core.designsystem.theme.lotteryColors
 import junjange.core.domain.model.LottoType
+import junjange.core.domain.rule.PensionRules
 import junjange.core.ui.resources.Res
 import junjange.core.ui.resources.add_number
 import junjange.core.ui.resources.enter_pension_lottery_number
@@ -53,12 +54,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import kotlin.random.Random
-
-/** 조를 뺀 번호 자리 수. */
-private const val DIGITS_PER_GAME = 6
-
-/** 조는 1조부터 5조까지만 발행된다. */
-private const val GROUP_COUNT = 5
 
 /**
  * 담은 게임 줄의 볼 크기.
@@ -77,7 +72,7 @@ private val PreviewRingWidth = 2.dp
 
 /** 다이얼 사이 간격. 360dp 기준 폭: 46×6 + 8×5 = 316dp, 선택 창까지 324dp(화면 안쪽 320 + 좌우 여백으로 2씩). */
 private val DialGap = 8.dp
-private val DialsWidth = DialWidth * DIGITS_PER_GAME + DialGap * (DIGITS_PER_GAME - 1)
+private val DialsWidth = DialWidth * PensionRules.DIGITS_PER_GAME + DialGap * (PensionRules.DIGITS_PER_GAME - 1)
 
 /** 6칸을 가로지르는 선택 창이 다이얼 바깥으로 나오는 폭. */
 private val SelectionWindowOverhang = 4.dp
@@ -90,7 +85,7 @@ private const val BAND_CYCLE_MS = 90L
 private const val BAND_STOP_MS = 420L
 private const val DIAL_FIRST_STOP_MS = BAND_STOP_MS + 140
 private const val DIAL_STOP_GAP_MS = 140L
-private const val AUTO_TOTAL_MS = DIAL_FIRST_STOP_MS + DIAL_STOP_GAP_MS * (DIGITS_PER_GAME - 1)
+private const val AUTO_TOTAL_MS = DIAL_FIRST_STOP_MS + DIAL_STOP_GAP_MS * (PensionRules.DIGITS_PER_GAME - 1)
 
 /** 조 칩 색이 바뀌는 시간. */
 private const val CHIP_TRANSITION_MS = 180
@@ -141,8 +136,8 @@ fun PensionLotteryNumberEntry(
     fun pickAuto() {
         if (inputLocked) return
         tapFeedback(false)
-        val pickedGroup = Random.nextInt(1, GROUP_COUNT + 1)
-        val pickedDigits = List(DIGITS_PER_GAME) { Random.nextInt(0, 10) }
+        val pickedGroup = PensionRules.randomGroup()
+        val pickedDigits = PensionRules.randomDigits()
         val key = Random.nextLong()
         isRolling = true
         digits.indices.forEach { digits[it] = null }
@@ -154,7 +149,7 @@ fun PensionLotteryNumberEntry(
                 launch {
                     while (true) {
                         delay(BAND_CYCLE_MS)
-                        group = (group ?: 0) % GROUP_COUNT + 1
+                        group = (group ?: 0) % PensionRules.Groups.last + 1
                     }
                 }
             delay(BAND_STOP_MS)
@@ -257,7 +252,7 @@ fun PensionLotteryNumberEntry(
                     modifier = Modifier.padding(horizontal = SelectionWindowOverhang),
                     horizontalArrangement = Arrangement.spacedBy(DialGap),
                 ) {
-                    repeat(DIGITS_PER_GAME) { i ->
+                    repeat(PensionRules.DIGITS_PER_GAME) { i ->
                         PensionDial(
                             index = i,
                             value = digits[i],
@@ -365,7 +360,7 @@ private fun BandChips(
         modifier = Modifier.fillMaxWidth().selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(LottoSpacing.sm),
     ) {
-        for (band in 1..GROUP_COUNT) {
+        for (band in PensionRules.Groups) {
             val checked = band == value
             val container by animateColorAsState(
                 if (checked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.surfaceContainer,
