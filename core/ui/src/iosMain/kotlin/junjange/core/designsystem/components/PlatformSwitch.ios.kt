@@ -18,6 +18,7 @@ import platform.UIKit.UIColor
 import platform.UIKit.UIControlEventValueChanged
 import platform.UIKit.UIDevice
 import platform.UIKit.UISwitch
+import platform.UIKit.accessibilityLabel
 
 /**
  * UISwitch. 템플릿 `PlatformControls.ios.kt`를 옮겼다. 다른 점은 제어형이라는 것:
@@ -29,18 +30,21 @@ import platform.UIKit.UISwitch
 actual fun PlatformSwitch(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    label: String,
     modifier: Modifier,
+    containerColor: Color,
 ) {
     val change by rememberUpdatedState(onCheckedChange)
     val current by rememberUpdatedState(checked)
     // UIKit 뷰를 Compose 아래에 두면 그 자리가 뚫려 창 바탕이 보이므로, 놓인 바탕색을 칠한다.
-    val background = MaterialTheme.colorScheme.surface
+    val background = containerColor
     val tint = MaterialTheme.colorScheme.primary
     UIKitView(
         factory = {
             UISwitch().apply {
                 backgroundColor = background.toUIColor()
                 onTintColor = tint.toUIColor()
+                accessibilityLabel = label
                 val switch = this
                 addAction(
                     UIAction.actionWithHandler { _ ->
@@ -55,6 +59,7 @@ actual fun PlatformSwitch(
         modifier = modifier.size(width = SwitchSize.first.dp, height = SwitchSize.second.dp),
         update = { switch ->
             switch.backgroundColor = background.toUIColor()
+            switch.accessibilityLabel = label
             if (switch.on != checked) switch.setOn(checked, animated = true)
         },
         // 스위치의 터치는 스위치가 받는다. 줄도 누를 수 있으면 한 번 눌러 두 번 바뀐다.

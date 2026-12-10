@@ -71,6 +71,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -869,6 +871,16 @@ fun MyLotteryNumber(
 
             SavedNumberRow(
                 rank = lotteryGetNumber.rank,
+                description =
+                    listOf(
+                        lotteryGetNumber.rank.toRankTitle(),
+                        lotteryGetNumber.firstNum,
+                        lotteryGetNumber.secondNum,
+                        lotteryGetNumber.thirdNum,
+                        lotteryGetNumber.fourthNum,
+                        lotteryGetNumber.fifthNum,
+                        lotteryGetNumber.sixthNum,
+                    ).joinToString(", "),
                 isDeleteMode = isDeleteMode,
                 checked = deleteLottery.contains(userRoundId),
                 onCheckedChange = { checkedLottery(userRoundId) },
@@ -1026,6 +1038,16 @@ fun MyPensionLotteryNumber(
 
             SavedNumberRow(
                 rank = pensionLotteryNumber.rank,
+                description =
+                    pensionLotteryNumber.rank.toRankTitle() + ", " + pensionLotteryNumber.group + "조, " +
+                        listOf(
+                            pensionLotteryNumber.firstNum,
+                            pensionLotteryNumber.secondNum,
+                            pensionLotteryNumber.thirdNum,
+                            pensionLotteryNumber.fourthNum,
+                            pensionLotteryNumber.fifthNum,
+                            pensionLotteryNumber.sixthNum,
+                        ).joinToString(" "),
                 isDeleteMode = isDeleteMode,
                 checked = deletePensionLottery.contains(userRounds),
                 onCheckedChange = { checkedPensionLottery(userRounds) },
@@ -1100,15 +1122,18 @@ private fun SavedNumberList(
 @Composable
 private fun SavedNumberRow(
     rank: String?,
+    description: String,
     isDeleteMode: Boolean,
     checked: Boolean,
     onCheckedChange: () -> Unit,
     balls: @Composable RowScope.() -> Unit,
 ) {
     // 고른 줄의 배경이 둥근 모서리를 넘지 않게 자른다.
+    // 화면 낭독기가 줄 하나를 "4등, 6, 12, 16, 20, 27, 39"처럼 한 번에 읽게 한다.
+    // 예전에는 볼 하나하나를 따로 읽다가 마지막 번호가 빠지기도 했다.
     Surface(
         modifier =
-            Modifier.fillMaxWidth().clip(LottoShapes.small).then(
+            Modifier.fillMaxWidth().clip(LottoShapes.small).clearAndSetSemantics { contentDescription = description }.then(
                 if (isDeleteMode) {
                     Modifier.toggleable(
                         // 누르면 바로 고른 표시가 바뀌므로 따로 누름 효과를 두지 않는다(템플릿 DESIGN.md 3장).

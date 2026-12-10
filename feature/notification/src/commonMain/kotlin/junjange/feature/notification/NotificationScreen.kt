@@ -97,6 +97,14 @@ private fun NotificationToggleItem(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
-        trailingContent = { PlatformSwitch(checked = isOn, onCheckedChange = onToggle) },
+        // 설정의 흰 카드 위에 놓인다. iOS 스위치는 놓인 면의 색을 직접 칠한다.
+        trailingContent = {
+            PlatformSwitch(
+                checked = isOn,
+                onCheckedChange = onToggle,
+                label = title,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            )
+        },
     )
 }

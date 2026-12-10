@@ -18,7 +18,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import junjange.core.ui.resources.Res
+import junjange.core.ui.resources.a11y_selected
+import org.jetbrains.compose.resources.stringResource
 
 /** 바탕 안쪽 여백. 고른 칸이 바탕 위에 떠 보이게 한다. */
 private val TrackPadding = 3.dp
@@ -45,6 +50,7 @@ fun LottoSegmentedControl(
     modifier: Modifier = Modifier,
     isEnabled: (Int) -> Boolean = { true },
 ) {
+    val selectedLabel = stringResource(Res.string.a11y_selected)
     Row(
         modifier =
             modifier
@@ -66,6 +72,8 @@ fun LottoSegmentedControl(
                         .clip(SegmentShape)
                         .background(if (selected) MaterialTheme.colorScheme.surfaceBright else Color.Transparent)
                         // 누르면 바로 고른 칸이 옮겨 가므로 따로 누름 효과를 두지 않는다(템플릿 DESIGN.md 3장).
+                        // iOS 화면 낭독기는 selectable의 선택 상태를 읽지 않아 고른 칸을 글로도 알린다.
+                        .semantics { if (selected) stateDescription = selectedLabel }
                         .selectable(
                             selected = selected,
                             enabled = enabled,
