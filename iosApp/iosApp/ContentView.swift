@@ -28,7 +28,7 @@ struct ContentView: View {
     var body: some View {
         tabShell
             .tint(Color.brandPrimary)
-            // 아래에서 올라와 X로 닫는 화면. 시스템 내비게이션 바(제목, X, 생성)를 쓴다.
+            // 아래에서 올라와 X로 닫는 화면. 시스템 내비게이션 바(제목, X, 저장)를 쓴다.
             .fullScreenCover(item: $entry) { request in
                 NumberEntryCover(request: request, onDone: { entry = nil })
             }

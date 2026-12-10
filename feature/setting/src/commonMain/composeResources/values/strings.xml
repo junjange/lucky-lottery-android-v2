@@ -12,7 +12,7 @@
     <string name="setting_section_developer">개발용</string>
     <string name="dummy_data_insert">더미 데이터 넣기</string>
     <string name="dummy_data_confirm_title">더미 데이터를 넣을까요?</string>
-    <string name="dummy_data_confirm_message">지금 저장된 내 번호는 모두 지워지고 예시 번호로 바뀌어요.</string>
+    <string name="dummy_data_confirm_message">지금 저장된 내 번호는 모두 지워지고 예시 번호로 바뀌어요</string>
     <string name="dummy_data_confirm">넣기</string>
     <string name="dummy_data_cancel">취소</string>
     <string name="dummy_data_inserted">더미 데이터를 넣었어요</string>

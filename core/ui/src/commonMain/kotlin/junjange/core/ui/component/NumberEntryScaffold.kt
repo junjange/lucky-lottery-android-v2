@@ -57,7 +57,7 @@ private val CtaHeight = 56.dp
  * 화면을 내려야 저장할 수 있었다.
  *
  * 동작을 두 곳으로 나눈다. 하단 고정 버튼은 고른 번호를 목록에 **담는** 반복 동작이고,
- * 상단 오른쪽은 담은 것을 모두 **생성**하고 화면을 닫는 마지막 동작이다.
+ * 상단 오른쪽은 담은 것을 모두 **저장**하고 화면을 닫는 마지막 동작이다. 예전 이름 '생성'은 하단 '번호 추가'와 헷갈렸다.
  * 예전에는 담기 버튼이 본문 흐름 안에 있어서 여섯 개를 채우는 순간 나타나며 아래 격자를
  * 밀어냈는데, 두 버튼을 다 화면 고정 자리로 빼면 무엇을 고르든 레이아웃이 움직이지 않는다.
  *
@@ -69,7 +69,7 @@ private val CtaHeight = 56.dp
  *
  * @param addLabel 하단 담기 버튼 문구.
  * @param autoLabel 하단 왼쪽 자동 버튼 문구. 다 고른 뒤에는 '다시 뽑기'가 된다.
- * @param confirmLabel 상단 오른쪽 생성 버튼 문구.
+ * @param confirmLabel 상단 오른쪽 저장 버튼 문구.
  * @param hasUnsaved 아직 저장하지 않은 번호가 있는지. 있으면 닫기·뒤로 가기에서 먼저 되묻는다.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
@@ -91,7 +91,7 @@ internal fun NumberEntryScaffold(
 ) {
     var isDiscardDialogShowing by remember { mutableStateOf(false) }
 
-    // 담은 것이 있는데 그냥 닫으면 아무 말 없이 사라진다. 저장은 '생성'을 눌러야 일어나므로
+    // 담은 것이 있는데 그냥 닫으면 아무 말 없이 사라진다. 저장은 '저장'을 눌러야 일어나므로
     // 닫기와 저장의 결과가 정반대인데, 그 차이를 알려주지 않으면 실수를 되돌릴 방법이 없다.
     fun requestClose() {
         if (hasUnsaved) isDiscardDialogShowing = true else onClose()
@@ -121,7 +121,7 @@ internal fun NumberEntryScaffold(
         )
     }
 
-    // 상단 바는 OS 것이다(iOS 시스템 내비게이션 바, Android Material 3). 닫기는 왼쪽, 생성은 오른쪽.
+    // 상단 바는 OS 것이다(iOS 시스템 내비게이션 바, Android Material 3). 닫기는 왼쪽, 저장은 오른쪽.
     TopBarScaffold(
         title = title,
         nav = TopBarNav.Close,

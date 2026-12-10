@@ -39,12 +39,12 @@ import junjange.core.ui.resources.Res
 import junjange.core.ui.resources.add_number
 import junjange.core.ui.resources.auto_pick
 import junjange.core.ui.resources.auto_repick
-import junjange.core.ui.resources.create_title
 import junjange.core.ui.resources.enter_lotto_numbers
 import junjange.core.ui.resources.lotto_entry_games_count
 import junjange.core.ui.resources.lotto_entry_guide
 import junjange.core.ui.resources.lotto_entry_max_games
 import junjange.core.ui.resources.lotto_entry_remove_game
+import junjange.core.ui.resources.save_title
 import org.jetbrains.compose.resources.stringResource
 
 /** 한 게임에 담기는 번호 개수. */
@@ -136,7 +136,7 @@ fun LottoNumberEntry(
         autoLabel = stringResource(if (isPickingComplete) Res.string.auto_repick else Res.string.auto_pick),
         // 다 찼는데 자동으로 채운 자리가 없으면(모두 직접 고름) 다시 뽑을 것이 없다.
         autoEnabled = !isFull && (!isPickingComplete || autoSlots.any { it }),
-        confirmLabel = stringResource(Res.string.create_title),
+        confirmLabel = stringResource(Res.string.save_title),
         confirmEnabled = completeGameCount > 0,
         // 담아 둔 게임뿐 아니라 고르는 중인 번호도 저장 전이므로 함께 센다.
         hasUnsaved = games.isNotEmpty() || filledCount > 0,
@@ -149,7 +149,7 @@ fun LottoNumberEntry(
             autoPickLotto(picks, autoSlots)
             tapFeedback(true)
         },
-        // 담기를 누르지 않고 바로 생성해도 지금 고른 게임을 함께 저장한다.
+        // 담기를 누르지 않고 바로 저장해도 지금 고른 게임을 함께 저장한다.
         onConfirm = {
             val result = games + if (isPickingComplete) listOf(currentGame()) else emptyList()
             onSubmit(result.map { numbers -> numbers.map { it.toString() } })

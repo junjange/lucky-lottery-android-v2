@@ -135,7 +135,7 @@ fun myNumberViewController(
     }
 
 /**
- * 번호 담기 화면. 상단 바는 Swift의 시스템 내비게이션 바다([topBar]가 제목과 '생성' 버튼을 받는다).
+ * 번호 담기 화면. 상단 바는 Swift의 시스템 내비게이션 바다([topBar]가 제목과 '저장' 버튼을 받는다).
  */
 fun numberEntryViewController(
     lottoType: String,

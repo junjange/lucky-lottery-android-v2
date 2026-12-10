@@ -22,7 +22,7 @@
 
     <!-- 인자는 %1$d처럼 번호를 붙인다. Compose 리소스는 위치 인자만 치환해서 맨 %d는 글자 그대로 나온다. -->
     <string name="dialog_delete_title">번호 %1$d개를 삭제할까요?</string>
-    <string name="dialog_delete_message">삭제한 번호는 되돌릴 수 없어요.</string>
+    <string name="dialog_delete_message">삭제한 번호는 되돌릴 수 없어요</string>
     <string name="dialog_delete_confirm">삭제하기</string>
     <string name="delete_cancel">취소</string>
     <string name="delete_close">선택 취소</string>
