@@ -35,9 +35,9 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -1137,10 +1137,7 @@ private fun SavedNumberRow(
                 if (isDeleteMode) {
                     // 행이 토글을 맡으므로 체크박스는 상태만 보여준다. 둘 다 누를 수 있으면
                     // 체크박스 위에서만 누름이 따로 잡히고 접근성 노드도 두 개가 된다.
-                    Checkbox(
-                        checked = checked,
-                        onCheckedChange = null,
-                    )
+                    CircleCheck(checked = checked)
                 } else {
                     RankBadge(rank = rank)
                 }
@@ -1150,32 +1147,41 @@ private fun SavedNumberRow(
     }
 }
 
-/** 당첨으로 볼 등수 코드. 이 목록에 없으면 낙첨이거나 아직 추첨 전이다. */
-private val WinningRanks =
-    setOf("FIRST", "SECOND", "THIRD", "FOURTH", "FIFTH", "SIXTH", "SEVENTH", "BONUS")
+/** 크게 당첨된 등수. 진한 배지로 올린다. 연금복권 보너스는 월 100만원씩 10년이라 여기에 든다. */
+private val TopRanks = setOf("FIRST", "SECOND", "THIRD", "BONUS")
+
+/** 그 밖의 당첨 등수. 옅은 배지로 둔다. */
+private val MinorRanks = setOf("FOURTH", "FIFTH", "SIXTH", "SEVENTH")
+
+/** 옅은 배지 바탕의 브랜드 색 진하기. */
+private const val WEAK_BADGE_ALPHA = 0.12f
 
 /**
- * 등수 배지. 당첨된 건만 브랜드 색으로 올리고 나머지는 뉴트럴로 눕힌다.
+ * 등수 배지. 1~3등(과 연금 보너스)은 진하게, 나머지 당첨은 옅게, 낙첨과 미발표는 회색으로 둔다.
  *
+ * 예전에는 당첨이면 모두 같은 진한 초록이라 1등과 4등이 똑같아 보였다.
  * 'NONE만 아니면 당첨'으로 두면 추첨 전(미발표)까지 당첨으로 칠해진다. 등수 코드를 직접 확인한다.
  */
 @Composable
 private fun RankBadge(rank: String?) {
-    val isWinning = rank in WinningRanks
+    val (container, content) =
+        when (rank) {
+            in TopRanks -> {
+                MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
+            }
+
+            in MinorRanks -> {
+                MaterialTheme.colorScheme.primary.copy(alpha = WEAK_BADGE_ALPHA) to MaterialTheme.colorScheme.primary
+            }
+
+            else -> {
+                MaterialTheme.colorScheme.surfaceContainer to MaterialTheme.colorScheme.onSurfaceVariant
+            }
+        }
     Surface(
         shape = LottoShapes.small,
-        color =
-            if (isWinning) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.surfaceContainer
-            },
-        contentColor =
-            if (isWinning) {
-                MaterialTheme.colorScheme.onPrimary
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
+        color = container,
+        contentColor = content,
     ) {
         Text(
             modifier =
@@ -1192,12 +1198,40 @@ private fun RankBadge(rank: String?) {
     }
 }
 
+/** 동그라미 체크 크기. */
+private val CircleCheckSize = 24.dp
+
+/**
+ * 지울 번호 고르기 표시. 고르면 초록 동그라미에 흰 체크, 아니면 회색 동그라미에 흰 체크.
+ * 행 전체가 누름을 받으므로 이것은 상태만 보여준다. 예전에는 Material 사각 체크박스였다.
+ */
+@Composable
+private fun CircleCheck(checked: Boolean) {
+    Box(
+        modifier =
+            Modifier
+                .size(CircleCheckSize)
+                .background(
+                    if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
+                    CircleShape,
+                ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.Check,
+            contentDescription = null,
+            tint = Color.White,
+            modifier = Modifier.size(16.dp),
+        )
+    }
+}
+
 /**
  * 등수 배지 자리 폭.
  *
  * "미발표"가 가장 긴 값이다. labelMedium은 13sp라 한글 세 글자가 약 39dp, 배지 좌우 여백 6dp씩을 더하면
  * 51dp로 이 52dp 안에 들어간다. 예전에는 12sp로 계산하고 여백을 8dp씩 둬서 실제로는 55dp가 필요했고
- * "미발…"로 잘렸다. 삭제 모드에 들어가는 체크박스(48dp)도 이 안에 들어간다.
+ * "미발…"로 잘렸다. 삭제 모드의 동그라미 체크(24dp)도 이 안에 들어간다.
  * 폭을 56dp로 되돌리지 않은 것은 그만큼 오른쪽 볼 사이 간격이 줄기 때문이다(360dp 화면 기준).
  */
 private val RankSlotWidth = 52.dp
