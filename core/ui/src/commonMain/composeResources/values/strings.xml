@@ -21,15 +21,17 @@
     <string name="group_title">조</string>
     <string name="pension_bonus_group_all">각</string>
     <string name="add_number">번호 추가</string>
+    <string name="auto_pick">자동</string>
+    <string name="auto_repick">다시 뽑기</string>
 
     <!-- 인자는 %1$d처럼 번호를 붙인다. Compose 리소스는 위치 인자만 치환해서 맨 %d는 글자 그대로 나온다. -->
     <string name="lotto_entry_games_count">담은 게임 %1$d개</string>
     <string name="lotto_entry_max_games">더 담을 수 없어요</string>
     <string name="lotto_entry_remove_game">%1$s게임 지우기</string>
-    <string name="lotto_entry_guide">번호 6개를 고른 뒤 아래 ‘번호 추가’를 누르고 저장해 주세요</string>
+    <string name="lotto_entry_guide">번호 6개를 고른 뒤 아래 ‘번호 추가’를 누르고 저장해 주세요. ‘자동’은 남은 자리를 채워 드려요</string>
 
     <string name="pension_entry_group_label">조</string>
-    <string name="pension_entry_guide">조와 번호 6자리를 고른 뒤 아래 ‘번호 추가’를 누르고 저장해 주세요</string>
+    <string name="pension_entry_guide">조와 번호 6자리를 고른 뒤 아래 ‘번호 추가’를 누르고 저장해 주세요. ‘자동’은 남은 자리를 채워 드려요</string>
 
     <string name="winning_numbers_title">당첨번호</string>
     <string name="bonus_numbers_title">보너스</string>

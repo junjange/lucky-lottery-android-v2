@@ -28,6 +28,8 @@ import junjange.core.designsystem.theme.lotteryColors
 import junjange.core.domain.model.LottoType
 import junjange.core.ui.resources.Res
 import junjange.core.ui.resources.add_number
+import junjange.core.ui.resources.auto_pick
+import junjange.core.ui.resources.auto_repick
 import junjange.core.ui.resources.create_title
 import junjange.core.ui.resources.enter_pension_lottery_number
 import junjange.core.ui.resources.lotto_entry_games_count
@@ -92,6 +94,10 @@ fun PensionLotteryNumberEntry(
     var group by remember { mutableStateOf<Int?>(null) }
     val digits = remember { mutableStateListOf<Int?>(null, null, null, null, null, null) }
 
+    // 조와 자리마다 '자동'이 채운 것인지. '다시 뽑기'는 이것만 다시 뽑는다.
+    var groupAuto by remember { mutableStateOf(false) }
+    val autoDigits = remember { mutableStateListOf(false, false, false, false, false, false) }
+
     // 다음 숫자가 들어갈 자리.
     var activeIndex by remember { mutableIntStateOf(0) }
 
@@ -106,7 +112,9 @@ fun PensionLotteryNumberEntry(
 
     fun resetPicking() {
         group = null
+        groupAuto = false
         digits.indices.forEach { digits[it] = null }
+        autoDigits.indices.forEach { autoDigits[it] = false }
         activeIndex = 0
     }
 
@@ -114,6 +122,8 @@ fun PensionLotteryNumberEntry(
         title = stringResource(Res.string.enter_pension_lottery_number),
         addLabel = stringResource(Res.string.add_number),
         addEnabled = isPickingComplete && !isFull,
+        autoLabel = stringResource(if (isPickingComplete) Res.string.auto_repick else Res.string.auto_pick),
+        autoEnabled = !isFull && (!isPickingComplete || groupAuto || autoDigits.any { it }),
         confirmLabel = stringResource(Res.string.create_title),
         confirmEnabled = completeGameCount > 0,
         // 담아 둔 게임뿐 아니라 고르는 중인 조·자리도 저장 전이므로 함께 센다.
@@ -122,6 +132,12 @@ fun PensionLotteryNumberEntry(
         onAdd = {
             games.add(currentGame())
             resetPicking()
+        },
+        onAuto = {
+            val (newGroup, isGroupAuto) = autoPickPension(group, groupAuto, digits, autoDigits)
+            group = newGroup
+            groupAuto = isGroupAuto
+            tapFeedback(true)
         },
         // 담기를 누르지 않고 바로 생성해도 지금 고른 게임을 함께 저장한다.
         onConfirm = {
@@ -176,6 +192,7 @@ fun PensionLotteryNumberEntry(
                     selected = group == value,
                     onClick = {
                         group = value
+                        groupAuto = false
                         tapFeedback(false)
                     },
                     shape = SegmentedButtonDefaults.itemShape(index = index, count = GROUP_COUNT),
@@ -215,6 +232,7 @@ fun PensionLotteryNumberEntry(
             onDigit = { digit ->
                 // 로또의 writeAt과 달리 맞바꾸지 않는다. 같은 숫자가 여러 자리에 올 수 있다.
                 digits[activeIndex] = digit
+                autoDigits[activeIndex] = false
                 activeIndex = digits.indexOfFirst { it == null }.takeIf { it >= 0 } ?: activeIndex
                 tapFeedback(group != null && digits.all { it != null })
             },
