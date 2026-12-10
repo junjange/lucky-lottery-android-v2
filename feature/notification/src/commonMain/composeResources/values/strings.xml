@@ -1,8 +1,8 @@
 <resources>
-    <string name="lotto_notification_title">로또 6/45 알림</string>
-    <string name="lotto_notification_description">매주 토요일 밤 9시 알림을 받을 수 있어요</string>
-    <string name="pension_lotto_notification_title">연금복권 720+ 알림</string>
-    <string name="pension_lotto_notification_description">매주 목요일 밤 8시 알림을 받을 수 있어요</string>
+    <string name="lotto_notification_title">로또 6/45</string>
+    <string name="lotto_notification_description">토요일 밤 9시에 당첨번호를 알려 드려요</string>
+    <string name="pension_lotto_notification_title">연금복권 720+</string>
+    <string name="pension_lotto_notification_description">목요일 밤 8시에 당첨번호를 알려 드려요</string>
 
     <string name="permission_settings_dialog_title">당첨번호 알림을 받아 보세요</string>
     <string name="permission_settings_dialog_message">로또와 연금복권 당첨번호 알림을 받으려면 설정에서 알림을 허용해 주세요</string>

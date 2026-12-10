@@ -2,9 +2,11 @@ package junjange.feature.setting
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -17,6 +19,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,11 +31,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.text.font.FontWeight
 import junjange.core.designsystem.components.LottoToastHost
 import junjange.core.designsystem.components.PressEffect
 import junjange.core.designsystem.components.dialog.LottoTwoButtonDialog
 import junjange.core.designsystem.components.pressable
 import junjange.core.designsystem.components.showToast
+import junjange.core.designsystem.theme.LottoShapeTokens
 import junjange.core.designsystem.theme.LottoSpacing
 import junjange.core.ui.component.LocalTabBarSpace
 import junjange.core.ui.component.LottoLargeTitle
@@ -141,48 +146,49 @@ fun SettingScreen(
                 // 탭 루트라 큰 제목을 쓴다. 목록과 함께 스크롤되어 올라간다.
                 LottoLargeTitle(title = stringResource(Res.string.setting))
 
-                SettingSectionLabel(text = stringResource(Res.string.setting_section_notification))
-                notificationSection()
+                SettingSection(title = stringResource(Res.string.setting_section_notification)) {
+                    notificationSection()
+                }
 
-                SettingSectionLabel(text = stringResource(Res.string.setting_section_info))
-                // 지금 쓰는 앱이 몇 버전인지가 방침보다 먼저 궁금해지는 정보라 위에 둔다.
-                ListItem(
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    headlineContent = { Text(text = stringResource(Res.string.version_info)) },
-                    // 누를 수 없는 항목이라 화살표를 두지 않는다. 값만 오른쪽에 보인다.
-                    trailingContent = {
-                        Text(
-                            text = versionName,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    },
-                )
-                SettingExternalLinkItem(
-                    text = stringResource(Res.string.privacy_policy),
-                    onClick = { viewModel.onClickedPrivacyPolicy() },
-                )
-                // 리뷰도 앱 밖으로 나가는 것이라 '정보'와 같은 묶음에 둔다. 예전에는 '문의'라는
-                // 묶음을 따로 뒀는데, 문의가 아니라 스토어 리뷰인 데다 항목이 하나뿐이라
-                // 라벨 하나를 위해 24dp를 쓰고 있었다.
-                SettingExternalLinkItem(
-                    text = stringResource(Res.string.review_app),
-                    onClick = { viewModel.onClickedReview() },
-                )
+                SettingSection(title = stringResource(Res.string.setting_section_info)) {
+                    // 지금 쓰는 앱이 몇 버전인지가 방침보다 먼저 궁금해지는 정보라 위에 둔다.
+                    ListItem(
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        headlineContent = { Text(text = stringResource(Res.string.version_info)) },
+                        // 누를 수 없는 항목이라 화살표를 두지 않는다. 값만 오른쪽에 보인다.
+                        trailingContent = {
+                            Text(
+                                text = versionName,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        },
+                    )
+                    SettingExternalLinkItem(
+                        text = stringResource(Res.string.privacy_policy),
+                        onClick = { viewModel.onClickedPrivacyPolicy() },
+                    )
+                    // 리뷰도 앱 밖으로 나가는 것이라 '정보'와 같은 묶음에 둔다.
+                    SettingExternalLinkItem(
+                        text = stringResource(Res.string.review_app),
+                        onClick = { viewModel.onClickedReview() },
+                    )
+                }
 
                 // 개발용 도구는 디버그 빌드에서만 보인다(스토어 스크린샷용 예시 데이터).
                 if (showsDeveloperTools) {
-                    SettingSectionLabel(text = stringResource(Res.string.setting_section_developer))
-                    ListItem(
-                        modifier =
-                            Modifier.pressable(
-                                onClick = { isDummyDialogShowing = true },
-                                effect = PressEffect.Highlight,
-                                shape = RectangleShape,
-                            ),
-                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        headlineContent = { Text(text = stringResource(Res.string.dummy_data_insert)) },
-                    )
+                    SettingSection(title = stringResource(Res.string.setting_section_developer)) {
+                        ListItem(
+                            modifier =
+                                Modifier.pressable(
+                                    onClick = { isDummyDialogShowing = true },
+                                    effect = PressEffect.Highlight,
+                                    shape = RectangleShape,
+                                ),
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                            headlineContent = { Text(text = stringResource(Res.string.dummy_data_insert)) },
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(LottoSpacing.xl + LocalTabBarSpace.current))
@@ -193,24 +199,38 @@ fun SettingScreen(
 }
 
 /**
- * 묶음 이름.
+ * 설정 묶음 하나. 굵은 묶음 제목 아래 흰 카드에 줄들을 담는다. 묶음 사이의 회색 틈이 경계가 된다.
  *
- * 좌우 여백은 화면 공통값(20dp)이 아니라 `ListItem`이 쓰는 16dp에 맞춘다. M3 `ListItem`은
- * 안쪽 여백을 열어 주지 않으므로, 라벨을 20dp로 두면 바로 아래 항목 글자와 4dp씩 어긋난다.
- *
- * 색은 브랜드 그린을 쓰지 않는다. 이 앱에서 그린은 '고른 것 / 주요 동작'의 신호로 쓰고 있어
- * 누를 수 없는 라벨까지 초록이면 신호가 흐려진다.
+ * 예전에는 회색 바탕에 줄이 바로 놓이고 묶음 이름이 작은 회색 글씨라, 어디서 묶음이 나뉘는지 잘 보이지 않았다.
+ * 홈·내 번호와 같은 '회색 바탕 + 흰 카드'로 맞춘다. 제목 색은 브랜드 초록을 쓰지 않는다. 이 앱에서 초록은
+ * '고른 것 / 주요 동작'의 신호다.
  */
 @Composable
-private fun SettingSectionLabel(text: String) {
-    Spacer(modifier = Modifier.height(LottoSpacing.base))
-    Text(
-        modifier = Modifier.padding(horizontal = LottoSpacing.base),
-        text = text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    Spacer(modifier = Modifier.height(LottoSpacing.xs))
+private fun SettingSection(
+    title: String,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column {
+        Text(
+            modifier =
+                Modifier.padding(
+                    start = LottoSpacing.screenHorizontal + LottoSpacing.xs,
+                    end = LottoSpacing.screenHorizontal,
+                    top = LottoSpacing.lg,
+                    bottom = LottoSpacing.sm,
+                ),
+            text = title,
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Surface(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = LottoSpacing.screenHorizontal),
+            shape = LottoShapeTokens.card,
+            color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        ) {
+            Column(modifier = Modifier.padding(vertical = LottoSpacing.xs), content = content)
+        }
+    }
 }
 
 /**
@@ -226,7 +246,7 @@ private fun SettingExternalLinkItem(
     onClick: () -> Unit,
 ) {
     ListItem(
-        // 화면 폭을 다 쓰는 줄이라 모서리 없는 면으로 누름을 보인다.
+        // 카드가 둥근 모서리를 잘라 주므로 줄은 모서리 없는 면으로 누름을 보인다.
         modifier = Modifier.pressable(onClick = onClick, effect = PressEffect.Highlight, shape = RectangleShape),
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         headlineContent = { Text(text = text) },
@@ -234,7 +254,7 @@ private fun SettingExternalLinkItem(
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = stringResource(Res.string.setting_opens_externally),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = MaterialTheme.colorScheme.outline,
             )
         },
     )
