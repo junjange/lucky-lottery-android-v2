@@ -21,9 +21,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -87,6 +92,7 @@ internal fun NumberEntryScaffold(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     var isDiscardDialogShowing by remember { mutableStateOf(false) }
+    var isSubmitted by remember { mutableStateOf(false) }
 
     // 담은 것이 있는데 그냥 닫으면 아무 말 없이 사라진다. 저장은 '저장'을 눌러야 일어나므로
     // 닫기와 저장의 결과가 정반대인데, 그 차이를 알려주지 않으면 실수를 되돌릴 방법이 없다.
@@ -123,7 +129,19 @@ internal fun NumberEntryScaffold(
         title = title,
         nav = TopBarNav.Close,
         onNav = { requestClose() },
-        action = TopBarAction(label = confirmLabel, enabled = confirmEnabled, onClick = onConfirm),
+        // 저장은 한 번만 받는다. Android는 화면이 닫히는 애니메이션 동안 입력을 받아, 그 사이 다시 누르면
+        // 같은 번호가 두 번 저장됐다.
+        action =
+            TopBarAction(
+                label = confirmLabel,
+                enabled = confirmEnabled && !isSubmitted,
+                onClick = {
+                    if (!isSubmitted) {
+                        isSubmitted = true
+                        onConfirm()
+                    }
+                },
+            ),
         // 번호를 고르는 화면은 흰 바탕에 옅은 회색 볼·다이얼을 둔다(그냥복권 앱과 같은 결).
         pageColor = MaterialTheme.colorScheme.surfaceContainerLowest,
     ) { top ->
@@ -220,3 +238,13 @@ internal fun rememberNumberTapFeedback(): (Boolean) -> Unit {
         }
     }
 }
+
+/**
+ * 화면이 다시 만들어져도(Android 다크 모드·글꼴 크기 변경, 프로세스 재시작) 남는 상태 목록.
+ * 고르던 번호와 담은 게임이 확인 없이 사라지지 않게 한다. 값은 Int와 그 목록처럼 저장 가능한 것만 담는다.
+ */
+@Composable
+internal fun <T> rememberSaveableStateList(vararg initial: T): SnapshotStateList<T> =
+    rememberSaveable(saver = listSaver(save = { it.toList() }, restore = { it.toMutableStateList() })) {
+        mutableStateListOf(*initial)
+    }

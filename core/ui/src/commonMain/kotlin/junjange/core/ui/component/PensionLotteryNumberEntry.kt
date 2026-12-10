@@ -27,6 +27,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -112,10 +113,10 @@ fun PensionLotteryNumberEntry(
     onSubmit: (List<List<String>>) -> Unit,
 ) {
     // 담기를 마친 게임들. 각 항목은 [조, 여섯 자리] 순서로, 저장 형식과 같게 보관한다.
-    val games = remember { mutableStateListOf<List<Int>>() }
+    val games = rememberSaveableStateList<List<Int>>()
 
-    var group by remember { mutableStateOf<Int?>(null) }
-    val digits = remember { mutableStateListOf<Int?>(null, null, null, null, null, null) }
+    var group by rememberSaveable { mutableStateOf<Int?>(null) }
+    val digits = rememberSaveableStateList<Int?>(null, null, null, null, null, null)
     val rolls = remember { mutableStateListOf<DialRoll?>(null, null, null, null, null, null) }
     var isRolling by remember { mutableStateOf(false) }
 

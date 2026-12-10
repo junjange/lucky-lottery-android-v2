@@ -62,6 +62,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -201,7 +202,8 @@ fun MyNumberScreen(
     var isAllSelected by remember { mutableStateOf(false) }
 
     // 번호를 담는 전체 화면을 띄울 복권 종류. null이면 목록을 보여준다.
-    var entryType by remember { mutableStateOf<LottoType?>(null) }
+    // 화면이 다시 만들어져도 열려 있던 번호 고르기 화면을 그대로 둔다(고르던 번호도 함께 남는다).
+    var entryType by rememberSaveable { mutableStateOf<LottoType?>(null) }
 
     val deleteLottery = remember { mutableStateListOf<UserRoundId>() }
     val deletePensionLottery = remember { mutableStateListOf<UserRoundId>() }

@@ -32,6 +32,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -118,13 +119,13 @@ fun LottoNumberEntry(
     onSubmit: (List<List<String>>) -> Unit,
 ) {
     // 담기를 마친 게임들. 고른 순서가 아니라 오름차순으로 보관해 목록·저장 형태를 맞춘다.
-    val games = remember { mutableStateListOf<List<Int>>() }
+    val games = rememberSaveableStateList<List<Int>>()
 
     // 지금 고르고 있는 게임. 커서로 자리를 고쳐야 하므로 자리 수를 고정하고 빈 자리는 null로 둔다.
-    val picks = remember { mutableStateListOf<Int?>(null, null, null, null, null, null) }
+    val picks = rememberSaveableStateList<Int?>(null, null, null, null, null, null)
 
     // 다음 번호가 들어갈 자리.
-    var activeIndex by remember { mutableIntStateOf(0) }
+    var activeIndex by rememberSaveable { mutableIntStateOf(0) }
 
     val haptics = LocalHapticFeedback.current
 
