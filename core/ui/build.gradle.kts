@@ -61,7 +61,6 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.google.admob.ads)
             implementation(libs.core.ktx)
-            implementation(libs.compose.navigation)
         }
     }
 }

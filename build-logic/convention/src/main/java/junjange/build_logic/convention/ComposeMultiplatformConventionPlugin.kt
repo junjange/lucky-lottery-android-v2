@@ -75,12 +75,10 @@ class ComposeMultiplatformConventionPlugin : Plugin<Project> {
                 sourceSets.androidMain.dependencies {
                     implementation(libs.findLibrary("koin-android").get())
                     implementation(libs.findLibrary("koin-androidx-compose").get())
-                    implementation(libs.findLibrary("koin-compose-viewmodel").get())
                     implementation(libs.findLibrary("lifecycle-viewmodel-compose-multiplatform").get())
                     implementation(libs.findLibrary("activity-compose-versioned").get())
                     implementation(libs.findLibrary("compose-material3").get())
                     implementation(libs.findLibrary("compose-material").get())
-                    implementation(libs.findLibrary("compose-navigation").get())
                     implementation(libs.findLibrary("compose-lifecycle").get())
                     implementation(libs.findLibrary("core-ktx").get())
                 }
