@@ -1,5 +1,6 @@
 package junjange.feature.home
 
+import junjange.core.domain.rule.DrawSchedule
 import junjange.core.domain.usecase.GetLotteryRoundUseCase
 import junjange.core.domain.usecase.GetLotteryUseCase
 import junjange.core.domain.usecase.GetPensionLotteryRoundUseCase
@@ -42,8 +43,23 @@ class HomeViewModel(
     fun event(event: Event) {
         when (event) {
             is Event.Refresh -> refreshLottery()
+            is Event.RefreshIfStale -> refreshIfStale()
             is Event.ChangeLottery -> changeLottery(offset = event.offset)
             is Event.ChangePensionLottery -> changePensionLottery(offset = event.offset)
+        }
+    }
+
+    /**
+     * 화면이 오래 살아 있는 동안(Android는 Activity, iOS는 탭 화면) 추첨이 지나면 홈이 지난 회차를 계속
+     * 보여 줬다. 날짜로 계산한 최신 추첨 회차가 지금 아는 것보다 크면 다시 불러온다. 결과 발표가 늦으면
+     * 다음에 돌아올 때 다시 확인한다.
+     */
+    private fun refreshIfStale() {
+        if (state.value.isLoading) return
+        val latestLotto = DrawSchedule.nextLottoRound() - 1
+        val latestPension = DrawSchedule.nextPensionRound() - 1
+        if (state.value.latestLotteryRound < latestLotto || state.value.latestPensionLotteryRound < latestPension) {
+            refreshLottery()
         }
     }
 
@@ -78,7 +94,14 @@ class HomeViewModel(
         return fetchPensionLotteryNumbers(round)
     }
 
-    private suspend fun fetchLotteryNumbers(round: Int): Boolean =
+    /**
+     * @param notifyFailure 실패를 토스트로 알릴지. 회차를 넘길 때만 알린다. 새로고침 실패는 카드의 '다시 시도'나
+     *   오류 화면이 알리므로, 예전처럼 "이 회차 번호를 찾지 못했어요"를 겹쳐 띄우지 않는다.
+     */
+    private suspend fun fetchLotteryNumbers(
+        round: Int,
+        notifyFailure: Boolean = false,
+    ): Boolean =
         getLotteryUseCase(round)
             .onSuccess { numbers ->
                 _state.update {
@@ -88,10 +111,13 @@ class HomeViewModel(
                     )
                 }
             }.onFailure {
-                _effect.send(Effect.ShowMessage(HomeMessage.LOTTO_NUMBER_NOT_FOUND))
+                if (notifyFailure) _effect.send(Effect.ShowMessage(HomeMessage.LOTTO_NUMBER_NOT_FOUND))
             }.isSuccess
 
-    private suspend fun fetchPensionLotteryNumbers(round: Int): Boolean =
+    private suspend fun fetchPensionLotteryNumbers(
+        round: Int,
+        notifyFailure: Boolean = false,
+    ): Boolean =
         getPensionLotteryUseCase(round)
             .onSuccess { numbers ->
                 _state.update {
@@ -101,7 +127,7 @@ class HomeViewModel(
                     )
                 }
             }.onFailure {
-                _effect.send(Effect.ShowMessage(HomeMessage.PENSION_NUMBER_NOT_FOUND))
+                if (notifyFailure) _effect.send(Effect.ShowMessage(HomeMessage.PENSION_NUMBER_NOT_FOUND))
             }.isSuccess
 
     /**
@@ -117,7 +143,7 @@ class HomeViewModel(
         lotteryJob?.cancel()
         lotteryJob =
             launch {
-                fetchLotteryNumbers(target)
+                fetchLotteryNumbers(target, notifyFailure = true)
                 requestedLotteryRound = null
             }
     }
@@ -130,7 +156,7 @@ class HomeViewModel(
         pensionJob?.cancel()
         pensionJob =
             launch {
-                fetchPensionLotteryNumbers(target)
+                fetchPensionLotteryNumbers(target, notifyFailure = true)
                 requestedPensionRound = null
             }
     }

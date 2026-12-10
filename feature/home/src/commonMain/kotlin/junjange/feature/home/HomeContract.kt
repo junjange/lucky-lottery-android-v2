@@ -32,6 +32,9 @@ sealed interface HomeContract {
     sealed interface Event {
         data object Refresh : Event
 
+        /** 화면이 다시 보일 때. 마지막으로 불러온 뒤 새 추첨이 지났을 때만 다시 불러온다. */
+        data object RefreshIfStale : Event
+
         data class ChangeLottery(
             val offset: Int,
         ) : Event

@@ -1,5 +1,6 @@
 package junjange.core.domain.rule
 
+import kotlinx.datetime.Clock
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
@@ -29,10 +30,10 @@ object DrawSchedule {
     private val PensionDrawTime = LocalTime(19, 5)
 
     /** 지금 사면 들어가는 로또 회차. 추첨일 추첨 시각이 지나면 다음 회차다. */
-    fun nextLottoRound(now: Instant): Int = nextRound(now, LottoFirstDraw, LottoDrawTime)
+    fun nextLottoRound(now: Instant = Clock.System.now()): Int = nextRound(now, LottoFirstDraw, LottoDrawTime)
 
     /** 지금 사면 들어가는 연금복권 회차. */
-    fun nextPensionRound(now: Instant): Int = nextRound(now, PensionFirstDraw, PensionDrawTime)
+    fun nextPensionRound(now: Instant = Clock.System.now()): Int = nextRound(now, PensionFirstDraw, PensionDrawTime)
 
     /** 로또 [round]회의 추첨일. */
     fun lottoDrawDate(round: Int): LocalDate = drawDate(LottoFirstDraw, round)

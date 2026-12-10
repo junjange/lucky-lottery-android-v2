@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import junjange.core.designsystem.components.ErrorRetryScreen
 import junjange.core.designsystem.components.LottoToastHost
 import junjange.core.designsystem.components.LottoWeakButton
@@ -57,6 +58,12 @@ fun HomeScreen(
 
     val lottoNotFound = stringResource(Res.string.lotto_number_not_found_message)
     val pensionNotFound = stringResource(Res.string.pension_number_not_found_message)
+
+    // 화면이 다시 보일 때 새 추첨이 지났으면 다시 불러온다.
+    LifecycleResumeEffect(Unit) {
+        viewModel.event(Event.RefreshIfStale)
+        onPauseOrDispose {}
+    }
 
     LaunchedEffect(viewModel.effect) {
         viewModel.effect.collectLatest { effect ->
