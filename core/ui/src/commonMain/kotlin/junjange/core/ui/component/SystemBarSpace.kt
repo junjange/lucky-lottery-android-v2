@@ -47,21 +47,26 @@ fun StatusBarFade(modifier: Modifier = Modifier) {
     EdgeFade(height = statusBarTop(), fromTop = true, modifier = modifier)
 }
 
-/** 바 자리(위 또는 아래)에 바탕색 그라데이션. 바 바깥쪽 끝은 내용을 완전히 가리고 안쪽으로 갈수록 투명해진다. */
+/**
+ * 바 자리(위 또는 아래)에 바탕색 그라데이션. 바 바깥쪽 끝은 내용을 완전히 가리고 안쪽으로 갈수록 투명해진다.
+ *
+ * @param solid 바 높이 중 내용을 완전히 가리는 비율(바 바깥쪽부터).
+ */
 @Composable
 fun EdgeFade(
     height: Dp,
     fromTop: Boolean,
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.surface,
+    solid: Float = EDGE_SOLID,
 ) {
     val bg = color
     val clear = bg.copy(alpha = 0f)
     val brush =
         if (fromTop) {
-            Brush.verticalGradient(0f to bg, EDGE_SOLID to bg, 1f to clear)
+            Brush.verticalGradient(0f to bg, solid to bg, 1f to clear)
         } else {
-            Brush.verticalGradient(0f to clear, 1f - EDGE_SOLID to bg, 1f to bg)
+            Brush.verticalGradient(0f to clear, 1f - solid to bg, 1f to bg)
         }
     Box(
         modifier
@@ -74,3 +79,9 @@ fun EdgeFade(
 
 /** 바 높이 중 내용을 완전히 가리는 비율(바 바깥쪽부터). 템플릿과 같은 값. */
 private const val EDGE_SOLID = 0.6f
+
+/**
+ * 탭 바 자리에서 내용을 완전히 가리는 비율(바 아래쪽부터). 우주의 법칙 TabBarFade와 같게, 바 위쪽 가장자리에서는
+ * 투명하고 바 높이의 70% 지점부터 바탕색으로 덮는다.
+ */
+const val TAB_BAR_FADE_SOLID = 0.3f
