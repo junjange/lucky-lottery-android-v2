@@ -72,7 +72,7 @@ private val PreviewRingWidth = 2.dp
 
 /**
  * 미리보기 숫자 사이와 '조' 글자 앞뒤 여백. 예전 3 / 2·4는 36 크기 공에 비해 촘촘해 붙어 보였다.
- * 360dp 기준 폭: 공 36×7 + '조'(약 12) + 4 + 8 + 6×5 = 306dp, 화면 안쪽 320dp에 들어간다.
+ * 360dp 기준 폭: 공 36×7 + '조'(약 14) + 4 + 8 + 6×5 = 308dp, 화면 안쪽 320dp에 들어간다.
  */
 private val PreviewBallGap = 6.dp
 private val PreviewSuffixStart = 4.dp
@@ -313,12 +313,14 @@ private fun PensionNumberPreview(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PreviewBall(label = group?.toString(), ringColor = MaterialTheme.colorScheme.outlineVariant)
+        // 조 공의 띠와 '조' 글자는 바탕에서 또렷하게 보이는 색을 쓴다. 예전에는 가장 옅은 테두리 색(outlineVariant)과
+        // 작은 회색 글자라, 다크 모드에서 띠가 바탕에 묻히고 '조'가 잘 읽히지 않았다.
+        PreviewBall(label = group?.toString(), ringColor = MaterialTheme.colorScheme.outline)
         Text(
             modifier = Modifier.padding(start = PreviewSuffixStart, end = PreviewSuffixEnd),
             text = stringResource(Res.string.group_title),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(PreviewBallGap)) {
             digits.forEachIndexed { i, digit ->
