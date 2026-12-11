@@ -9,6 +9,7 @@ import junjange.core.domain.usecase.GetLotteryUseCase
 import junjange.core.domain.usecase.GetNotificationUseCase
 import junjange.core.domain.usecase.GetPensionLotteryRoundUseCase
 import junjange.core.domain.usecase.GetPensionLotteryUseCase
+import junjange.core.domain.usecase.GetThemeModeUseCase
 import junjange.core.domain.usecase.InsertDummyDataUseCase
 import junjange.core.domain.usecase.InsertLotteryUseCase
 import junjange.core.domain.usecase.InsertPensionLotteryUseCase
@@ -16,6 +17,7 @@ import junjange.core.domain.usecase.LoadLotteryRoundsUseCase
 import junjange.core.domain.usecase.LoadPensionLotteryRoundsUseCase
 import junjange.core.domain.usecase.PatchLotteryNotificationUseCase
 import junjange.core.domain.usecase.PatchPensionLotteryNotificationUseCase
+import junjange.core.domain.usecase.SaveThemeModeUseCase
 import org.koin.dsl.module
 
 val useCaseModule =
@@ -43,4 +45,8 @@ val useCaseModule =
         factory { GetNotificationUseCase(get()) }
         factory { PatchLotteryNotificationUseCase(get()) }
         factory { PatchPensionLotteryNotificationUseCase(get()) }
+
+        // Theme UseCases
+        factory { GetThemeModeUseCase(get()) }
+        factory { SaveThemeModeUseCase(get()) }
     }

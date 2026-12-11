@@ -16,7 +16,7 @@ import kotlin.native.Platform
 private val iosViewModelModule =
     module {
         factory { HomeViewModel(get(), get(), get(), get()) }
-        factory { SettingViewModel(get()) }
+        factory { SettingViewModel(get(), get(), get()) }
         factory { NotificationViewModel(get(), get(), get()) }
     }
 
@@ -36,4 +36,5 @@ fun startKoinApp() {
             },
         )
     }
+    followSavedThemeMode()
 }

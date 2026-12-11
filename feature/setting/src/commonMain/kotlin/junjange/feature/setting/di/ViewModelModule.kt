@@ -6,6 +6,6 @@ import org.koin.dsl.module
 val settingViewModelModule =
     module {
         factory {
-            SettingViewModel(get())
+            SettingViewModel(get(), get(), get())
         }
     }

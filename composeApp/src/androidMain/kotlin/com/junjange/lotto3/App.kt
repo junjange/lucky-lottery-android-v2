@@ -17,6 +17,7 @@ import junjange.feature.home.di.homeViewModelModule
 import junjange.feature.mynumber.di.myNumberViewModelModule
 import junjange.feature.notification.di.notificationViewModelModule
 import junjange.feature.setting.di.settingViewModelModule
+import junjange.shared.followSavedThemeMode
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.androidx.workmanager.koin.workManagerFactory
@@ -57,6 +58,7 @@ class App :
             )
         }
 
+        followSavedThemeMode()
         MobileAds.initialize(this)
     }
 

@@ -8,6 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import junjange.core.designsystem.components.DefaultPressIndication
+import junjange.core.domain.model.ThemeMode
 
 /**
  * 앱 테마.
@@ -19,10 +20,10 @@ import junjange.core.designsystem.components.DefaultPressIndication
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LottoTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = isDarkFor(LottoThemeMode.mode, isSystemInDarkTheme()),
     content: @Composable () -> Unit,
 ) {
-    PlatformThemeEffect(darkTheme)
+    PlatformThemeEffect(LottoThemeMode.mode, darkTheme)
 
     MaterialTheme(
         colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
@@ -40,8 +41,26 @@ fun LottoTheme(
     }
 }
 
+/** 설정 > 화면 테마에 따른 다크 여부. 시스템이면 폰 설정을 따른다. */
+fun isDarkFor(
+    mode: ThemeMode,
+    systemDark: Boolean,
+): Boolean =
+    when (mode) {
+        ThemeMode.System -> systemDark
+        ThemeMode.Light -> false
+        ThemeMode.Dark -> true
+    }
+
+/**
+ * Compose 색 말고 OS가 그리는 것도 같은 테마로 맞춘다. Android는 상태 바·내비게이션 바 아이콘 색,
+ * iOS는 앱의 모든 창(SwiftUI 탭 바·상단 바·전체 화면·시스템 알림 창). [mode]가 시스템이면 폰 설정에 돌려준다.
+ */
 @Composable
-expect fun PlatformThemeEffect(darkTheme: Boolean)
+expect fun PlatformThemeEffect(
+    mode: ThemeMode,
+    darkTheme: Boolean,
+)
 
 object LottoTheme {
     /** 간격 토큰. `LottoTheme.spacing.base` 처럼 쓴다. */

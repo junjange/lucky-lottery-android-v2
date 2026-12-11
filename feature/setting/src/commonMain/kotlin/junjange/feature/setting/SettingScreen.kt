@@ -3,35 +3,49 @@ package junjange.feature.setting
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import junjange.core.designsystem.components.LottoToastHost
 import junjange.core.designsystem.components.PressEffect
 import junjange.core.designsystem.components.dialog.LottoTwoButtonDialog
@@ -39,6 +53,7 @@ import junjange.core.designsystem.components.pressable
 import junjange.core.designsystem.components.showToast
 import junjange.core.designsystem.theme.LottoShapeTokens
 import junjange.core.designsystem.theme.LottoSpacing
+import junjange.core.domain.model.ThemeMode
 import junjange.core.ui.component.LocalTabBarSpace
 import junjange.core.ui.component.LottoLargeTitle
 import junjange.core.ui.component.StatusBarFade
@@ -55,10 +70,18 @@ import junjange.feature.setting.resources.review_app
 import junjange.feature.setting.resources.setting
 import junjange.feature.setting.resources.setting_opens_externally
 import junjange.feature.setting.resources.setting_section_developer
+import junjange.feature.setting.resources.setting_section_display
 import junjange.feature.setting.resources.setting_section_info
 import junjange.feature.setting.resources.setting_section_notification
+import junjange.feature.setting.resources.theme_mode
+import junjange.feature.setting.resources.theme_mode_dark
+import junjange.feature.setting.resources.theme_mode_light
+import junjange.feature.setting.resources.theme_mode_selected
+import junjange.feature.setting.resources.theme_mode_system
 import junjange.feature.setting.resources.version_info
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** 개인정보처리방침 주소. App Store/Play 모두 앱 안에 이 링크를 요구한다. 화면 코드에 흩어져 있으면 바뀔 때 찾기 어려워 한곳에 둔다. */
@@ -88,6 +111,8 @@ fun SettingScreen(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var isDummyDialogShowing by remember { mutableStateOf(false) }
+    var isThemeSheetShowing by remember { mutableStateOf(false) }
+    val themeMode by viewModel.themeMode.collectAsState()
     val insertedMessage = stringResource(Res.string.dummy_data_inserted)
     val failedMessage = stringResource(Res.string.dummy_data_failed)
 
@@ -127,6 +152,14 @@ fun SettingScreen(
         )
     }
 
+    if (isThemeSheetShowing) {
+        ThemeModeSheet(
+            current = themeMode,
+            onDismiss = { isThemeSheetShowing = false },
+            onPick = viewModel::onPickedThemeMode,
+        )
+    }
+
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = {
@@ -148,6 +181,34 @@ fun SettingScreen(
 
                 SettingSection(title = stringResource(Res.string.setting_section_notification)) {
                     notificationSection()
+                }
+
+                SettingSection(title = stringResource(Res.string.setting_section_display)) {
+                    ListItem(
+                        modifier =
+                            Modifier.pressable(
+                                onClick = { isThemeSheetShowing = true },
+                                effect = PressEffect.Highlight,
+                                shape = RectangleShape,
+                            ),
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        headlineContent = { Text(text = stringResource(Res.string.theme_mode)) },
+                        // 지금 고른 값을 화살표 앞에 보인다. 눌러야 바꿀 수 있다는 것은 화살표가 알린다.
+                        trailingContent = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = stringResource(themeMode.label),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.outline,
+                                )
+                            }
+                        },
+                    )
                 }
 
                 SettingSection(title = stringResource(Res.string.setting_section_info)) {
@@ -259,4 +320,88 @@ private fun SettingExternalLinkItem(
             )
         },
     )
+}
+
+/** 화면 테마 이름. 설정 줄과 시트가 같이 쓴다. */
+private val ThemeMode.label: StringResource
+    get() =
+        when (this) {
+            ThemeMode.System -> Res.string.theme_mode_system
+            ThemeMode.Light -> Res.string.theme_mode_light
+            ThemeMode.Dark -> Res.string.theme_mode_dark
+        }
+
+private val SheetCorner = 24.dp
+private val ThemeOptionHeight = 56.dp
+
+/**
+ * 화면 테마를 고르는 시트. 번호 담기 시트와 같은 결(아래에 붙음, 제목, 닫기 버튼 없이 바깥·드래그로 닫음)에
+ * 세 줄을 두고, 지금 값에 체크를 단다. 고르면 바로 화면이 바뀌고 시트가 내려간다.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ThemeModeSheet(
+    current: ThemeMode,
+    onDismiss: () -> Unit,
+    onPick: (ThemeMode) -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        shape = RoundedCornerShape(topStart = SheetCorner, topEnd = SheetCorner),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        dragHandle = null,
+        // 시트는 탭 바를 덮으므로 홈 인디케이터·내비게이션 바만 비운다(번호 담기 시트와 같은 이유).
+        contentWindowInsets = { WindowInsets.navigationBars },
+    ) {
+        Column(modifier = Modifier.padding(top = LottoSpacing.xl, bottom = LottoSpacing.sm)) {
+            Text(
+                modifier = Modifier.padding(horizontal = LottoSpacing.xl),
+                text = stringResource(Res.string.theme_mode),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(modifier = Modifier.height(LottoSpacing.sm))
+            ThemeMode.entries.forEach { mode ->
+                val selected = mode == current
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(ThemeOptionHeight)
+                            .pressable(
+                                onClick = {
+                                    onPick(mode)
+                                    scope.launch {
+                                        sheetState.hide()
+                                        onDismiss()
+                                    }
+                                },
+                                effect = PressEffect.Highlight,
+                                shape = RectangleShape,
+                            ).semantics {
+                                role = Role.RadioButton
+                                this.selected = selected
+                            }.padding(horizontal = LottoSpacing.xl),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        modifier = Modifier.weight(1f),
+                        text = stringResource(mode.label),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    if (selected) {
+                        Icon(
+                            imageVector = Icons.Rounded.Check,
+                            contentDescription = stringResource(Res.string.theme_mode_selected),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
