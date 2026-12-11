@@ -31,6 +31,7 @@ import junjange.core.ui.component.LocalTabBarSpace
 import junjange.core.ui.component.LottoContent
 import junjange.core.ui.component.LottoLargeTitle
 import junjange.core.ui.component.StatusBarFade
+import junjange.core.ui.component.statusBarTop
 import junjange.core.ui.platform.PlatformAdBanner
 import junjange.feature.home.HomeContract.Effect
 import junjange.feature.home.HomeContract.Event
@@ -93,6 +94,8 @@ fun HomeScreen(
                 Modifier
                     .fillMaxSize()
                     .padding(paddingValues),
+            // 홈은 내용이 상태 바 밑까지 그려진다. 스피너를 상태 바 아래로 내린다.
+            indicatorTopInset = statusBarTop(),
         ) {
             if (state.isError) {
                 ErrorRetryScreen(onRetry = { viewModel.event(Event.Refresh) })
