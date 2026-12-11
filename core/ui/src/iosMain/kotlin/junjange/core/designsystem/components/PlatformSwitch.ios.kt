@@ -1,7 +1,6 @@
 package junjange.core.designsystem.components
 
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
@@ -21,9 +20,12 @@ import platform.UIKit.UISwitch
 import platform.UIKit.accessibilityLabel
 
 /**
- * UISwitch. 템플릿 `PlatformControls.ios.kt`와 같은 방식이다. 누르면 UISwitch가 스스로 넘어가고 바라는 값만
+ * UISwitch. 템플릿(우주의 법칙) `PlatformControls.ios.kt`와 같다. 누르면 UISwitch가 스스로 넘어가고 바라는 값만
  * 알린다. 화면에 남는 값은 [checked]를 따르므로, 호출하는 쪽은 누른 즉시 상태를 바꾸고 실패하면 되돌린다.
- * 템플릿과 다른 것은 브랜드 초록(onTintColor)과 놓인 면의 색뿐이다.
+ *
+ * 색은 OS 기본(시스템 초록)을 그대로 쓴다. 예전에는 브랜드 초록을 onTintColor로 넣고 다시 그릴 때마다 다시
+ * 넣었는데, 넘어가는 애니메이션 도중에 색을 다시 넣으면 iOS 26 Liquid Glass 손잡이 효과가 끊겨 실기기에서
+ * 어색하게 보였다. 다시 그릴 때는 값([checked])과, 다크 모드로 바뀐 바탕색만 실제로 달라졌을 때 넣는다.
  */
 @OptIn(ExperimentalForeignApi::class, ExperimentalComposeUiApi::class)
 @Composable
@@ -36,13 +38,11 @@ actual fun PlatformSwitch(
 ) {
     val change by rememberUpdatedState(onCheckedChange)
     // UIKit 뷰를 Compose 아래에 두면 그 자리가 뚫려 창 바탕이 보이므로, 놓인 바탕색을 칠한다.
-    val background = containerColor
-    val tint = MaterialTheme.colorScheme.primary
+    val background = containerColor.copy(alpha = 1f)
     UIKitView(
         factory = {
             UISwitch().apply {
                 backgroundColor = background.toUIColor()
-                onTintColor = tint.toUIColor()
                 accessibilityLabel = label
                 // 핸들러가 스위치를 직접 잡으면 스위치 → 동작 → 스위치로 서로 잡아 풀리지 않는다. 보낸 쪽(sender)으로 받는다.
                 addAction(
@@ -55,10 +55,9 @@ actual fun PlatformSwitch(
         },
         modifier = modifier.size(width = SwitchSize.first.dp, height = SwitchSize.second.dp),
         update = { switch ->
-            switch.backgroundColor = background.toUIColor()
-            // 다크 모드를 바꾸면 브랜드 초록 톤도 바뀌므로 다시 넣는다.
-            switch.onTintColor = tint.toUIColor()
-            switch.accessibilityLabel = label
+            // 다크 모드로 바뀌었을 때만 바탕색을 바꾼다. 같은 색을 다시 넣지 않는다.
+            val wanted = background.toUIColor()
+            if (switch.backgroundColor?.isEqual(wanted) != true) switch.backgroundColor = wanted
             if (switch.on != checked) switch.setOn(checked, animated = true)
         },
         // 스위치의 터치는 스위치가 받는다. 줄도 누를 수 있으면 한 번 눌러 두 번 바뀐다.
