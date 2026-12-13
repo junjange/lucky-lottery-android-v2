@@ -21,6 +21,7 @@ import junjange.core.designsystem.components.LocalSystemTopBar
 import junjange.core.designsystem.components.SystemTopBar
 import junjange.core.designsystem.theme.LottoTheme
 import junjange.core.domain.model.LottoType
+import junjange.core.domain.model.TicketPick
 import junjange.core.ui.component.EdgeFade
 import junjange.core.ui.component.LocalTabBarSpace
 import junjange.core.ui.component.LottoNumberEntry
@@ -127,7 +128,7 @@ fun homeViewController(): UIViewController =
  */
 fun myNumberViewController(
     onChromeHidden: (Boolean) -> Unit,
-    openEntry: (lottoType: String, onSubmit: (List<List<String>>) -> Unit) -> Unit,
+    openEntry: (lottoType: String, onSubmit: (List<TicketPick>) -> Unit) -> Unit,
 ): UIViewController =
     themed {
         MyNumberScreen(
@@ -144,7 +145,7 @@ fun numberEntryViewController(
     lottoType: String,
     topBar: SystemTopBar,
     onClose: () -> Unit,
-    onSubmit: (List<List<String>>) -> Unit,
+    onSubmit: (List<TicketPick>) -> Unit,
 ): UIViewController =
     themed(isTab = false) {
         CompositionLocalProvider(LocalSystemTopBar provides topBar) {

@@ -2,7 +2,9 @@ package junjange.feature.mynumber
 
 import androidx.compose.runtime.Composable
 import junjange.core.domain.model.LotteryGetContent
+import junjange.core.domain.model.LottoPick
 import junjange.core.domain.model.PensionLotteryGetContent
+import junjange.core.domain.model.PensionPick
 import junjange.core.domain.model.Rank
 import junjange.feature.mynumber.resources.Res
 import junjange.feature.mynumber.resources.rank_bonus
@@ -55,11 +57,11 @@ sealed interface MyNumberContract {
         data object LoadMorePensionLottery : Event
 
         data class InsertLotteries(
-            val lotteries: List<List<String>>,
+            val lotteries: List<LottoPick>,
         ) : Event
 
         data class InsertPensionLotteries(
-            val pensionLotteries: List<List<String>>,
+            val pensionLotteries: List<PensionPick>,
         ) : Event
 
         data class LottoTextOfImage(

@@ -51,6 +51,7 @@ import junjange.core.designsystem.components.LottoIconButton
 import junjange.core.designsystem.theme.LottoSpacing
 import junjange.core.designsystem.theme.keepWords
 import junjange.core.designsystem.theme.toLotteryColor
+import junjange.core.domain.model.LottoPick
 import junjange.core.domain.model.LottoType
 import junjange.core.domain.rule.LottoRules
 import junjange.core.ui.resources.Res
@@ -111,7 +112,7 @@ private val PopSpring = spring<Float>(dampingRatio = 0.33f, stiffness = 724f)
 @Composable
 fun LottoNumberEntry(
     onClose: () -> Unit,
-    onSubmit: (List<List<String>>) -> Unit,
+    onSubmit: (List<LottoPick>) -> Unit,
 ) {
     // 담기를 마친 게임들. 고른 순서가 아니라 오름차순으로 보관해 목록·저장 형태를 맞춘다.
     val games = rememberSaveableStateList<List<Int>>()
@@ -176,7 +177,7 @@ fun LottoNumberEntry(
         // 담기를 누르지 않고 바로 저장해도 지금 고른 게임을 함께 저장한다.
         onConfirm = {
             val result = games + if (isPickingComplete) listOf(currentGame()) else emptyList()
-            onSubmit(result.map { numbers -> numbers.map { it.toString() } })
+            onSubmit(result.map(::LottoPick))
         },
     ) {
         Spacer(modifier = Modifier.height(LottoSpacing.base))

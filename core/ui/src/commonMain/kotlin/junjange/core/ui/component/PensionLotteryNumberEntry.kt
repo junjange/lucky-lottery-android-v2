@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import junjange.core.designsystem.theme.LottoSpacing
 import junjange.core.designsystem.theme.lotteryColors
 import junjange.core.domain.model.LottoType
+import junjange.core.domain.model.PensionPick
 import junjange.core.domain.rule.PensionRules
 import junjange.core.ui.resources.Res
 import junjange.core.ui.resources.add_number
@@ -49,6 +50,8 @@ import junjange.core.ui.resources.group_title
 import junjange.core.ui.resources.lotto_entry_games_count
 import junjange.core.ui.resources.lotto_entry_max_games
 import junjange.core.ui.resources.pension_dial_hint
+import junjange.core.ui.resources.pension_preview_description
+import junjange.core.ui.resources.pension_preview_empty
 import junjange.core.ui.resources.save_title
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -113,7 +116,7 @@ private const val CHIP_TRANSITION_MS = 180
 @Composable
 fun PensionLotteryNumberEntry(
     onClose: () -> Unit,
-    onSubmit: (List<List<String>>) -> Unit,
+    onSubmit: (List<PensionPick>) -> Unit,
 ) {
     // 담기를 마친 게임들. 각 항목은 [조, 여섯 자리] 순서로, 저장 형식과 같게 보관한다.
     val games = rememberSaveableStateList<List<Int>>()
@@ -192,7 +195,7 @@ fun PensionLotteryNumberEntry(
         // 담기를 누르지 않고 바로 저장해도 지금 고른 게임을 함께 저장한다.
         onConfirm = {
             val result = games + if (isPickingComplete) listOf(currentGame()) else emptyList()
-            onSubmit(result.map { numbers -> numbers.map { it.toString() } })
+            onSubmit(result.map { game -> PensionPick(group = game.first(), digits = game.drop(1)) })
         },
     ) {
         Spacer(modifier = Modifier.height(LottoSpacing.base))
@@ -307,7 +310,12 @@ private fun PensionNumberPreview(
     digits: List<Int?>,
 ) {
     val complete = group != null && digits.all { it != null }
-    val label = if (complete) "${group}조 ${digits.joinToString("")}" else "조와 번호를 골라 주세요"
+    val label =
+        if (complete) {
+            stringResource(Res.string.pension_preview_description, group.toString(), digits.joinToString(""))
+        } else {
+            stringResource(Res.string.pension_preview_empty)
+        }
     Row(
         modifier = Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = label },
         horizontalArrangement = Arrangement.Center,
