@@ -31,7 +31,7 @@ private val SpinnerStroke = 2.5.dp
 private val RefreshGap = 48.dp
 
 /**
- * 당겨서 새로고침. iOS 기본 새로고침(UIRefreshControl)처럼 그린다. TDS에는 이 부품이 없어서 OS 기본을 따른다.
+ * 당겨서 새로고침. iOS 기본 새로고침(UIRefreshControl)처럼 그린다.
  *
  * - 당기는 만큼 내용이 내려가고, 비운 자리 가운데에 바탕·그림자 없는 회색 스피너가 나타난다.
  * - 스피너는 처음부터 돈다. 당긴 정도는 진하기로만 보인다. 예전에는 원이 당긴 만큼 채워지는 링(Android
