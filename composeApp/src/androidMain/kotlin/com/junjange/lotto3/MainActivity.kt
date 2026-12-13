@@ -2,6 +2,7 @@ package com.junjange.lotto3
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
@@ -33,6 +34,7 @@ class MainActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         // 시스템 스플래시를 설치하고 바로 넘어간다. 기다릴 로딩이 없다(당첨번호는 홈의 스켈레톤이 받는다).
         installSplashScreen()
+        lockPortraitOnPhones()
         super.onCreate(savedInstanceState)
         // 스토어 스크린샷용(디버그 빌드만): adb shell am start ... --ez store_screenshots true
         if (BuildConfig.DEBUG && intent.getBooleanExtra("store_screenshots", false)) {
@@ -47,6 +49,16 @@ class MainActivity : BaseActivity() {
                     showsDeveloperTools = BuildConfig.DEBUG && !StoreScreenshotMode.enabled,
                 )
             }
+        }
+    }
+
+    /**
+     * 휴대폰에서만 세로로 고정한다. 매니페스트에 방향을 적으면 태블릿 / 폴더블에서도 묶이고(Android 16부터는 OS가
+     * 무시한다), Play가 큰 화면 제한으로 경고한다. 가장 짧은 변이 600dp 이상인 기기는 돌려 쓸 수 있게 둔다.
+     */
+    private fun lockPortraitOnPhones() {
+        if (resources.configuration.smallestScreenWidthDp < LARGE_SCREEN_MIN_WIDTH_DP) {
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
     }
 
@@ -135,5 +147,9 @@ class MainActivity : BaseActivity() {
                 }
             },
         )
+    }
+
+    private companion object {
+        const val LARGE_SCREEN_MIN_WIDTH_DP = 600
     }
 }
