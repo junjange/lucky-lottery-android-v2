@@ -6,9 +6,10 @@ import junjange.core.remote.di.remoteDataSourceModule
 import junjange.core.remote.di.remoteModule
 import org.koin.core.module.Module
 
-val sharedModules: List<Module> = listOf(
-    remoteModule,
-    remoteDataSourceModule,
-    repositoryModule,
-    useCaseModule,
-)
+val sharedModules: List<Module> =
+    listOf(
+        remoteModule,
+        remoteDataSourceModule,
+        repositoryModule,
+        useCaseModule,
+    )

@@ -2,9 +2,26 @@
     <string name="setting">설정</string>
     <string name="setting_section_notification">알림</string>
     <string name="setting_section_info">정보</string>
+    <string name="setting_section_display">화면</string>
+    <string name="theme_mode">화면 테마</string>
+    <string name="theme_mode_system">시스템 설정</string>
+    <string name="theme_mode_light">라이트 모드</string>
+    <string name="theme_mode_dark">다크 모드</string>
+    <!-- 선택 표시의 대체 텍스트. -->
+    <string name="theme_mode_selected">선택됨</string>
     <string name="version_info">버전 정보</string>
-    <string name="usage_term">이용 약관</string>
+    <string name="privacy_policy">개인정보처리방침</string>
     <string name="review_app">리뷰 남기기</string>
     <!-- 새 창 아이콘의 대체 텍스트. 눌렀을 때 앱 밖으로 나간다는 것을 화면 낭독기에도 알린다. -->
     <string name="setting_opens_externally">앱 밖에서 열림</string>
+
+    <!-- 개발용: 디버그 빌드에서만 보인다. -->
+    <string name="setting_section_developer">개발용</string>
+    <string name="dummy_data_insert">더미 데이터 넣기</string>
+    <string name="dummy_data_confirm_title">더미 데이터를 넣을까요?</string>
+    <string name="dummy_data_confirm_message">지금 저장된 내 번호는 모두 지워지고 예시 번호로 바뀌어요</string>
+    <string name="dummy_data_confirm">넣기</string>
+    <string name="dummy_data_cancel">취소</string>
+    <string name="dummy_data_inserted">더미 데이터를 넣었어요</string>
+    <string name="dummy_data_failed">더미 데이터를 넣지 못했어요</string>
 </resources>

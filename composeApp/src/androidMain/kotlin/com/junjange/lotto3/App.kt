@@ -9,36 +9,38 @@ import junjange.core.domain.di.useCaseModule
 import junjange.core.local.di.localDataSourceModule
 import junjange.core.local.di.localPlatformModule
 import junjange.core.ocr.di.ocrModule
+import junjange.core.remote.di.RemoteConfig
 import junjange.core.remote.di.remoteDataSourceModule
 import junjange.core.remote.di.remoteModule
+import junjange.core.ui.base.BaseViewModel
 import junjange.feature.home.di.homeViewModelModule
 import junjange.feature.mynumber.di.myNumberViewModelModule
 import junjange.feature.notification.di.notificationViewModelModule
-import junjange.feature.randomnumber.di.randomNumberViewModelModule
-import junjange.feature.randomnumbergeneration.di.randomNumberGenerationViewModelModule
 import junjange.feature.setting.di.settingViewModelModule
-import junjange.feature.splash.di.splashViewModelModule
+import junjange.shared.followSavedThemeMode
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.androidx.workmanager.koin.workManagerFactory
 import org.koin.core.context.startKoin
 import org.koin.core.logger.Level
+import org.koin.dsl.module
 
 class App :
     Application(),
     Configuration.Provider {
-
     override fun onCreate() {
         super.onCreate()
 
+        BaseViewModel.isDebugLoggingEnabled = BuildConfig.DEBUG
+
         startKoin {
-            androidLogger(Level.DEBUG)
+            if (BuildConfig.DEBUG) androidLogger(Level.DEBUG)
             androidContext(this@App)
             workManagerFactory()
             modules(
                 // App modules
                 appModule,
-
+                module { single { RemoteConfig(logHttp = BuildConfig.DEBUG) } },
                 // Core modules
                 localPlatformModule,
                 localDataSourceModule,
@@ -46,21 +48,17 @@ class App :
                 remoteDataSourceModule,
                 repositoryModule,
                 useCaseModule,
-
                 // Other core modules
                 ocrModule,
-
                 // Feature ViewModels
                 homeViewModelModule,
                 myNumberViewModelModule,
                 notificationViewModelModule,
-                randomNumberViewModelModule,
-                randomNumberGenerationViewModelModule,
                 settingViewModelModule,
-                splashViewModelModule,
             )
         }
 
+        followSavedThemeMode()
         MobileAds.initialize(this)
     }
 

@@ -2,11 +2,8 @@ package junjange.core.domain.repository
 
 import junjange.core.domain.model.PensionLotteryGetContent
 import junjange.core.domain.model.PensionLotteryHome
-import junjange.core.domain.model.PensionLotteryRandom
 
 interface PensionLotteryRepository {
-    suspend fun getPensionLotteryRandom(): Result<PensionLotteryRandom>
-
     suspend fun getPensionLotteryRound(): Result<Int>
 
     suspend fun getPensionLottoNumber(drwNo: Int): Result<PensionLotteryHome>

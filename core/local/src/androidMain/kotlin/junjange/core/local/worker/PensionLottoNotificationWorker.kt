@@ -10,15 +10,15 @@ import org.koin.core.component.inject
 class PensionLottoNotificationWorker(
     context: Context,
     params: WorkerParameters,
-) : CoroutineWorker(context, params), KoinComponent {
+) : CoroutineWorker(context, params),
+    KoinComponent {
     private val notificationManager: LottoNotificationManager by inject()
 
-    override suspend fun doWork(): Result {
-        return try {
+    override suspend fun doWork(): Result =
+        try {
             notificationManager.sendPensionLottoNotification()
             Result.success()
         } catch (e: Exception) {
             Result.failure()
         }
-    }
 }

@@ -11,10 +11,7 @@ import junjange.core.remote.di.remoteModule
 import junjange.feature.home.di.homeViewModelModule
 import junjange.feature.mynumber.di.myNumberViewModelModule
 import junjange.feature.notification.di.notificationViewModelModule
-import junjange.feature.randomnumber.di.randomNumberViewModelModule
-import junjange.feature.randomnumbergeneration.di.randomNumberGenerationViewModelModule
 import junjange.feature.setting.di.settingViewModelModule
-import junjange.feature.splash.di.splashViewModelModule
 import org.junit.After
 import org.junit.Test
 import org.koin.core.annotation.KoinExperimentalAPI
@@ -34,10 +31,10 @@ import org.koin.test.verify.verify
  * verify()가 서드파티 생성자에서 오탐하는 타입들.
  */
 class KoinModulesTest : KoinTest {
-
     @After
     fun tearDown() {
-        org.koin.core.context.stopKoin()
+        org.koin.core.context
+            .stopKoin()
     }
 
     @OptIn(KoinExperimentalAPI::class)
@@ -59,10 +56,7 @@ class KoinModulesTest : KoinTest {
                 homeViewModelModule,
                 myNumberViewModelModule,
                 notificationViewModelModule,
-                randomNumberViewModelModule,
-                randomNumberGenerationViewModelModule,
                 settingViewModelModule,
-                splashViewModelModule,
             )
         }.verify(
             extraTypes =

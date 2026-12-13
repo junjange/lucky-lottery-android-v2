@@ -1,8 +1,10 @@
+// 앱 버전과 빌드 번호. gradle/libs.versions.toml에서 만든다.
+#include "Version.xcconfig"
+
 // Release 빌드 설정 — 실 서비스 iOS 광고 ID(Android와 별도 단위).
 // 값은 Info.plist를 통해 앱 번들로 전달되고, AdBridge.swift의 AdConfig가 읽는다.
 
-// TODO: AdMob 콘솔의 iOS 앱 ID로 교체 (현재는 Google 테스트 앱 ID)
-GAD_APPLICATION_IDENTIFIER = ca-app-pub-3940256099942544~1458002511
+GAD_APPLICATION_IDENTIFIER = ca-app-pub-8474199369670344~5774745433
 BANNER_AD_UNIT_ID = ca-app-pub-8474199369670344/9047776033
 INTERSTITIAL_AD_UNIT_ID = ca-app-pub-8474199369670344/3715412512
 

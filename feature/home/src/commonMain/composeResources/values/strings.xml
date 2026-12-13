@@ -1,11 +1,16 @@
 <resources>
-    <string name="home_top_bar_title">회차별 당첨번호</string>
-    <string name="lotto_number_not_found_message">해당 회차의 로또 당첨 번호를 찾을 수 없어요.</string>
-    <string name="pension_number_not_found_message">해당 회차의 연금복권 당첨 번호를 찾을 수 없어요.</string>
+    <string name="home_top_bar_title">당첨번호</string>
+    <string name="lotto_number_not_found_message">이 회차의 로또 당첨번호를 찾지 못했어요</string>
+    <string name="pension_number_not_found_message">이 회차의 연금복권 당첨번호를 찾지 못했어요</string>
 
-    <string name="qr_scan_description">QR 코드로 당첨 확인</string>
+    <string name="qr_check">QR 확인</string>
+    <string name="qr_not_lottery_title">복권 QR 코드가 아니에요</string>
+    <string name="qr_not_lottery_message">로또 6/45나 연금복권 720+ 용지의 QR 코드를 비춰 주세요</string>
+    <string name="qr_alert_confirm">확인</string>
+    <string name="camera_denied_title">카메라 권한이 필요해요</string>
+    <string name="camera_denied_message">복권 QR 코드를 읽으려면 설정에서 카메라 접근을 허용해 주세요</string>
+    <string name="camera_denied_open_settings">설정 열기</string>
+    <string name="camera_denied_close">닫기</string>
 
     <!-- Error Screen -->
-    <string name="error_network_title">인터넷 연결이 불안정해요.</string>
-    <string name="error_network_description">Wi-Fi나 셀룰러 데이터 연결 상태를\n확인하고 다시 시도해주세요.</string>
 </resources>

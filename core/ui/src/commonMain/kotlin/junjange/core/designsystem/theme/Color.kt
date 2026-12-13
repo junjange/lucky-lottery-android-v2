@@ -20,6 +20,9 @@ val BallNeutral = Color(0xFFEEEEEE)
 /** 브랜드 프라이머리. 컴포넌트는 OS 기본을 따르고 색만 브랜드 팔레트로 주입한다. */
 val BrandPrimary = Color(0xFF30AA5B)
 
+/** 되돌릴 수 없는 동작(삭제, 나가기)의 빨강. 다크 모드에서도 같은 값에 흰 글씨를 쓴다. */
+val DangerRed = Color(0xFFF04452)
+
 /** 다크 모드용 브랜드 톤. 어두운 배경에서 대비를 확보하기 위해 밝게 조정한 값. */
 val DarkBrandPrimary = Color(0xFF97D5A6)
 
@@ -70,6 +73,10 @@ val LightColorScheme =
         surfaceContainer = Grey100,
         surfaceContainerHigh = Grey200,
         surfaceContainerHighest = Grey300,
+        // 세그먼트에서 고른 칸. 회색 트랙(surfaceContainerHigh) 위에 떠 보이는 면.
+        surfaceBright = Color(0xFFFFFFFF),
+        error = DangerRed,
+        onError = Color(0xFFFFFFFF),
     )
 
 // 다크 뉴트럴도 같은 원칙 — 캔버스가 가장 어둡고 카드가 한 단계 밝다.
@@ -108,11 +115,16 @@ val DarkColorScheme =
         inverseOnSurface = DarkGrey900,
         outline = DarkGrey400,
         outlineVariant = DarkGrey600,
-        surfaceContainerLowest = DarkGrey900,
-        surfaceContainerLow = DarkGrey800,
+        // 카드는 바탕보다 한 단 밝게, 시트·알림 창은 카드보다 한 단 더 밝게 둔다.
+        // 예전에는 카드(Lowest)가 바탕과 같은 값이라 다크 모드에서 카드가 바탕에 묻혔다.
+        surfaceContainerLowest = DarkGrey800,
+        surfaceContainerLow = DarkGrey700,
         surfaceContainer = DarkGrey700,
         surfaceContainerHigh = DarkGrey600,
         surfaceContainerHighest = DarkGrey500,
+        surfaceBright = DarkGrey400,
+        error = DangerRed,
+        onError = Color(0xFFFFFFFF),
     )
 
 val lotteryColors =

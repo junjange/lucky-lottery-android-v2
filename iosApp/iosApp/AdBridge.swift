@@ -19,11 +19,15 @@ enum AdBridgeSetup {
     static func register() {
         MobileAds.shared.start(completionHandler: nil)
 
-        IosAdBridge.shared.bannerFactory = {
+        IosAdBridge.shared.bannerFactory = { onFailed in
             let banner = BannerView(adSize: AdSizeBanner)
             banner.backgroundColor = .clear
             banner.adUnitID = AdConfig.bannerAdUnitID
             banner.rootViewController = rootViewController()
+            let delegate = BannerLoadDelegate(onFailed: { onFailed() })
+            banner.delegate = delegate
+            // BannerView.delegate는 weak라 배너가 살아 있는 동안 delegate를 붙잡아 둔다.
+            objc_setAssociatedObject(banner, &BannerLoadDelegate.key, delegate, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
             banner.load(Request())
             return banner
         }
@@ -36,16 +40,36 @@ enum AdBridgeSetup {
         }
     }
 
+    /// 앱 메인 창에서 맨 위에 떠 있는 화면. 광고·사진 피커·카메라를 여기서 띄운다.
+    ///
+    /// key window를 쓰지 않는다. Compose 바텀시트·대화상자는 iOS에서 자기 창을 따로 띄우고
+    /// 떠 있는 동안 그 창이 key window가 된다. 시트에서 '사진으로 불러오기'를 고르면 피커가
+    /// 곧 닫힐 시트 창 위에 붙었다가 시트와 함께 사라져서 아무 일도 일어나지 않았다.
+    /// 메인 창은 앱이 처음 만든 보통 높이(normal level)의 창이다.
     static func rootViewController() -> UIViewController? {
         var top = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .flatMap { $0.windows }
-            .first { $0.isKeyWindow }?
+            .first { !$0.isHidden && $0.windowLevel == .normal }?
             .rootViewController
         while let presented = top?.presentedViewController {
             top = presented
         }
         return top
+    }
+}
+
+/// 배너 로드 실패를 Kotlin에 알린다(배너 자리를 접는다).
+private final class BannerLoadDelegate: NSObject, BannerViewDelegate {
+    static var key: UInt8 = 0
+    private let onFailed: () -> Void
+
+    init(onFailed: @escaping () -> Void) {
+        self.onFailed = onFailed
+    }
+
+    func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: Error) {
+        onFailed()
     }
 }
 

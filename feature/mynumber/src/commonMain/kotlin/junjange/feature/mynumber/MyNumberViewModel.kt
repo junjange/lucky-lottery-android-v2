@@ -1,7 +1,5 @@
 package junjange.feature.mynumber
 
-import junjange.core.domain.model.LotteryGetContent
-import junjange.core.domain.model.PensionLotteryGetContent
 import junjange.core.domain.usecase.DeleteAllLotteryUseCase
 import junjange.core.domain.usecase.DeleteAllPensionLotteryUseCase
 import junjange.core.domain.usecase.DeleteLotteryByRoundAndIdUseCase
@@ -12,8 +10,15 @@ import junjange.core.domain.usecase.LoadLotteryRoundsUseCase
 import junjange.core.domain.usecase.LoadPensionLotteryRoundsUseCase
 import junjange.core.ocr.service.OcrService
 import junjange.core.ui.base.BaseViewModel
-import junjange.feature.mynumber.MyNumberContract.*
+import junjange.feature.mynumber.MyNumberContract.Effect
 import junjange.feature.mynumber.MyNumberContract.Effect.NavigateToGallery
+import junjange.feature.mynumber.MyNumberContract.Event
+import junjange.feature.mynumber.MyNumberContract.PageLoadState
+import junjange.feature.mynumber.MyNumberContract.PagedContent
+import junjange.feature.mynumber.MyNumberContract.State
+import junjange.feature.mynumber.MyNumberContract.UserRoundId
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -37,15 +42,16 @@ class MyNumberViewModel
         val state: StateFlow<State> = _state.asStateFlow()
 
         private val _effect = Channel<Effect>(Channel.BUFFERED)
-        val effect get() = _effect.receiveAsFlow()
+        val effect = _effect.receiveAsFlow()
 
         private var lotteryPage = 0
         private var pensionLotteryPage = 0
 
-        init {
-            loadLottery(refresh = true)
-            loadPensionLottery(refresh = true)
-        }
+        // 진행 중인 불러오기. 새로 고칠 때 앞의 것을 취소해, 두 요청이 겹쳐 페이지 번호가 두 번 오르지 않게 한다.
+        // 처음 불러오기는 화면이 보일 때(LifecycleResumeEffect의 Refresh) 한 번만 한다. 예전에는 init에서도
+        // 불러와 처음 열 때 두 요청이 겹쳤고, 페이지 번호가 2로 뛰어 11~20번째 회차가 빠질 수 있었다.
+        private var lotteryJob: Job? = null
+        private var pensionLotteryJob: Job? = null
 
         fun event(event: Event) {
             when (event) {
@@ -74,92 +80,96 @@ class MyNumberViewModel
             val current = state.value.lottery
             if (!refresh && (current.loadState == PageLoadState.Loading || current.endReached)) return
 
-            launch {
-                if (refresh) lotteryPage = 0
-                _state.update {
-                    it.copy(
-                        lottery =
-                            it.lottery.copy(
-                                loadState = PageLoadState.Loading,
-                                isRefreshing = refresh,
-                                endReached = if (refresh) false else it.lottery.endReached,
-                            ),
-                    )
-                }
-
-                loadLotteryRoundsUseCase(page = lotteryPage, size = PAGE_SIZE)
-                    .onSuccess { loaded ->
-                        lotteryPage++
-                        _state.update {
-                            val items = if (refresh) loaded else it.lottery.items + loaded
-                            it.copy(
-                                lottery =
-                                    PagedContent(
-                                        items = items,
-                                        loadState = PageLoadState.Idle,
-                                        endReached = loaded.size < PAGE_SIZE,
-                                        isRefreshing = false,
-                                    ),
-                            )
-                        }
-                    }.onFailure {
-                        _state.update {
-                            it.copy(
-                                lottery =
-                                    it.lottery.copy(
-                                        loadState = PageLoadState.Error,
-                                        isRefreshing = false,
-                                    ),
-                            )
-                        }
+            if (refresh) lotteryJob?.cancel()
+            val page = if (refresh) 0 else lotteryPage
+            lotteryJob =
+                launch {
+                    _state.update {
+                        it.copy(
+                            lottery =
+                                it.lottery.copy(
+                                    loadState = PageLoadState.Loading,
+                                    isRefreshing = refresh,
+                                    endReached = if (refresh) false else it.lottery.endReached,
+                                ),
+                        )
                     }
-            }
+
+                    loadLotteryRoundsUseCase(page = page, size = PAGE_SIZE)
+                        .onSuccess { loaded ->
+                            lotteryPage = page + 1
+                            _state.update {
+                                val items = if (refresh) loaded else it.lottery.items + loaded
+                                it.copy(
+                                    lottery =
+                                        PagedContent(
+                                            items = items,
+                                            loadState = PageLoadState.Idle,
+                                            endReached = loaded.size < PAGE_SIZE,
+                                            isRefreshing = false,
+                                        ),
+                                )
+                            }
+                        }.onFailure {
+                            _state.update {
+                                it.copy(
+                                    lottery =
+                                        it.lottery.copy(
+                                            loadState = PageLoadState.Error,
+                                            isRefreshing = false,
+                                        ),
+                                )
+                            }
+                        }
+                }
         }
 
         private fun loadPensionLottery(refresh: Boolean) {
             val current = state.value.pensionLottery
             if (!refresh && (current.loadState == PageLoadState.Loading || current.endReached)) return
 
-            launch {
-                if (refresh) pensionLotteryPage = 0
-                _state.update {
-                    it.copy(
-                        pensionLottery =
-                            it.pensionLottery.copy(
-                                loadState = PageLoadState.Loading,
-                                isRefreshing = refresh,
-                                endReached = if (refresh) false else it.pensionLottery.endReached,
-                            ),
-                    )
-                }
-
-                loadPensionLotteryRoundsUseCase(page = pensionLotteryPage, size = PAGE_SIZE)
-                    .onSuccess { loaded ->
-                        pensionLotteryPage++
-                        _state.update {
-                            val items = if (refresh) loaded else it.pensionLottery.items + loaded
-                            it.copy(
-                                pensionLottery =
-                                    PagedContent(
-                                        items = items,
-                                        loadState = PageLoadState.Idle,
-                                        endReached = loaded.size < PAGE_SIZE,
-                                        isRefreshing = false,
-                                    ),
-                            )
-                        }
-                    }.onFailure {
-                        _state.update {
-                            it.copy(
-                                pensionLottery =
-                                    it.pensionLottery.copy(
-                                        loadState = PageLoadState.Error,
-                                        isRefreshing = false,
-                                    ),
-                            )
-                        }
+            if (refresh) pensionLotteryJob?.cancel()
+            val page = if (refresh) 0 else pensionLotteryPage
+            pensionLotteryJob =
+                launch {
+                    _state.update {
+                        it.copy(
+                            pensionLottery =
+                                it.pensionLottery.copy(
+                                    loadState = PageLoadState.Loading,
+                                    isRefreshing = refresh,
+                                    endReached = if (refresh) false else it.pensionLottery.endReached,
+                                ),
+                        )
                     }
-            }
+
+                    loadPensionLotteryRoundsUseCase(page = page, size = PAGE_SIZE)
+                        .onSuccess { loaded ->
+                            pensionLotteryPage = page + 1
+                            _state.update {
+                                val items = if (refresh) loaded else it.pensionLottery.items + loaded
+                                it.copy(
+                                    pensionLottery =
+                                        PagedContent(
+                                            items = items,
+                                            loadState = PageLoadState.Idle,
+                                            endReached = loaded.size < PAGE_SIZE,
+                                            isRefreshing = false,
+                                        ),
+                                )
+                            }
+                        }.onFailure {
+                            _state.update {
+                                it.copy(
+                                    pensionLottery =
+                                        it.pensionLottery.copy(
+                                            loadState = PageLoadState.Error,
+                                            isRefreshing = false,
+                                        ),
+                                )
+                            }
+                        }
+                }
         }
 
         private fun insertLotteries(lotteries: List<List<String>>) {
@@ -222,24 +232,49 @@ class MyNumberViewModel
         }
 
         private fun getLottoTextOfImage(imagePath: String) {
-            val text = ocrService.getTextOfImage(imagePath)
-
-            val lottoNumbers = text.extractLottoNumbers()
-
-            if (lottoNumbers.isValidLottoNumbers()) {
-                insertLotteries(lotteries = lottoNumbers)
+            readTicket(imagePath, parse = LotteryTicketText::lottoRows) { rows ->
+                insertLotteries(lotteries = rows.toStringRows())
             }
         }
 
         private fun getPensionLottoTextOfImage(imagePath: String) {
-            val text = ocrService.getTextOfImage(imagePath)
-
-            val lottoNumbers = text.extractPensionLottoNumbers()
-
-            if (lottoNumbers.isValidPensionLottoNumbers()) {
-                insertPensionLotteries(pensionLotteries = lottoNumbers)
+            readTicket(imagePath, parse = LotteryTicketText::pensionRows) { rows ->
+                insertPensionLotteries(pensionLotteries = rows.toStringRows())
             }
         }
+
+        /**
+         * 사진에서 번호 줄을 읽는다. 인식은 몇 초 걸려 로딩을 보이고, 하나도 못 찾으면 안내한다.
+         * 예전에는 메인 스레드에서 돌아 화면이 멈췄고, 못 찾으면 아무 반응이 없었다.
+         */
+        private fun readTicket(
+            imagePath: String,
+            parse: (String) -> List<List<Int>>,
+            onFound: (List<List<Int>>) -> Unit,
+        ) {
+            if (state.value.isLoading) return
+            launch {
+                loading(isLoading = true)
+                val text =
+                    try {
+                        ocrService.getTextOfImage(imagePath)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        // 읽지 못한 것과 같게 안내한다. 사용자가 할 수 있는 일(다시 자르기)이 같다.
+                        ""
+                    }
+                val rows = parse(text)
+                loading(isLoading = false)
+                if (rows.isEmpty()) {
+                    _effect.send(Effect.ShowMessage(MyNumberMessage.TICKET_NUMBERS_NOT_FOUND))
+                } else {
+                    onFound(rows)
+                }
+            }
+        }
+
+        private fun List<List<Int>>.toStringRows(): List<List<String>> = map { row -> row.map(Int::toString) }
 
         private fun deleteLottery(userRoundIds: List<UserRoundId>) {
             launch {

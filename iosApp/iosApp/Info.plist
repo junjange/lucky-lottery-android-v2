@@ -4,6 +4,12 @@
 <dict>
     <key>CFBundleDevelopmentRegion</key>
     <string>ko</string>
+    <!-- 앱 언어는 한국어 하나다. 이게 있어야 시스템 뒤로 버튼, 알림 창 버튼 같은 시스템 문구가
+         기기 언어와 상관없이 한국어로 나온다. -->
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>ko</string>
+    </array>
     <key>CFBundleDisplayName</key>
     <string>행운복권</string>
     <key>CFBundleExecutable</key>
@@ -35,6 +41,9 @@
             <string>cstr6suwn9.skadnetwork</string>
         </dict>
     </array>
+    <!-- 시스템 HTTPS만 쓴다. 직접 만든 암호화를 넣으면 다시 정한다. -->
+    <key>ITSAppUsesNonExemptEncryption</key>
+    <false/>
     <key>LSRequiresIPhoneOS</key>
     <true/>
     <key>UIApplicationSceneManifest</key>
@@ -44,12 +53,15 @@
     </dict>
     <key>CADisableMinimumFrameDurationOnPhone</key>
     <true/>
-    <!-- 런치스크린에도 로고를 둔다. 비워 두면 흰 화면 → Compose 스플래시 → 홈으로
-         전환이 두 번 보인다. 스플래시와 같은 자리·같은 크기라 이어져 보인다. -->
+    <!-- 런치 스크린은 첫 화면(홈)과 거의 같게: 같은 바탕색(라이트/다크)에 탭 바 자리만 둔다.
+         Apple HIG "Launching": 런치 스크린은 브랜딩 자리가 아니고 로고/글자를 넣지 않는다.
+         예전에는 여기에 로고를 두고 그 위에 Compose 스플래시를 한 번 더 띄웠다. -->
     <key>UILaunchScreen</key>
     <dict>
-        <key>UIImageName</key>
-        <string>LaunchLogo</string>
+        <key>UIColorName</key>
+        <string>LaunchBackground</string>
+        <key>UITabBar</key>
+        <dict/>
     </dict>
     <key>UISupportedInterfaceOrientations</key>
     <array>

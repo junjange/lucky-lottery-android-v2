@@ -6,6 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -27,6 +28,12 @@ private val CenteredLineHeight =
         trim = LineHeightStyle.Trim.None,
     )
 
+/**
+ * 한국어를 어절(띄어쓰기) 단위로 줄바꿈한다. Android 기본값은 글자 단위라 "채워요"가 "채/워요"처럼
+ * 단어 가운데에서 끊겼다. 어절 단위 설정은 Android 전용 API라 플랫폼별로 둔다.
+ */
+internal expect val KoreanLineBreak: LineBreak
+
 private fun scaleStyle(
     fontFamily: FontFamily,
     size: Int,
@@ -40,6 +47,7 @@ private fun scaleStyle(
     lineHeight = lineHeight.sp,
     letterSpacing = tracking.em,
     lineHeightStyle = CenteredLineHeight,
+    lineBreak = KoreanLineBreak,
 )
 
 fun lottoTypography(fontFamily: FontFamily): Typography =
@@ -47,21 +55,22 @@ fun lottoTypography(fontFamily: FontFamily): Typography =
         // display — 당첨금처럼 화면의 주인공이 되는 숫자
         displayLarge = scaleStyle(fontFamily, 40, 48, FontWeight.Bold, -0.03f),
         displayMedium = scaleStyle(fontFamily, 32, 40, FontWeight.Bold, -0.03f),
-        displaySmall = scaleStyle(fontFamily, 28, 36, FontWeight.Bold, -0.025f),
+        displaySmall = scaleStyle(fontFamily, 24, 32, FontWeight.Bold, -0.025f),
         // headline — 화면 대제목
-        headlineLarge = scaleStyle(fontFamily, 24, 32, FontWeight.Bold, -0.02f),
+        headlineLarge = scaleStyle(fontFamily, 22, 30, FontWeight.Bold, -0.02f),
         headlineMedium = scaleStyle(fontFamily, 22, 30, FontWeight.Bold, -0.02f),
         headlineSmall = scaleStyle(fontFamily, 20, 28, FontWeight.Bold, -0.02f),
         // title — 카드·섹션 제목
-        titleLarge = scaleStyle(fontFamily, 18, 26, FontWeight.SemiBold, -0.02f),
+        // 시트·알림 창·결과 화면처럼 한 화면을 대표하는 제목. 카드 제목은 이보다 작게(17) 둔다.
+        titleLarge = scaleStyle(fontFamily, 20, 28, FontWeight.Bold, -0.02f),
         titleMedium = scaleStyle(fontFamily, 16, 24, FontWeight.SemiBold, -0.015f),
         titleSmall = scaleStyle(fontFamily, 15, 22, FontWeight.SemiBold, -0.01f),
         // body — 본문
-        bodyLarge = scaleStyle(fontFamily, 17, 26, FontWeight.Normal, -0.01f),
+        bodyLarge = scaleStyle(fontFamily, 16, 24, FontWeight.Normal, -0.01f),
         bodyMedium = scaleStyle(fontFamily, 15, 23, FontWeight.Normal, -0.01f),
         bodySmall = scaleStyle(fontFamily, 13, 20, FontWeight.Normal, -0.005f),
         // label — 버튼·보조 라벨
-        labelLarge = scaleStyle(fontFamily, 16, 22, FontWeight.SemiBold, -0.01f),
+        labelLarge = scaleStyle(fontFamily, 14, 20, FontWeight.SemiBold, -0.01f),
         labelMedium = scaleStyle(fontFamily, 13, 18, FontWeight.Medium, 0f),
         labelSmall = scaleStyle(fontFamily, 11, 16, FontWeight.Medium, 0f),
     )

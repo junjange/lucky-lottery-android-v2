@@ -7,13 +7,19 @@ import UIKit
 enum QrScannerBridgeSetup {
     static func register() {
         IosQrScannerBridge.shared.scan = { onResult in
-            guard let root = topViewController() else {
+            // 버튼을 연달아 누르면 스캐너가 두 번 뜨려다 두 번째 present가 무시되고 콜백이 꼬인다.
+            guard let root = topViewController(), !(root is QrScannerViewController) else {
                 onResult(nil)
                 return
             }
             let scanner = QrScannerViewController()
             scanner.modalPresentationStyle = .fullScreen
-            scanner.onResult = { value in
+            // 스캐너를 약하게 잡는다. 강하게 잡으면 스캐너 → 클로저 → 스캐너로 서로 잡아 화면이 해제되지 않았다.
+            scanner.onResult = { [weak scanner] value in
+                guard let scanner else {
+                    onResult(value)
+                    return
+                }
                 scanner.dismiss(animated: true) {
                     onResult(value)
                 }
@@ -22,16 +28,9 @@ enum QrScannerBridgeSetup {
         }
     }
 
+    /// 메인 창의 맨 위 화면. key window를 쓰지 않는 이유는 AdBridgeSetup.rootViewController 참고.
     private static func topViewController() -> UIViewController? {
-        var top = UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .flatMap { $0.windows }
-            .first { $0.isKeyWindow }?
-            .rootViewController
-        while let presented = top?.presentedViewController {
-            top = presented
-        }
-        return top
+        AdBridgeSetup.rootViewController()
     }
 }
 
@@ -39,19 +38,32 @@ final class QrScannerViewController: UIViewController, AVCaptureMetadataOutputOb
     var onResult: ((String?) -> Void)?
 
     private let session = AVCaptureSession()
+    /// 세션 시작·정지를 한 줄로 세운다. 시작이 끝나기 전에 '닫기'를 눌러도 정지가 시작 뒤에 돌아
+    /// 카메라가 켜진 채 남지 않는다. 둘 다 오래 걸리는 호출이라 메인 스레드에서 하지 않는다.
+    private let sessionQueue = DispatchQueue(label: "luckylottery.qr.session")
     private var didFinish = false
+    private var didRequestAccess = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .black
         setupCloseButton()
+    }
 
+    /// 권한 요청은 화면이 붙은 뒤에 한다. 이미 거부된 상태면 콜백이 바로 오는데,
+    /// viewDidLoad 시점에는 아직 화면 계층에 없어 알림 창을 띄우지 못한다.
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        guard !didRequestAccess else { return }
+        didRequestAccess = true
         AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
             DispatchQueue.main.async {
                 guard let self else { return }
                 if granted {
                     self.startSession()
                 } else {
+                    // 방금 시스템 창에서 거부했으면 그 선택을 존중해 조용히 닫는다. 다음에 QR 확인을 누르면
+                    // 이미 거부된 상태라 Kotlin(QrScanLauncher.ios.kt)이 스캐너 대신 설정 안내 창을 띄운다.
                     self.finish(with: nil)
                 }
             }
@@ -83,7 +95,7 @@ final class QrScannerViewController: UIViewController, AVCaptureMetadataOutputOb
         preview.videoGravity = .resizeAspectFill
         view.layer.insertSublayer(preview, at: 0)
 
-        DispatchQueue.global(qos: .userInitiated).async { [session] in
+        sessionQueue.async { [session] in
             session.startRunning()
         }
     }
@@ -135,8 +147,10 @@ final class QrScannerViewController: UIViewController, AVCaptureMetadataOutputOb
     private func finish(with value: String?) {
         guard !didFinish else { return }
         didFinish = true
-        if session.isRunning {
-            session.stopRunning()
+        sessionQueue.async { [session] in
+            if session.isRunning {
+                session.stopRunning()
+            }
         }
         onResult?(value)
     }

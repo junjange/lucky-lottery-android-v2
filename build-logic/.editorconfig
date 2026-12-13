@@ -1,0 +1,3 @@
+[*.{kt,kts}]
+# 컨벤션 플러그인 패키지(junjange.build_logic.convention)는 플러그인 id와 묶여 있어 그대로 둔다.
+ktlint_standard_package-name = disabled

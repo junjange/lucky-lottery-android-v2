@@ -4,9 +4,15 @@ plugins {
 
 android {
     namespace = "junjange.feature.setting"
-    compileSdk = libs.versions.compile.sdk.get().toInt()
+    compileSdk =
+        libs.versions.compile.sdk
+            .get()
+            .toInt()
     defaultConfig {
-        minSdk = libs.versions.min.sdk.get().toInt()
+        minSdk =
+            libs.versions.min.sdk
+                .get()
+                .toInt()
         buildConfigField(
             "String",
             "VERSION_NAME",

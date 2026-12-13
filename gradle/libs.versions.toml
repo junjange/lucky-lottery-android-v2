@@ -2,15 +2,15 @@
 # app
 compile-sdk = "36"
 min-sdk = "24"
-version-code = "14"
-version-name = "3.3.0"
+# Android와 iOS가 같은 값을 쓴다. 바꾼 뒤 ./gradlew syncIosVersion 으로 iOS 설정에 옮긴다.
+version-code = "20"
+version-name = "3.4.0"
 
 # plugins
 kotlin-lang = "2.2.20"
 android-gradle-plugin = "8.13.0"
 kotlin-multiplatform = "2.2.20"
 compose-multiplatform = "1.10.1"
-navigation-compose-multiplatform = "2.9.2"
 lifecycle-viewmodel-compose-multiplatform = "2.10.0"
 
 # libraries
@@ -21,7 +21,6 @@ material = "1.12.0"
 ## compose
 compose = "1.10.1"
 compose-ui = "1.9.3"
-navigation = "2.9.5"
 
 ## test
 junit = "4.13.2"
@@ -49,7 +48,7 @@ ktorfit-ksp-version = "2.7.1-2.0.4"
 
 # serialization
 serialization = "1.6.3"
-kotlinx-datetime = "0.4.0"
+kotlinx-datetime = "0.7.1"
 
 # room
 room = "2.8.2"
@@ -61,7 +60,16 @@ coil3 = "3.0.4"
 work = "2.9.0"
 koin-workmanager = "4.0.0"
 
+# 코드 품질 (compose-multiplatform-template와 같은 버전)
+spotless = "8.10.3"
+ktlint = "1.8.0"
+detekt = "1.23.8"
+# 0.4.28 is the last compose-rules release built for detekt 1.23.x; 0.5.0+ requires detekt 2.0.
+composeRules = "0.4.28"
+
 [libraries]
+core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version = "1.2.0" }
+compose-rules-detekt = { module = "io.nlopez.compose.rules:detekt", version.ref = "composeRules" }
 # default
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin-lang" }
 android-gradle-plugin = { group = "com.android.tools.build", name = "gradle", version.ref = "android-gradle-plugin" }
@@ -83,7 +91,6 @@ compose-ui-tooling-debug = { group = "androidx.compose.ui", name = "ui-tooling" 
 compose-material = { group = "androidx.compose.material", name = "material", version = "1.7.8" }
 activity-compose-versioned = { group = "androidx.activity", name = "activity-compose", version = "1.10.1" }
 compose-material3 = { group = "androidx.compose.material3", name = "material3", version = "1.3.1" }
-compose-navigation = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigation" }
 compose-compiler-gradle-plugin = { module = "org.jetbrains.kotlin:compose-compiler-gradle-plugin", version.ref = "kotlin-lang" }
 
 # test
@@ -102,6 +109,7 @@ koin-test = { group = "io.insert-koin", name = "koin-test", version.ref = "koin"
 koin-test-junit4 = { group = "io.insert-koin", name = "koin-test-junit4", version.ref = "koin" }
 image-cropper = { module = "com.vanniktech:android-image-cropper", version.ref = "image-cropper" }
 coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
+coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 
 
 # google
@@ -120,12 +128,10 @@ ktorfit-lib = { module = "de.jensklingenberg.ktorfit:ktorfit-lib", version.ref =
 ktorfit-ksp = { module = "de.jensklingenberg.ktorfit:ktorfit-ksp", version.ref = "ktorfit-ksp-version" }
 
 # Compose Multiplatform
-navigation-compose-multiplatform = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "navigation-compose-multiplatform" }
 lifecycle-viewmodel-compose-multiplatform = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle-viewmodel-compose-multiplatform" }
 koin-compose = { group = "io.insert-koin", name = "koin-compose", version.ref = "koin-compose" }
-koin-compose-viewmodel = { group = "io.insert-koin", name = "koin-compose-viewmodel", version.ref = "koin-compose" }
 compose-multiplatform-gradle-plugin = { module = "org.jetbrains.compose:compose-gradle-plugin", version.ref = "compose-multiplatform" }
-# navigation-compose가 안에서 쓰지만 implementation이라 노출되지 않아, 직접 쓰는 모듈이 따로 선언한다.
+# BackHandler. 쓰는 모듈이 직접 선언한다.
 compose-ui-backhandler = { module = "org.jetbrains.compose.ui:ui-backhandler", version.ref = "compose-multiplatform" }
 
 compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "compose-bom" }
@@ -156,11 +162,12 @@ koin-androidx-workmanager = { group = "io.insert-koin", name = "koin-androidx-wo
 [bundles]
 android = ["core-ktx", "lifecycle-runtime-ktx", "material", "image-cropper", "zxing-android-embedded", "zxing-core"]
 kotlin = ["coroutines-core", "kotlinx-serialization", "kotlinx-datetime"]
-compose = ["activity-compose", "compose-lifecycle", "compose-ui", "compose-ui-graphics", "compose-ui-tooling-preview", "compose-material", "compose-material3", "compose-navigation"]
 common = ["koin-android", "koin-core", "koin-androidx-compose"]
 workmanager = ["work-runtime-ktx", "koin-androidx-workmanager"]
 
 [plugins]
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
+detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 android-application = { id = "com.android.application", version.ref = "android-gradle-plugin" }
 android-library = { id = "com.android.library", version.ref = "android-gradle-plugin" }
 ksp = { id = "com.google.devtools.ksp", version = "2.2.20-2.0.4" }

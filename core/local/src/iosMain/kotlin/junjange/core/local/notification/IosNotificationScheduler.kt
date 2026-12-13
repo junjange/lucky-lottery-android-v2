@@ -1,8 +1,6 @@
 package junjange.core.local.notification
 
 import platform.Foundation.NSDateComponents
-import platform.UserNotifications.UNAuthorizationOptionAlert
-import platform.UserNotifications.UNAuthorizationOptionSound
 import platform.UserNotifications.UNCalendarNotificationTrigger
 import platform.UserNotifications.UNMutableNotificationContent
 import platform.UserNotifications.UNNotificationRequest
@@ -15,8 +13,8 @@ internal class IosNotificationScheduler : NotificationScheduler {
             id = LOTTO_ID,
             weekday = SATURDAY,
             hour = LOTTO_NOTIFICATION_HOUR,
-            title = "로또6/45 당첨번호가 발표되었어요!",
-            body = "지금 바로 당첨번호를 확인해보세요",
+            title = "로또 6/45 당첨번호가 나왔어요",
+            body = "내 번호가 당첨됐는지 확인해 보세요",
         )
 
     override fun cancelLottoNotification() = cancel(LOTTO_ID)
@@ -26,8 +24,8 @@ internal class IosNotificationScheduler : NotificationScheduler {
             id = PENSION_LOTTO_ID,
             weekday = THURSDAY,
             hour = PENSION_LOTTO_NOTIFICATION_HOUR,
-            title = "연금복권720+ 당첨번호가 발표되었어요!",
-            body = "지금 바로 당첨번호를 확인해보세요",
+            title = "연금복권 720+ 당첨번호가 나왔어요",
+            body = "내 번호가 당첨됐는지 확인해 보세요",
         )
 
     override fun cancelPensionLottoNotification() = cancel(PENSION_LOTTO_ID)
@@ -39,10 +37,9 @@ internal class IosNotificationScheduler : NotificationScheduler {
         title: String,
         body: String,
     ) {
+        // 권한은 알림 설정 화면(NotificationRoute)이 스위치를 켜기 전에 받는다. 여기서 다시 물으면
+        // 결과를 버리는 두 번째 요청이 될 뿐이다.
         val center = UNUserNotificationCenter.currentNotificationCenter()
-        center.requestAuthorizationWithOptions(
-            UNAuthorizationOptionAlert or UNAuthorizationOptionSound,
-        ) { _, _ -> }
 
         val content =
             UNMutableNotificationContent().apply {
@@ -64,7 +61,8 @@ internal class IosNotificationScheduler : NotificationScheduler {
     }
 
     private fun cancel(id: String) {
-        UNUserNotificationCenter.currentNotificationCenter()
+        UNUserNotificationCenter
+            .currentNotificationCenter()
             .removePendingNotificationRequestsWithIdentifiers(listOf(id))
     }
 

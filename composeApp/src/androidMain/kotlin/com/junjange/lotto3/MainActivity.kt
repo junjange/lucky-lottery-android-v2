@@ -1,11 +1,14 @@
 package com.junjange.lotto3
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
@@ -14,8 +17,10 @@ import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.google.zxing.integration.android.IntentIntegrator
 import junjange.core.designsystem.theme.LottoTheme
-import junjange.shared.navigation.LotteryNavHost
 import junjange.core.ui.base.BaseActivity
+import junjange.core.ui.platform.StoreScreenshotMode
+import junjange.feature.home.lotteryQrUrlOrNull
+import junjange.shared.navigation.LotteryNavHost
 
 class MainActivity : BaseActivity() {
     private val scanLauncher: ActivityResultLauncher<Intent> =
@@ -26,13 +31,20 @@ class MainActivity : BaseActivity() {
     private var mInterstitialAd: InterstitialAd? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // 시스템 스플래시를 설치하고 바로 넘어간다. 기다릴 로딩이 없다(당첨번호는 홈의 스켈레톤이 받는다).
+        installSplashScreen()
         super.onCreate(savedInstanceState)
+        // 스토어 스크린샷용(디버그 빌드만): adb shell am start ... --ez store_screenshots true
+        if (BuildConfig.DEBUG && intent.getBooleanExtra("store_screenshots", false)) {
+            StoreScreenshotMode.enabled = true
+        }
         setupInterstitialAd()
 
         setContent {
             LottoTheme {
                 LotteryNavHost(
                     onLaunchQrScanner = ::initiateScan,
+                    showsDeveloperTools = BuildConfig.DEBUG && !StoreScreenshotMode.enabled,
                 )
             }
         }
@@ -53,27 +65,49 @@ class MainActivity : BaseActivity() {
         resultCode: Int,
         data: Intent?,
     ) {
-        val result = IntentIntegrator.parseActivityResult(resultCode, data)
+        // 스캔을 취소해도 parseActivityResult는 null이 아니라 contents만 null인 결과를 준다.
+        // 예전에는 이때도 전면광고를 띄웠다(사용자가 기대하지 않은 광고 노출).
+        val contents = IntentIntegrator.parseActivityResult(resultCode, data)?.contents ?: return
+        val url = lotteryQrUrlOrNull(contents)
+        if (url == null) {
+            Toast.makeText(this, R.string.qr_not_lottery, Toast.LENGTH_SHORT).show()
+            return
+        }
+        showInterstitialThen { openUrl(url) }
+    }
 
-        if (result != null) {
-            if (mInterstitialAd != null) {
-                mInterstitialAd?.show(this@MainActivity)
-                mInterstitialAd?.fullScreenContentCallback =
-                    object : FullScreenContentCallback() {
-                        override fun onAdDismissedFullScreenContent() {
-                            result.contents?.let {
-                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(result.contents))
-                                startActivity(intent)
-                            }
-                            mInterstitialAd = null
-                            setupInterstitialAd()
-                        }
+    /**
+     * 전면광고를 띄우고, 닫히거나 띄우지 못하면 [next]를 한다. 광고가 준비되지 않았으면 바로 [next].
+     * 예전에는 광고가 없거나 표시에 실패하면 스캔 결과를 버려서 아무 일도 일어나지 않았다.
+     */
+    private fun showInterstitialThen(next: () -> Unit) {
+        val ad = mInterstitialAd
+        if (ad == null) {
+            next()
+            return
+        }
+        mInterstitialAd = null
+        ad.fullScreenContentCallback =
+            object : FullScreenContentCallback() {
+                override fun onAdDismissedFullScreenContent() {
+                    setupInterstitialAd()
+                    next()
+                }
 
-                        override fun onAdFailedToShowFullScreenContent(adError: AdError) {
-                            mInterstitialAd = null
-                        }
-                    }
+                override fun onAdFailedToShowFullScreenContent(adError: AdError) {
+                    setupInterstitialAd()
+                    next()
+                }
             }
+        ad.show(this)
+    }
+
+    private fun openUrl(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (e: ActivityNotFoundException) {
+            // 브라우저가 하나도 없는 기기
+            Toast.makeText(this, R.string.qr_no_browser, Toast.LENGTH_SHORT).show()
         }
     }
 

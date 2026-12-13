@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(//**/*.jks)",
+      "Read(//**/*.keystore)",
+      "Read(//**/*.p12)",
+      "Read(//**/*.pfx)",
+      "Read(//**/*.p8)",
+      "Read(~/.gradle/gradle.properties)",
+      "Read(~/.config/**/secret*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/google-services.json)",
+      "Read(**/GoogleService-Info.plist)"
+    ]
+  }
+}

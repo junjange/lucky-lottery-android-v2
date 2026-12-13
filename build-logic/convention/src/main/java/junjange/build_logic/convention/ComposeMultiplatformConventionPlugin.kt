@@ -24,9 +24,19 @@ class ComposeMultiplatformConventionPlugin : Plugin<Project> {
             val libs = extensions.getByType(VersionCatalogsExtension::class.java).named("libs")
 
             extensions.configure<LibraryExtension> {
-                compileSdk = libs.findVersion("compile-sdk").get().toString().toInt()
+                compileSdk =
+                    libs
+                        .findVersion("compile-sdk")
+                        .get()
+                        .toString()
+                        .toInt()
                 defaultConfig {
-                    minSdk = libs.findVersion("min-sdk").get().toString().toInt()
+                    minSdk =
+                        libs
+                            .findVersion("min-sdk")
+                            .get()
+                            .toString()
+                            .toInt()
                 }
                 compileOptions {
                     sourceCompatibility = JavaVersion.VERSION_1_8
@@ -65,12 +75,10 @@ class ComposeMultiplatformConventionPlugin : Plugin<Project> {
                 sourceSets.androidMain.dependencies {
                     implementation(libs.findLibrary("koin-android").get())
                     implementation(libs.findLibrary("koin-androidx-compose").get())
-                    implementation(libs.findLibrary("koin-compose-viewmodel").get())
                     implementation(libs.findLibrary("lifecycle-viewmodel-compose-multiplatform").get())
                     implementation(libs.findLibrary("activity-compose-versioned").get())
                     implementation(libs.findLibrary("compose-material3").get())
                     implementation(libs.findLibrary("compose-material").get())
-                    implementation(libs.findLibrary("compose-navigation").get())
                     implementation(libs.findLibrary("compose-lifecycle").get())
                     implementation(libs.findLibrary("core-ktx").get())
                 }

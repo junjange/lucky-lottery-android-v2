@@ -13,8 +13,11 @@ import platform.UIKit.UIView
  * ```
  */
 object IosAdBridge {
-    /** 320x50 배너 UIView를 생성해 반환. 미등록 시 배너 영역은 비워진다. */
-    var bannerFactory: (() -> UIView)? = null
+    /**
+     * 320x50 배너 UIView를 만들어 돌려준다. 로드에 실패하면 onFailed를 부른다(배너 자리를 접는다).
+     * 미등록 시 배너 영역은 비워진다.
+     */
+    var bannerFactory: ((onFailed: () -> Unit) -> UIView)? = null
 
     /**
      * 전면광고를 표시하고, 광고가 닫히면(또는 표시 실패 시) onDismissed를 호출한다.

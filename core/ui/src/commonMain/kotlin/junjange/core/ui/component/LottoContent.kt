@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -30,8 +29,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import junjange.core.designsystem.components.LottoFilledIconButton
+import junjange.core.designsystem.components.LottoPlainTextButton
 import junjange.core.designsystem.theme.LottoBlack
 import junjange.core.designsystem.theme.LottoBlue
 import junjange.core.designsystem.theme.LottoError
@@ -45,7 +48,27 @@ import junjange.core.designsystem.theme.toLotteryColor
 import junjange.core.domain.model.LotteryNumbers
 import junjange.core.domain.model.LottoType
 import junjange.core.domain.model.PensionLotteryHome
-import junjange.core.ui.resources.*
+import junjange.core.ui.resources.Res
+import junjange.core.ui.resources.bonus_numbers_title
+import junjange.core.ui.resources.error_retry_button
+import junjange.core.ui.resources.first_prize_detail
+import junjange.core.ui.resources.first_prize_total
+import junjange.core.ui.resources.group_title
+import junjange.core.ui.resources.ic_chevron_left
+import junjange.core.ui.resources.ic_chevron_right
+import junjange.core.ui.resources.ic_plus
+import junjange.core.ui.resources.lottery_card_failed
+import junjange.core.ui.resources.lotto_645_title
+import junjange.core.ui.resources.lotto_720_title
+import junjange.core.ui.resources.next_round
+import junjange.core.ui.resources.pension_bonus_group_all
+import junjange.core.ui.resources.pension_first_prize
+import junjange.core.ui.resources.pension_first_prize_amount
+import junjange.core.ui.resources.pension_first_prize_detail
+import junjange.core.ui.resources.previous_round
+import junjange.core.ui.resources.round_unannounced
+import junjange.core.ui.resources.round_with_date
+import junjange.core.ui.resources.winning_numbers_title
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -265,9 +288,15 @@ fun LotteryCard(
         Column(modifier = Modifier.padding(LottoSpacing.lg)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
+                    // 카드 안 제목은 화면 제목(20)보다 한 단 작게 둔다. 20이면 카드마다 제목이 화면 제목처럼 커 보였다.
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.titleLarge,
+                        style =
+                            MaterialTheme.typography.titleMedium.copy(
+                                fontSize = 17.sp,
+                                lineHeight = 24.sp,
+                                fontWeight = FontWeight.Bold,
+                            ),
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Spacer(modifier = Modifier.height(LottoSpacing.xxs))
@@ -284,6 +313,26 @@ fun LotteryCard(
             content()
         }
     }
+}
+
+/** 한쪽 복권만 불러오지 못했을 때 그 카드 자리. 다른 카드는 그대로 보인다. */
+@Composable
+private fun LotteryCardFailed(
+    title: String,
+    onRetry: () -> Unit,
+) {
+    LotteryCard(
+        title = title,
+        subtitle = stringResource(Res.string.lottery_card_failed),
+        trailing = {
+            LottoPlainTextButton(
+                text = stringResource(Res.string.error_retry_button),
+                onClick = onRetry,
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+            )
+        },
+    ) {}
 }
 
 fun String?.parseDateToKoreanFormat(): String {
@@ -318,6 +367,9 @@ fun LottoContent(
     canGoPreviousPension: Boolean,
     canGoNextPension: Boolean,
     modifier: Modifier = Modifier,
+    isLotteryFailed: Boolean = false,
+    isPensionFailed: Boolean = false,
+    onRetry: () -> Unit = {},
 ) {
     Column(
         modifier =
@@ -326,7 +378,13 @@ fun LottoContent(
                 .padding(horizontal = LottoSpacing.screenHorizontal),
         verticalArrangement = Arrangement.spacedBy(LottoSpacing.base),
     ) {
-        if (lotteryNumbers == null) LotteryCardSkeleton(ballCount = LOTTO_SKELETON_BALLS)
+        if (lotteryNumbers == null) {
+            if (isLotteryFailed) {
+                LotteryCardFailed(title = stringResource(Res.string.lotto_645_title), onRetry = onRetry)
+            } else {
+                LotteryCardSkeleton(ballCount = LOTTO_SKELETON_BALLS)
+            }
+        }
 
         lotteryNumbers?.let { numbers ->
             LotteryCard(
@@ -365,7 +423,13 @@ fun LottoContent(
             }
         }
 
-        if (pensionLotteryHome == null) LotteryCardSkeleton(ballCount = PENSION_SKELETON_BALLS)
+        if (pensionLotteryHome == null) {
+            if (isPensionFailed) {
+                LotteryCardFailed(title = stringResource(Res.string.lotto_720_title), onRetry = onRetry)
+            } else {
+                LotteryCardSkeleton(ballCount = PENSION_SKELETON_BALLS)
+            }
+        }
 
         pensionLotteryHome?.let { pension ->
             LotteryCard(
@@ -410,6 +474,12 @@ fun LottoContent(
                             ).map { it.toString() },
                     )
                 }
+
+                Spacer(modifier = Modifier.height(LottoSpacing.lg))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Spacer(modifier = Modifier.height(LottoSpacing.base))
+
+                PensionPrizeSummary()
             }
         }
     }
@@ -470,7 +540,7 @@ private fun RoundStepButton(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    FilledIconButton(
+    LottoFilledIconButton(
         onClick = onClick,
         modifier = Modifier.size(36.dp),
         enabled = enabled,
@@ -524,13 +594,54 @@ private fun PrizeSummary(
     }
 }
 
-// 단위를 붙인 뒤 항상 '원'으로 끝나게 한다.
-private fun Long.formatPrizeAmount(): String =
-    when {
-        this >= 100_000_000 -> "${this / 100_000_000}억원"
-        this >= 10_000 -> "${this / 10_000}만원"
-        else -> "${this}원"
+/**
+ * 연금복권 1등 당첨금. 로또와 달리 회차마다 바뀌지 않는 고정 금액이라(월 700만원 × 20년)
+ * 서버 데이터 없이 적는다. 로또 카드의 [PrizeSummary]와 같은 층위로 둔다.
+ */
+@Composable
+private fun PensionPrizeSummary() {
+    Column {
+        Text(
+            text = stringResource(Res.string.pension_first_prize),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.height(LottoSpacing.xs))
+        Text(
+            text = stringResource(Res.string.pension_first_prize_amount),
+            style = MaterialTheme.typography.displaySmall,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Spacer(modifier = Modifier.height(LottoSpacing.xs))
+        Text(
+            text = stringResource(Res.string.pension_first_prize_detail),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
+}
+
+/**
+ * 당첨금을 "23억 4,567만원"처럼 읽는다. 만 단위 아래는 버린다(당첨금 안내에서 원 단위까지 읽을 일이 없다).
+ * 예전에는 억 단위 아래를 통째로 버려 23억 4,567만원이 "23억원"으로, 1,234만원이 쉼표 없이 "1234만원"으로 보였다.
+ */
+fun Long.formatPrizeAmount(): String {
+    val eok = this / 100_000_000
+    val man = this % 100_000_000 / 10_000
+    return when {
+        eok > 0 && man > 0 -> "${eok.withComma()}억 ${man.withComma()}만원"
+        eok > 0 -> "${eok.withComma()}억원"
+        man > 0 -> "${man.withComma()}만원"
+        else -> "${withComma()}원"
+    }
+}
+
+private fun Long.withComma(): String =
+    toString()
+        .reversed()
+        .chunked(3)
+        .joinToString(",")
+        .reversed()
 
 /** 6/45 골격의 볼 수. 당첨번호 여섯 개 + 보너스. */
 private const val LOTTO_SKELETON_BALLS = 7
@@ -551,7 +662,10 @@ private const val SKELETON_PULSE_MILLIS = 900
  * 카드 높이도 같아서 데이터가 도착할 때 화면이 위아래로 튀지 않는다.
  */
 @Composable
-private fun LotteryCardSkeleton(ballCount: Int) {
+fun LotteryCardSkeleton(
+    ballCount: Int,
+    modifier: Modifier = Modifier,
+) {
     val transition = rememberInfiniteTransition()
     val alpha by transition.animateFloat(
         initialValue = 0.45f,
@@ -564,7 +678,7 @@ private fun LotteryCardSkeleton(ballCount: Int) {
     )
 
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = LottoShapeTokens.card,
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
     ) {

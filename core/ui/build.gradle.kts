@@ -14,10 +14,16 @@ val bannerAdUnitId = localProperties.getProperty("BANNER_AD_UNIT_ID") ?: "\"\""
 
 android {
     namespace = "junjange.core.ui"
-    compileSdk = libs.versions.compile.sdk.get().toInt()
+    compileSdk =
+        libs.versions.compile.sdk
+            .get()
+            .toInt()
 
     defaultConfig {
-        minSdk = libs.versions.min.sdk.get().toInt()
+        minSdk =
+            libs.versions.min.sdk
+                .get()
+                .toInt()
 
         buildConfigField("String", "FULL_SCREEN_AD_UNIT_ID", fullScreenAdUnitId)
         buildConfigField("String", "BANNER_AD_UNIT_ID", bannerAdUnitId)
@@ -55,7 +61,6 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.google.admob.ads)
             implementation(libs.core.ktx)
-            implementation(libs.compose.navigation)
         }
     }
 }

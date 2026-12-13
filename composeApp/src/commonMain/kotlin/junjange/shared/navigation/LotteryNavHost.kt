@@ -3,9 +3,7 @@ package junjange.shared.navigation
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -19,114 +17,46 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.navigation.NavType
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
-import androidx.savedstate.read
-import junjange.core.domain.model.LottoType
 import junjange.core.ui.resources.Res
 import junjange.core.ui.resources.ic_clover
 import junjange.core.ui.resources.ic_home
-import junjange.core.ui.resources.ic_plus
 import junjange.core.ui.resources.ic_settings
 import junjange.feature.home.HomeScreen
 import junjange.feature.home.HomeViewModel
 import junjange.feature.mynumber.MyNumberScreen
+import junjange.feature.mynumber.MyNumberViewModel
 import junjange.feature.notification.NotificationRoute
 import junjange.feature.notification.NotificationViewModel
-import junjange.feature.randomnumber.RandomNumberScreen
-import junjange.feature.randomnumber.RandomNumberViewModel
-import junjange.feature.randomnumbergeneration.RandomNumberGenerationScreen
-import junjange.feature.randomnumbergeneration.RandomNumberGenerationViewModel
 import junjange.feature.setting.SettingScreen
 import junjange.feature.setting.SettingViewModel
-import junjange.feature.splash.SplashScreen
-import junjange.feature.splash.SplashViewModel
+import junjange.shared.di.lifecycleViewModel
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
-import org.koin.compose.koinInject
-import org.koin.core.parameter.parametersOf
 
 /**
- * Shared Compose-Multiplatform navigation graph, in commonMain so both platforms can
- * use it. iOS renders this in place of the previous hand-rolled enum navigation.
- * Screens are wired in as they migrate to commonMain.
+ * 앱의 첫 화면. 하단 탭(홈 / 내 번호 / 설정)을 그린다.
+ *
+ * 예전에는 랜덤 번호 탭에서 번호 생성 화면으로 넘어가는 경로가 있어 내비게이션 그래프를 두었다.
+ * 그 기능이 번호 담기 화면의 '자동'으로 합쳐지면서 넘어갈 화면이 없어졌다.
+ *
+ * 별도 스플래시 화면을 두지 않고 바로 홈으로 간다. Android 12+ 시스템 스플래시(core-splashscreen)가
+ * 앱 아이콘을 잠깐 보이고, 당첨번호는 홈의 스켈레톤이 받는다. 공식 가이드는 커스텀 스플래시를 없애라고 권한다.
+ *
+ * @param showsDeveloperTools 설정에 개발용 메뉴(더미 데이터 넣기)를 보일지. 디버그 빌드에서만 true.
  */
-object Routes {
-    const val SPLASH = "splash"
-    const val MAIN = "main"
-    const val RANDOM_GENERATION = "random_generation/{lottoType}"
-
-    fun randomGeneration(lottoType: String): String = "random_generation/$lottoType"
-}
-
 @Composable
 fun LotteryNavHost(
     onLaunchQrScanner: (() -> Unit)? = null,
+    showsDeveloperTools: Boolean = false,
 ) {
-    val navController = rememberNavController()
-
-    NavHost(navController = navController, startDestination = Routes.SPLASH) {
-        composable(Routes.SPLASH) {
-            SplashScreen(
-                viewModel = koinInject<SplashViewModel>(),
-                navigateToMain = {
-                    navController.navigate(Routes.MAIN) {
-                        popUpTo(Routes.SPLASH) { inclusive = true }
-                    }
-                },
-            )
-        }
-
-        composable(Routes.MAIN) { backStackEntry ->
-            val requestedMyNumberPage by backStackEntry.savedStateHandle
-                .getStateFlow<String?>(KEY_MY_NUMBER_PAGE, null)
-                .collectAsState()
-            MainTabs(
-                requestedMyNumberPage = requestedMyNumberPage,
-                onMyNumberPageConsumed = { backStackEntry.savedStateHandle[KEY_MY_NUMBER_PAGE] = null },
-                onLaunchQrScanner = onLaunchQrScanner,
-                onNavigateToRandomGeneration = { lottoType ->
-                    navController.navigate(Routes.randomGeneration(lottoType.name))
-                },
-            )
-        }
-
-        composable(
-            route = Routes.RANDOM_GENERATION,
-            arguments = listOf(navArgument("lottoType") { type = NavType.StringType }),
-            enterTransition = { slideInHorizontally(initialOffsetX = { it }) },
-            exitTransition = { slideOutHorizontally(targetOffsetX = { -it / 4 }) },
-            popEnterTransition = { slideInHorizontally(initialOffsetX = { -it / 4 }) },
-            popExitTransition = { slideOutHorizontally(targetOffsetX = { it }) },
-        ) { backStackEntry ->
-            val lottoType = backStackEntry.arguments?.read { getStringOrNull("lottoType") }.orEmpty()
-            RandomNumberGenerationScreen(
-                viewModel = koinInject<RandomNumberGenerationViewModel> { parametersOf(lottoType) },
-                navigateToMain = { initialPage ->
-                    runCatching { navController.getBackStackEntry(Routes.MAIN) }
-                        .getOrNull()
-                        ?.savedStateHandle
-                        ?.set(KEY_MY_NUMBER_PAGE, initialPage)
-                    navController.popBackStack(Routes.MAIN, inclusive = false)
-                },
-                onBack = { navController.popBackStack() },
-            )
-        }
-    }
+    MainTabs(showsDeveloperTools = showsDeveloperTools, onLaunchQrScanner = onLaunchQrScanner)
 }
-
-private const val KEY_MY_NUMBER_PAGE = "myNumberPage"
 
 /**
  * 하단 탭.
@@ -141,7 +71,6 @@ private enum class Tab(
 ) {
     HOME("홈", Res.drawable.ic_home),
     MY_NUMBER("내 번호", Res.drawable.ic_clover),
-    RANDOM_NUMBER("랜덤 번호", Res.drawable.ic_plus),
     SETTING("설정", Res.drawable.ic_settings),
 }
 
@@ -154,25 +83,15 @@ private val TabSaver: Saver<Tab, String> =
 
 @Composable
 private fun MainTabs(
-    requestedMyNumberPage: String?,
-    onMyNumberPageConsumed: () -> Unit,
+    showsDeveloperTools: Boolean,
     onLaunchQrScanner: (() -> Unit)?,
-    onNavigateToRandomGeneration: (LottoType) -> Unit,
 ) {
     var selectedTab by rememberSaveable(stateSaver = TabSaver) { mutableStateOf(Tab.HOME) }
-    var myNumberInitialPage by rememberSaveable { mutableStateOf(0) }
 
     // 탭 바를 내려야 하는 화면이 떠 있는지. 삭제 모드에서는 하단에 삭제 버튼만 남아야 하고,
     // 번호를 담는 화면은 전체 화면이라 탭 바가 남아 있으면 아래가 두 겹이 되고
     // 고르던 중에 다른 탭으로 새어나갈 수 있다.
     var isChromeHidden by remember { mutableStateOf(false) }
-
-    LaunchedEffect(requestedMyNumberPage) {
-        requestedMyNumberPage ?: return@LaunchedEffect
-        myNumberInitialPage = requestedMyNumberPage.toIntOrNull() ?: 0
-        selectedTab = Tab.MY_NUMBER
-        onMyNumberPageConsumed()
-    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -220,35 +139,30 @@ private fun MainTabs(
                 Tab.HOME -> {
                     val qrScanAndOpen = junjange.feature.home.rememberQrScanAndOpen()
                     HomeScreen(
-                        viewModel = koinInject<HomeViewModel>(),
+                        viewModel = lifecycleViewModel<HomeViewModel>(),
                         navigateToQRScanner = onLaunchQrScanner ?: qrScanAndOpen ?: {},
                     )
                 }
 
-                Tab.MY_NUMBER ->
+                Tab.MY_NUMBER -> {
                     MyNumberScreen(
-                        viewModel = koinInject(),
-                        initialPage = myNumberInitialPage,
+                        viewModel = lifecycleViewModel<MyNumberViewModel>(),
                         onChromeHidden = { isChromeHidden = it },
                     )
-
-                Tab.RANDOM_NUMBER ->
-                    RandomNumberScreen(
-                        viewModel = remember { RandomNumberViewModel() },
-                        navigateRandomNumberGeneration = onNavigateToRandomGeneration,
-                    )
+                }
 
                 Tab.SETTING -> {
                     val settingActions = junjange.feature.setting.rememberSettingActions()
                     SettingScreen(
-                        viewModel = koinInject<SettingViewModel>(),
+                        viewModel = lifecycleViewModel<SettingViewModel>(),
                         // 알림 권한 요청이 플랫폼마다 달라 셸이 래퍼를 넣어 준다.
                         notificationSection = {
-                            NotificationRoute(viewModel = koinInject<NotificationViewModel>())
+                            NotificationRoute(viewModel = lifecycleViewModel<NotificationViewModel>())
                         },
                         onOpenUrl = settingActions.openUrl,
                         onOpenReview = settingActions.openReview,
                         versionName = settingActions.versionName,
+                        showsDeveloperTools = showsDeveloperTools,
                     )
                 }
             }

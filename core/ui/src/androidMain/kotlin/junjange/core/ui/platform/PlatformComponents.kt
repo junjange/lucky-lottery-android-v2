@@ -8,5 +8,6 @@ import junjange.core.ui.component.AdmobBanner
 
 @Composable
 actual fun PlatformAdBanner(modifier: Modifier) {
+    if (StoreScreenshotMode.enabled) return
     AdmobBanner(modifier = modifier)
 }

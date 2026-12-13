@@ -5,4 +5,13 @@
         <item name="android:actionMenuTextColor">@color/black</item>
     </style>
 
+    <!--
+        앱을 켤 때 시스템 스플래시. 별도 스플래시 화면은 두지 않는다(Android 공식 가이드: 커스텀 스플래시는 없앤다).
+        앱 아이콘 전경(두 톤 클로버)을 첫 화면 바탕색 위에 잠깐 보이고, 첫 프레임이 그려지면 Theme.Lotto3으로 넘어간다.
+    -->
+    <style name="Theme.Lotto3.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/launch_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Lotto3</item>
+    </style>
 </resources>

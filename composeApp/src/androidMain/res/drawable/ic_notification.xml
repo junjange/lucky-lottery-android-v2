@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 알림 작은 아이콘: 흰 실루엣. 상태 바는 이 모양을 한 색으로만 그린다 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group android:translateX="12" android:translateY="12" android:scaleX="0.0806" android:scaleY="0.0806">
+        <group android:rotation="-45">
+            <group android:translateY="-14">
+                <path android:pathData="M 0 0 C -48 -28, -70 -64, -60 -94 C -50 -124, -14 -126, 0 -98 C 14 -126, 50 -124, 60 -94 C 70 -64, 48 -28, 0 0 Z" android:fillColor="#FFFFFFFF" />
+            </group>
+        </group>
+        <group android:rotation="45">
+            <group android:translateY="-14">
+                <path android:pathData="M 0 0 C -48 -28, -70 -64, -60 -94 C -50 -124, -14 -126, 0 -98 C 14 -126, 50 -124, 60 -94 C 70 -64, 48 -28, 0 0 Z" android:fillColor="#FFFFFFFF" />
+            </group>
+        </group>
+        <group android:rotation="135">
+            <group android:translateY="-14">
+                <path android:pathData="M 0 0 C -48 -28, -70 -64, -60 -94 C -50 -124, -14 -126, 0 -98 C 14 -126, 50 -124, 60 -94 C 70 -64, 48 -28, 0 0 Z" android:fillColor="#FFFFFFFF" />
+            </group>
+        </group>
+        <group android:rotation="225">
+            <group android:translateY="-14">
+                <path android:pathData="M 0 0 C -48 -28, -70 -64, -60 -94 C -50 -124, -14 -126, 0 -98 C 14 -126, 50 -124, 60 -94 C 70 -64, 48 -28, 0 0 Z" android:fillColor="#FFFFFFFF" />
+            </group>
+        </group>
+    </group>
+</vector>

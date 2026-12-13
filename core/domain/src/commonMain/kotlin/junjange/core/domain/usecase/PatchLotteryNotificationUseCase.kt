@@ -3,7 +3,6 @@ package junjange.core.domain.usecase
 import junjange.core.domain.repository.UserRepository
 
 class PatchLotteryNotificationUseCase
-    
     constructor(
         private val repository: UserRepository,
     ) {

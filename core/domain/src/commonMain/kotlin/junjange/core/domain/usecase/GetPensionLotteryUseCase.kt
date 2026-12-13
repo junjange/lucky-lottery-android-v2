@@ -4,7 +4,6 @@ import junjange.core.domain.model.PensionLotteryHome
 import junjange.core.domain.repository.PensionLotteryRepository
 
 class GetPensionLotteryUseCase
-    
     constructor(
         private val repository: PensionLotteryRepository,
     ) {

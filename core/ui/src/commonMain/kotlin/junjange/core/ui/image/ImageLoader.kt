@@ -12,7 +12,8 @@ import coil3.request.crossfade
  */
 fun configureImageLoader() {
     SingletonImageLoader.setSafe { context: PlatformContext ->
-        ImageLoader.Builder(context)
+        ImageLoader
+            .Builder(context)
             .components { add(KtorNetworkFetcherFactory()) }
             .crossfade(true)
             .build()

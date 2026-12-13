@@ -1,0 +1,3 @@
+// ./gradlew syncIosVersion 이 gradle/libs.versions.toml에서 만든다. 직접 고치지 않는다.
+MARKETING_VERSION = 3.4.0
+CURRENT_PROJECT_VERSION = 20

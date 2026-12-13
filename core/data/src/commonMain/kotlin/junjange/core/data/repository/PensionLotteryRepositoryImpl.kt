@@ -8,59 +8,20 @@ import junjange.core.data.mapper.toDomain
 import junjange.core.data.mapper.toWinningPensionLotteryBonusNumbers
 import junjange.core.data.mapper.toWinningPensionLotteryNumbers
 import junjange.core.data.model.local.PensionLotteryNumberDto
+import junjange.core.data.util.suspendRunCatching
 import junjange.core.domain.model.PensionLotteryGetContent
 import junjange.core.domain.model.PensionLotteryHome
 import junjange.core.domain.model.PensionLotteryNumbers
-import junjange.core.domain.model.PensionLotteryRandom
 import junjange.core.domain.repository.PensionLotteryRepository
-import kotlinx.datetime.Clock
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.DayOfWeek
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.plus
-import kotlinx.datetime.todayIn
+import junjange.core.domain.rule.DrawSchedule
+import junjange.core.domain.rule.pensionRank
 
 internal class PensionLotteryRepositoryImpl
-    
     constructor(
         private val lotteryDataSource: LotteryDataSource,
         private val pensionLotteryRoomDataSource: PensionLotteryRoomDataSource,
     ) : PensionLotteryRepository {
         private val pensionLottery: LinkedHashMap<Int, PensionLotteryHome> = linkedMapOf()
-
-        private val nextRound
-            get() = pensionLottery.keys.firstOrNull()?.plus(1)
-
-        private val nextWinningDate
-            get() = addDaysToDate(pensionLottery.values.firstOrNull()?.winningDate)
-
-        override suspend fun getPensionLotteryRandom(): Result<PensionLotteryRandom> =
-            runCatching {
-                val pensionRound =
-                    nextRound ?: run {
-                        getPensionLotteryRound()
-                            .map { it + 1 }
-                            .getOrElse { throw it }
-                    }
-
-                val randomNumbers = generateNumbers()
-                val group = generateGroupNumber()
-                PensionLotteryRandom(
-                    pensionRound = pensionRound,
-                    pensionGroup = group,
-                    pensionFirstNum = randomNumbers[0],
-                    pensionSecondNum = randomNumbers[1],
-                    pensionThirdNum = randomNumbers[2],
-                    pensionFourthNum = randomNumbers[3],
-                    pensionFifthNum = randomNumbers[4],
-                    pensionSixthNum = randomNumbers[5],
-                )
-            }
-
-        private fun generateGroupNumber(): Int = (1..5).shuffled().first()
-
-        private fun generateNumbers(): List<Int> = (0..9).shuffled().take(6)
 
         override suspend fun getPensionLotteryRound(): Result<Int> = lotteryDataSource.getPensionLotteryRound()
 
@@ -84,21 +45,24 @@ internal class PensionLotteryRepositoryImpl
         override suspend fun loadPensionLotteryRounds(
             page: Int,
             size: Int,
-        ): Result<List<PensionLotteryGetContent>> {
-            val pagedRounds =
-                pensionLotteryRoomDataSource
-                    .getPagedRounds(limit = size, offset = page * size)
-                    .getOrThrow()
+        ): Result<List<PensionLotteryGetContent>> =
+            // Room 실패를 Result로 돌려준다. 예전에는 getOrThrow가 예외를 밖으로 던져, ViewModel이 실패를 받지 못하고
+            // 로딩이 끝나지 않았다.
+            suspendRunCatching {
+                val pagedRounds =
+                    pensionLotteryRoomDataSource
+                        .getPagedRounds(limit = size, offset = page * size)
+                        .getOrThrow()
 
-            if (pagedRounds.isEmpty()) return Result.success(emptyList())
+                if (pagedRounds.isEmpty()) return@suspendRunCatching emptyList()
 
-            val lotteries =
-                pensionLotteryRoomDataSource
-                    .getPensionLotteriesByRound(pagedRounds)
-                    .getOrThrow()
+                val lotteries =
+                    pensionLotteryRoomDataSource
+                        .getPensionLotteriesByRound(pagedRounds)
+                        .getOrThrow()
 
-            return getWinningPensionLotteries(pagedRounds, lotteries)
-        }
+                getWinningPensionLotteries(pagedRounds, lotteries).getOrThrow()
+            }
 
         override suspend fun insertPensionLottery(
             group: Int,
@@ -109,12 +73,8 @@ internal class PensionLotteryRepositoryImpl
             fifthNum: Int,
             sixthNum: Int,
         ): Result<Unit> {
-            val round =
-                nextRound ?: run {
-                    getPensionLotteryRound()
-                        .map { it + 1 }
-                        .getOrElse { return Result.failure(it) }
-                }
+            // 지금 사면 들어가는 회차. 날짜로 정해지므로 네트워크나 캐시에 기대지 않는다.
+            val round = DrawSchedule.nextPensionRound()
 
             val pensionLotteryNumberDto =
                 PensionLotteryNumberDto(
@@ -145,14 +105,14 @@ internal class PensionLotteryRepositoryImpl
             pagedRounds: List<Int>,
             pensionLotteries: List<PensionLotteryNumberDto>,
         ): Result<List<PensionLotteryGetContent>> =
-            runCatching {
+            suspendRunCatching {
                 pagedRounds.map { round ->
                     val pensionLotteryNumbers = getPensionLottoNumber(drwNo = round).getOrNull()
                     val winningLotteryNumbers =
                         pensionLotteryNumbers?.toWinningPensionLotteryNumbers()
                     val winningPensionLotteryBonusNumbers =
                         pensionLotteryNumbers?.toWinningPensionLotteryBonusNumbers()
-                    val winningDate = pensionLotteryNumbers?.winningDate ?: nextWinningDate
+                    val winningDate = pensionLotteryNumbers?.winningDate ?: DrawSchedule.pensionDrawDate(round).toString()
 
                     PensionLotteryGetContent(
                         round = round,
@@ -170,23 +130,42 @@ internal class PensionLotteryRepositoryImpl
                                     )
                                 val checkWinningBonus = bonusCorrectNumbers?.all { it } ?: false
 
+                                // 추첨 전 회차는 당첨번호가 없다.
                                 val rank =
-                                    when (correctNumbers?.count { it }) {
-                                        6 -> {
-                                            if (winningLotteryNumbers.group == pensionLottery.group) {
-                                                "FIRST"
-                                            } else {
-                                                "SECOND"
-                                            }
-                                        }
-
-                                        5 -> "THIRD"
-                                        4 -> "FOURTH"
-                                        3 -> "FIFTH"
-                                        2 -> "SIXTH"
-                                        1 -> "SEVENTH"
-                                        0 -> "NONE"
-                                        else -> "미발표"
+                                    winningLotteryNumbers?.let { winning ->
+                                        pensionRank(
+                                            group = pensionLottery.group,
+                                            digits =
+                                                listOf(
+                                                    pensionLottery.firstNum,
+                                                    pensionLottery.secondNum,
+                                                    pensionLottery.thirdNum,
+                                                    pensionLottery.fourthNum,
+                                                    pensionLottery.fifthNum,
+                                                    pensionLottery.sixthNum,
+                                                ),
+                                            winningGroup = winning.group,
+                                            winningDigits =
+                                                listOf(
+                                                    winning.firstNum,
+                                                    winning.secondNum,
+                                                    winning.thirdNum,
+                                                    winning.fourthNum,
+                                                    winning.fifthNum,
+                                                    winning.sixthNum,
+                                                ),
+                                            bonusDigits =
+                                                winningPensionLotteryBonusNumbers?.let { bonus ->
+                                                    listOf(
+                                                        bonus.firstNum,
+                                                        bonus.secondNum,
+                                                        bonus.thirdNum,
+                                                        bonus.fourthNum,
+                                                        bonus.fifthNum,
+                                                        bonus.sixthNum,
+                                                    )
+                                                },
+                                        )
                                     }
 
                                 PensionLotteryNumbers(
@@ -207,16 +186,4 @@ internal class PensionLotteryRepositoryImpl
                     )
                 }
             }
-
-        private fun addDaysToDate(dateStr: String?): String {
-            if (dateStr != null) {
-                val date = LocalDate.parse(dateStr)
-                return date.plus(7, DateTimeUnit.DAY).toString()
-            } else {
-                val today = Clock.System.todayIn(TimeZone.of("Asia/Seoul"))
-                val dayOfWeek = today.dayOfWeek
-                val daysUntilThursday = (DayOfWeek.THURSDAY.ordinal - dayOfWeek.ordinal + 7) % 7
-                return today.plus(daysUntilThursday, DateTimeUnit.DAY).toString()
-            }
-        }
     }

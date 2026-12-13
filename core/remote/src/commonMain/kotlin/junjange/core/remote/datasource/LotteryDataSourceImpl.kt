@@ -3,6 +3,7 @@ package junjange.core.remote.datasource
 import junjange.core.data.datasource.LotteryDataSource
 import junjange.core.data.model.remote.LottoEntity
 import junjange.core.data.model.remote.PensionLotteryHomeEntity
+import junjange.core.data.util.suspendRunCatching
 import junjange.core.remote.api.LotteryService
 import junjange.core.remote.model.response.toData
 
@@ -11,7 +12,7 @@ internal class LotteryDataSourceImpl
         private val lotteryService: LotteryService,
     ) : LotteryDataSource {
         override suspend fun getLotteryRound(): Result<Int> =
-            runCatching {
+            suspendRunCatching {
                 val response = lotteryService.getLottoInfo(round = null)
                 response.data
                     ?.list
@@ -21,7 +22,7 @@ internal class LotteryDataSourceImpl
             }
 
         override suspend fun getPensionLotteryRound(): Result<Int> =
-            runCatching {
+            suspendRunCatching {
                 val response = lotteryService.getPensionLotteryInfo(round = null)
                 response.data
                     ?.result
@@ -31,13 +32,13 @@ internal class LotteryDataSourceImpl
             }
 
         override suspend fun getLottoNumber(drwNo: Int): Result<LottoEntity> =
-            runCatching {
+            suspendRunCatching {
                 val response = lotteryService.getLottoInfo(round = drwNo)
                 response.toData(drwNo) ?: throw IllegalStateException("Lotto 645 information not available for round $drwNo")
             }
 
         override suspend fun getPensionLottoNumber(drwNo: Int): Result<PensionLotteryHomeEntity> =
-            runCatching {
+            suspendRunCatching {
                 val response = lotteryService.getPensionLotteryInfo(round = drwNo)
                 response.toData(drwNo) ?: throw IllegalStateException("Pension lottery information not available for round $drwNo")
             }

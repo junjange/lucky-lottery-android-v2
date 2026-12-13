@@ -1,36 +1,50 @@
 package junjange.core.ocr.service
 
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import platform.UIKit.UIImage
 import platform.Vision.VNImageRequestHandler
 import platform.Vision.VNRecognizeTextRequest
+import platform.Vision.VNRecognizedText
 import platform.Vision.VNRecognizedTextObservation
+import platform.Vision.VNRequestTextRecognitionLevelAccurate
 
+/**
+ * Apple Vision text recognition. One recognized line per output line.
+ *
+ * The image must already be upright: the Swift picker bridge redraws the cropped image with
+ * orientation `.up` before writing it, because `UIImage.CGImage` drops the EXIF orientation and
+ * Vision would otherwise read a portrait photo sideways.
+ *
+ * `performRequests` is synchronous, so it runs on [Dispatchers.Default] (iOS has no `Dispatchers.IO`).
+ */
 @OptIn(ExperimentalForeignApi::class)
 internal class IosOcrService : OcrService {
-    override fun getTextOfImage(imagePath: String): String {
-        val cgImage = UIImage(contentsOfFile = imagePath)?.CGImage ?: return ""
+    override suspend fun getTextOfImage(imagePath: String): String =
+        withContext(Dispatchers.Default) {
+            val cgImage = UIImage(contentsOfFile = imagePath)?.CGImage ?: return@withContext ""
 
-        val builder = StringBuilder()
-        val request =
-            VNRecognizeTextRequest { request, _ ->
-                request?.results.orEmpty().forEach { observation ->
-                    (observation as? VNRecognizedTextObservation)
-                        ?.topCandidates(1u)
-                        ?.firstOrNull()
-                        ?.let { candidate ->
-                            val text = (candidate as? platform.Vision.VNRecognizedText)?.string
-                            if (text != null) builder.append(text).append("\n")
-                        }
+            val lines = mutableListOf<String>()
+            val request =
+                VNRecognizeTextRequest { request, _ ->
+                    request?.results.orEmpty().forEach { observation ->
+                        val text =
+                            (observation as? VNRecognizedTextObservation)
+                                ?.topCandidates(1u)
+                                ?.firstOrNull()
+                                ?.let { (it as? VNRecognizedText)?.string }
+                        if (!text.isNullOrBlank()) lines += text
+                    }
+                }.apply {
+                    recognitionLevel = VNRequestTextRecognitionLevelAccurate
+                    recognitionLanguages = listOf("ko-KR", "en-US")
+                    usesLanguageCorrection = false
                 }
-            }.apply {
-                recognitionLanguages = listOf("ko-KR", "en-US")
-                usesLanguageCorrection = false
-            }
 
-        val handler = VNImageRequestHandler(cGImage = cgImage, options = emptyMap<Any?, Any?>())
-        handler.performRequests(listOf(request), null)
+            val handler = VNImageRequestHandler(cGImage = cgImage, options = emptyMap<Any?, Any?>())
+            handler.performRequests(listOf(request), null)
 
-        return builder.toString()
-    }
+            lines.joinToString("\n")
+        }
 }

@@ -27,9 +27,19 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
             val libs = extensions.getByType(VersionCatalogsExtension::class.java).named("libs")
 
             extensions.configure<LibraryExtension> {
-                compileSdk = libs.findVersion("compile-sdk").get().toString().toInt()
+                compileSdk =
+                    libs
+                        .findVersion("compile-sdk")
+                        .get()
+                        .toString()
+                        .toInt()
                 defaultConfig {
-                    minSdk = libs.findVersion("min-sdk").get().toString().toInt()
+                    minSdk =
+                        libs
+                            .findVersion("min-sdk")
+                            .get()
+                            .toString()
+                            .toInt()
                 }
                 compileOptions {
                     sourceCompatibility = JavaVersion.VERSION_1_8
@@ -46,6 +56,12 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
                 iosX64()
                 iosArm64()
                 iosSimulatorArm64()
+
+                // Room KMP의 @ConstructedBy가 expect object(RoomDatabaseConstructor)를 요구한다.
+                // expect/actual 클래스는 아직 Beta라 매 빌드 경고가 나므로, 쓰고 있음을 밝혀 끈다.
+                compilerOptions {
+                    freeCompilerArgs.add("-Xexpect-actual-classes")
+                }
 
                 applyDefaultHierarchyTemplate()
 

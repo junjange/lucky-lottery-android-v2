@@ -1,9 +1,8 @@
 package junjange.core.remote.model.response
 
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.SerialName
-
 import junjange.core.data.model.remote.PensionLotteryHomeEntity
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 /**
  * 연금복권 720+ 당첨 정보 API 응답 모델 (당첨 번호 + 당첨금)

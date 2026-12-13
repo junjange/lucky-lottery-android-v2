@@ -5,6 +5,7 @@ import junjange.core.ocr.service.OcrService
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
-actual val ocrModule: Module = module {
-    single<OcrService> { IosOcrService() }
-}
+actual val ocrModule: Module =
+    module {
+        single<OcrService> { IosOcrService() }
+    }

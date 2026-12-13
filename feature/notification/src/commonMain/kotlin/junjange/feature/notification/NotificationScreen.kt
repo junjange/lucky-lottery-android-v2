@@ -4,12 +4,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
+import junjange.core.designsystem.components.PlatformSwitch
 import junjange.core.designsystem.components.dialog.LottoTwoButtonDialog
 import junjange.feature.notification.resources.Res
 import junjange.feature.notification.resources.lotto_notification_description
@@ -97,6 +97,14 @@ private fun NotificationToggleItem(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
-        trailingContent = { Switch(checked = isOn, onCheckedChange = onToggle) },
+        // 설정의 흰 카드 위에 놓인다. iOS 스위치는 놓인 면의 색을 직접 칠한다.
+        trailingContent = {
+            PlatformSwitch(
+                checked = isOn,
+                onCheckedChange = onToggle,
+                label = title,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            )
+        },
     )
 }

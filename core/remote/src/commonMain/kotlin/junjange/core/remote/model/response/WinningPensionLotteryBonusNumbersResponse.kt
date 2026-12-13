@@ -1,9 +1,8 @@
 package junjange.core.remote.model.response
 
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.SerialName
-
 import junjange.core.data.model.remote.WinningPensionLotteryBonusNumbersEntity
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 @Serializable
 data class WinningPensionLotteryBonusNumbersResponse(
