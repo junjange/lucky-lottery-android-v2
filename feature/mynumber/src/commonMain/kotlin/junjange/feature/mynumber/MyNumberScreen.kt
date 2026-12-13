@@ -104,6 +104,7 @@ import junjange.core.domain.model.LottoType
 import junjange.core.domain.model.PensionLotteryGetContent
 import junjange.core.domain.model.PensionLotteryNumbers
 import junjange.core.domain.model.Rank
+import junjange.core.ui.component.EdgeFade
 import junjange.core.ui.component.LocalTabBarSpace
 import junjange.core.ui.component.LotteryCard
 import junjange.core.ui.component.LotteryCardSkeleton
@@ -774,7 +775,7 @@ fun MyNumberContent(
             }
         },
     ) { innerPadding ->
-        Column(
+        Box(
             modifier =
                 Modifier
                     .fillMaxSize()
@@ -810,6 +811,15 @@ fun MyNumberContent(
                     }
                 }
             }
+            // 위 탭(로또 / 연금복권) 밑으로 지나가는 카드를 바탕색으로 흐리게 가린다. 예전에는 탭 아래 선에서
+            // 카드가 뚝 잘렸다. 카드마다 위아래 8 여백이 있어 멈춰 있는 카드는 덮지 않는다.
+            EdgeFade(
+                height = LottoSpacing.sm,
+                fromTop = true,
+                modifier = Modifier.align(Alignment.TopCenter),
+                color = MaterialTheme.colorScheme.background,
+                solid = 0f,
+            )
         }
     }
 }
