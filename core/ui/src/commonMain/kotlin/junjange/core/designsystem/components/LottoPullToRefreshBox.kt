@@ -12,14 +12,21 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -37,6 +44,8 @@ private val RefreshGap = 48.dp
  * - 스피너는 처음부터 돈다. 당긴 정도는 진하기로만 보인다. 예전에는 원이 당긴 만큼 채워지는 링(Android
  *   Material 방식)이었다.
  * - 새로고침하는 동안에는 스피너가 들어갈 만큼(48)만 비워 둔다. 예전에는 72를 비워 빈자리가 커 보였다.
+ * - 새로고침하는 동안 목록을 올리면 빈자리와 스피너가 내용과 함께 먼저 올라가고, 맨 위로 다시 내리면 돌아온다.
+ *   iOS에서 스피너가 스크롤 내용의 일부인 것과 같다. 예전에는 스피너와 빈자리가 제자리에 남았다.
  *
  * 스피너는 사용자가 직접 당겼을 때만 보이고, 처음 열 때나 탭에 돌아올 때의 불러오기는 스켈레톤이 알린다.
  *
@@ -57,6 +66,39 @@ fun LottoPullToRefreshBox(
     LaunchedEffect(isRefreshing) { if (!isRefreshing) pulled = false }
     val showing = pulled && isRefreshing
     val state = rememberPullToRefreshState()
+    val gapPx = with(LocalDensity.current) { RefreshGap.toPx() }
+    // 새로고침하는 동안 사용자가 스크롤로 밀어 올린 만큼(0..gapPx). 빈자리에서 이만큼을 뺀다.
+    var scrolledAway by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(state) {
+        snapshotFlow { state.distanceFraction }.collect { if (it == 0f) scrolledAway = 0f }
+    }
+    val followScroll =
+        remember(showing, gapPx) {
+            object : NestedScrollConnection {
+                // 위로 올릴 때: 내용보다 빈자리를 먼저 접는다.
+                override fun onPreScroll(
+                    available: Offset,
+                    source: NestedScrollSource,
+                ): Offset {
+                    if (!showing || available.y >= 0f) return Offset.Zero
+                    val take = minOf(gapPx - scrolledAway, -available.y)
+                    scrolledAway += take
+                    return Offset(0f, -take)
+                }
+
+                // 맨 위에서 더 내릴 때: 접힌 빈자리를 다시 연다.
+                override fun onPostScroll(
+                    consumed: Offset,
+                    available: Offset,
+                    source: NestedScrollSource,
+                ): Offset {
+                    if (!showing || available.y <= 0f) return Offset.Zero
+                    val give = minOf(scrolledAway, available.y)
+                    scrolledAway -= give
+                    return Offset(0f, give)
+                }
+            }
+        }
     PullToRefreshBox(
         isRefreshing = showing,
         onRefresh = {
@@ -67,16 +109,17 @@ fun LottoPullToRefreshBox(
         state = state,
         indicator = {
             val fraction = if (showing) 1f else state.distanceFraction.coerceIn(0f, 1f)
-            if (fraction > 0f) {
+            val gap = (gapPx * fraction - scrolledAway).coerceAtLeast(0f)
+            if (gap > 0f) {
                 CircularProgressIndicator(
                     modifier =
                         Modifier
                             .align(Alignment.TopCenter)
                             .size(SpinnerSize)
                             .graphicsLayer {
-                                alpha = fraction
-                                // 비운 자리(RefreshGap * fraction)의 가운데에 선다.
-                                translationY = (indicatorTopInset + (RefreshGap * fraction - SpinnerSize) / 2).toPx()
+                                alpha = gap / gapPx
+                                // 비운 자리(gap)의 가운데에 선다.
+                                translationY = indicatorTopInset.toPx() + (gap - SpinnerSize.toPx()) / 2
                             },
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     strokeWidth = SpinnerStroke,
@@ -91,9 +134,10 @@ fun LottoPullToRefreshBox(
                 Modifier
                     .fillMaxSize()
                     .clipToBounds()
+                    .nestedScroll(followScroll)
                     .graphicsLayer {
                         val fraction = if (showing) 1f else state.distanceFraction.coerceIn(0f, 1f)
-                        translationY = RefreshGap.toPx() * fraction
+                        translationY = (gapPx * fraction - scrolledAway).coerceAtLeast(0f)
                     },
             content = content,
         )
