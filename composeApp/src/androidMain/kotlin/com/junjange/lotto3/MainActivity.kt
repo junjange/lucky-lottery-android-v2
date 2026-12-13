@@ -69,7 +69,9 @@ class MainActivity : BaseActivity() {
         integrator.setCameraId(0)
         integrator.setBeepEnabled(true)
         integrator.setBarcodeImageEnabled(false)
-        integrator.setOrientationLocked(false)
+        // 열 때의 방향으로 묶는다. 휴대폰은 앱이 세로라 세로로 열리고, 큰 화면은 지금 방향 그대로 쓴다.
+        // 매니페스트에 방향을 적지 않아도 휴대폰에서 스캔 중에 화면이 돌지 않는다.
+        integrator.setOrientationLocked(true)
         scanLauncher.launch(integrator.createScanIntent())
     }
 
