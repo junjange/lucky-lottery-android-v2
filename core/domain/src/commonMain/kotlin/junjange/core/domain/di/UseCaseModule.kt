@@ -10,7 +10,6 @@ import junjange.core.domain.usecase.GetNotificationUseCase
 import junjange.core.domain.usecase.GetPensionLotteryRoundUseCase
 import junjange.core.domain.usecase.GetPensionLotteryUseCase
 import junjange.core.domain.usecase.GetThemeModeUseCase
-import junjange.core.domain.usecase.InsertDummyDataUseCase
 import junjange.core.domain.usecase.InsertLotteryUseCase
 import junjange.core.domain.usecase.InsertPensionLotteryUseCase
 import junjange.core.domain.usecase.LoadLotteryRoundsUseCase
@@ -39,7 +38,6 @@ val useCaseModule =
         factory { DeleteAllPensionLotteryUseCase(get()) }
 
         // 개발용(디버그 빌드 설정 화면)
-        factory { InsertDummyDataUseCase(get()) }
 
         // Notification UseCases
         factory { GetNotificationUseCase(get()) }

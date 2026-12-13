@@ -6,6 +6,10 @@ import org.koin.dsl.module
 val settingViewModelModule =
     module {
         factory {
-            SettingViewModel(get(), get(), get())
+            SettingViewModel(
+                insertDummyDataUseCase = getOrNull(),
+                getThemeModeUseCase = get(),
+                saveThemeModeUseCase = get(),
+            )
         }
     }

@@ -12,7 +12,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 
 class SettingViewModel(
-    private val insertDummyDataUseCase: InsertDummyDataUseCase,
+    /** 디버그 빌드에만 등록된다. 릴리스에서는 null이고 설정에 개발용 메뉴도 없다. */
+    private val insertDummyDataUseCase: InsertDummyDataUseCase?,
     getThemeModeUseCase: GetThemeModeUseCase,
     private val saveThemeModeUseCase: SaveThemeModeUseCase,
 ) : BaseViewModel() {
@@ -38,7 +39,8 @@ class SettingViewModel(
     /** 개발용(디버그 빌드에서만 보이는 메뉴). 저장된 내 번호를 예시 번호로 바꾼다. */
     fun onClickedInsertDummyData() {
         launch {
-            val result = insertDummyDataUseCase()
+            val useCase = insertDummyDataUseCase ?: return@launch
+            val result = useCase()
             _effect.send(SettingEffect.DummyDataInserted(success = result.isSuccess))
         }
     }

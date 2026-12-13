@@ -1,17 +1,7 @@
 package com.junjange.lotto3
 
 import com.junjange.lotto3.di.appModule
-import junjange.core.data.di.repositoryModule
-import junjange.core.domain.di.useCaseModule
-import junjange.core.local.di.localDataSourceModule
-import junjange.core.local.di.localPlatformModule
-import junjange.core.ocr.di.ocrModule
-import junjange.core.remote.di.remoteDataSourceModule
-import junjange.core.remote.di.remoteModule
-import junjange.feature.home.di.homeViewModelModule
-import junjange.feature.mynumber.di.myNumberViewModelModule
-import junjange.feature.notification.di.notificationViewModelModule
-import junjange.feature.setting.di.settingViewModelModule
+import junjange.shared.appModules
 import org.junit.After
 import org.junit.Test
 import org.koin.core.annotation.KoinExperimentalAPI
@@ -41,23 +31,8 @@ class KoinModulesTest : KoinTest {
     @Test
     fun `verify all koin modules - compile time dependency check`() {
         module {
-            includes(
-                // App modules
-                appModule,
-                // Core modules
-                localPlatformModule,
-                localDataSourceModule,
-                remoteModule,
-                remoteDataSourceModule,
-                repositoryModule,
-                useCaseModule,
-                ocrModule,
-                // Feature ViewModels
-                homeViewModelModule,
-                myNumberViewModelModule,
-                notificationViewModelModule,
-                settingViewModelModule,
-            )
+            // 앱이 시작할 때와 같은 목록. 디버그 목록이 개발용 모듈까지 모두 담는다.
+            includes(listOf(appModule) + appModules(isDebug = true))
         }.verify(
             extraTypes =
                 listOf(
