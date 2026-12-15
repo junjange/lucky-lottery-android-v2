@@ -1,5 +1,8 @@
 package junjange.feature.mynumber
 
+import junjange.core.domain.model.LottoPick
+import junjange.core.domain.model.PensionPick
+import junjange.core.domain.model.TicketPick
 import junjange.core.domain.usecase.DeleteAllLotteryUseCase
 import junjange.core.domain.usecase.DeleteAllPensionLotteryUseCase
 import junjange.core.domain.usecase.DeleteLotteryByRoundAndIdUseCase
@@ -172,18 +175,18 @@ class MyNumberViewModel
                 }
         }
 
-        private fun insertLotteries(lotteries: List<List<String>>) {
+        private fun insertLotteries(lotteries: List<LottoPick>) {
             launch {
                 loading(isLoading = true)
                 val results =
-                    lotteries.map { lottery ->
+                    lotteries.map { (numbers) ->
                         insertLotteryUseCase(
-                            firstNum = lottery[0].toInt(),
-                            secondNum = lottery[1].toInt(),
-                            thirdNum = lottery[2].toInt(),
-                            fourthNum = lottery[3].toInt(),
-                            fifthNum = lottery[4].toInt(),
-                            sixthNum = lottery[5].toInt(),
+                            firstNum = numbers[0],
+                            secondNum = numbers[1],
+                            thirdNum = numbers[2],
+                            fourthNum = numbers[3],
+                            fifthNum = numbers[4],
+                            sixthNum = numbers[5],
                         )
                     }
                 if (results.any { it.isSuccess }) {
@@ -198,19 +201,19 @@ class MyNumberViewModel
             }
         }
 
-        private fun insertPensionLotteries(pensionLotteries: List<List<String>>) {
+        private fun insertPensionLotteries(pensionLotteries: List<PensionPick>) {
             launch {
                 loading(isLoading = true)
                 val results =
-                    pensionLotteries.map { pensionLottery ->
+                    pensionLotteries.map { (group, digits) ->
                         insertPensionLotteryUseCase(
-                            group = pensionLottery[0].toInt(),
-                            firstNum = pensionLottery[1].toInt(),
-                            secondNum = pensionLottery[2].toInt(),
-                            thirdNum = pensionLottery[3].toInt(),
-                            fourthNum = pensionLottery[4].toInt(),
-                            fifthNum = pensionLottery[5].toInt(),
-                            sixthNum = pensionLottery[6].toInt(),
+                            group = group,
+                            firstNum = digits[0],
+                            secondNum = digits[1],
+                            thirdNum = digits[2],
+                            fourthNum = digits[3],
+                            fifthNum = digits[4],
+                            sixthNum = digits[5],
                         )
                     }
                 if (results.any { it.isSuccess }) {
@@ -233,13 +236,13 @@ class MyNumberViewModel
 
         private fun getLottoTextOfImage(imagePath: String) {
             readTicket(imagePath, parse = LotteryTicketText::lottoRows) { rows ->
-                insertLotteries(lotteries = rows.toStringRows())
+                insertLotteries(lotteries = rows)
             }
         }
 
         private fun getPensionLottoTextOfImage(imagePath: String) {
             readTicket(imagePath, parse = LotteryTicketText::pensionRows) { rows ->
-                insertPensionLotteries(pensionLotteries = rows.toStringRows())
+                insertPensionLotteries(pensionLotteries = rows)
             }
         }
 
@@ -247,10 +250,10 @@ class MyNumberViewModel
          * 사진에서 번호 줄을 읽는다. 인식은 몇 초 걸려 로딩을 보이고, 하나도 못 찾으면 안내한다.
          * 예전에는 메인 스레드에서 돌아 화면이 멈췄고, 못 찾으면 아무 반응이 없었다.
          */
-        private fun readTicket(
+        private fun <T : TicketPick> readTicket(
             imagePath: String,
-            parse: (String) -> List<List<Int>>,
-            onFound: (List<List<Int>>) -> Unit,
+            parse: (String) -> List<T>,
+            onFound: (List<T>) -> Unit,
         ) {
             if (state.value.isLoading) return
             launch {
@@ -273,8 +276,6 @@ class MyNumberViewModel
                 }
             }
         }
-
-        private fun List<List<Int>>.toStringRows(): List<List<String>> = map { row -> row.map(Int::toString) }
 
         private fun deleteLottery(userRoundIds: List<UserRoundId>) {
             launch {

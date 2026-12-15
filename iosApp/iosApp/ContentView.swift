@@ -50,7 +50,7 @@ struct ContentView: View {
                     },
                     openEntry: { lottoType, onSubmit in
                         // Kotlin 쪽 콜백은 KotlinUnit을 돌려주므로 Void 클로저로 감싼다.
-                        entry = EntryRequest(lottoType: lottoType, onSubmit: { rows in _ = onSubmit(rows) })
+                        entry = EntryRequest(lottoType: lottoType, onSubmit: { picks in _ = onSubmit(picks) })
                     }
                 )
             }
@@ -73,7 +73,7 @@ struct ContentView: View {
 struct EntryRequest: Identifiable {
     let id = UUID()
     let lottoType: String
-    let onSubmit: ([[String]]) -> Void
+    let onSubmit: ([TicketPick]) -> Void
 }
 
 /// 번호 담기. 아래에서 올라오는 전체 화면이고 왼쪽 X로 닫는다(담은 게 있으면 Compose가 먼저 되묻는다).

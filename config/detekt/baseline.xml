@@ -3,19 +3,20 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>ClassOrdering:App.kt$App$override val workManagerConfiguration: Configuration get() = Configuration.Builder().build()</ID>
-    <ID>ClassOrdering:LotteryTicketText.kt$LotteryTicketText$fun lottoRows(text: String): List&lt;List&lt;Int&gt;&gt;</ID>
-    <ID>ClassOrdering:LotteryTicketText.kt$LotteryTicketText$fun pensionRows(text: String): List&lt;List&lt;Int&gt;&gt;</ID>
+    <ID>ClassOrdering:LotteryTicketText.kt$LotteryTicketText$fun lottoRows(text: String): List&lt;LottoPick&gt;</ID>
+    <ID>ClassOrdering:LotteryTicketText.kt$LotteryTicketText$fun pensionRows(text: String): List&lt;PensionPick&gt;</ID>
     <ID>ClassOrdering:RankRulesTest.kt$RankRulesTest$private val bonus720 = listOf(9, 8, 7, 6, 5, 4)</ID>
     <ID>ClassOrdering:RankRulesTest.kt$RankRulesTest$private val win720 = listOf(1, 2, 3, 4, 5, 6)</ID>
-    <ID>ComposableParamOrder:MyNumberScreen.kt$MyNumberContent</ID>
+    <ID>ComposableParamOrder:MyNumberContent.kt$MyNumberContent</ID>
     <ID>ContentSlotReused:TopBarScaffold.kt$content</ID>
     <ID>EmptyDefaultConstructor:SettingViewModel.kt$SettingViewModel$constructor()</ID>
     <ID>ForEachOnRange:LottoNumberEntry.kt$(1..45).chunked(GRID_COLUMNS)</ID>
     <ID>ForEachOnRange:PensionLotteryNumberEntry.kt$(0..9).chunked(KEYPAD_COLUMNS)</ID>
-    <ID>LambdaParameterEventTrailing:MyNumberScreen.kt$onDeleteLotteryCancelClicked</ID>
+    <ID>LambdaParameterEventTrailing:MyNumberContent.kt$onDeleteLotteryCancelClicked</ID>
     <ID>LambdaParameterInRestartableEffect:LotteryNavHost.kt$onMyNumberPageConsumed</ID>
+    <ID>LambdaParameterInRestartableEffect:MyNumberChrome.kt$onLoadMore</ID>
+    <ID>LambdaParameterInRestartableEffect:MyNumberContent.kt$onLoadMore</ID>
     <ID>LambdaParameterInRestartableEffect:MyNumberScreen.kt$onChromeHidden</ID>
-    <ID>LambdaParameterInRestartableEffect:MyNumberScreen.kt$onLoadMore</ID>
     <ID>LambdaParameterInRestartableEffect:SettingScreen.kt$onOpenReview</ID>
     <ID>LambdaParameterInRestartableEffect:SettingScreen.kt$onOpenUrl</ID>
     <ID>LambdaParameterInRestartableEffect:SplashScreen.kt$navigateToMain</ID>
@@ -25,15 +26,15 @@
     <ID>ModifierMissing:LottoContent.kt$LottoGroupChip</ID>
     <ID>ModifierMissing:LottoContent.kt$LottoPensionBalls</ID>
     <ID>ModifierMissing:LottoNumberEntry.kt$LottoNumberEntry</ID>
-    <ID>ModifierMissing:MyNumberScreen.kt$MyLotteryBall</ID>
-    <ID>ModifierMissing:MyNumberScreen.kt$MyLotteryContent</ID>
-    <ID>ModifierMissing:MyNumberScreen.kt$MyLotteryNumber</ID>
+    <ID>ModifierMissing:MyNumberContent.kt$MyLotteryContent</ID>
+    <ID>ModifierMissing:MyNumberContent.kt$MyLotteryNumber</ID>
+    <ID>ModifierMissing:MyNumberContent.kt$MyPensionLotteryContent</ID>
+    <ID>ModifierMissing:MyNumberContent.kt$MyPensionLotteryNumber</ID>
     <ID>ModifierMissing:MyNumberScreen.kt$MyNumberScreen</ID>
-    <ID>ModifierMissing:MyNumberScreen.kt$MyPensionLotteryBall</ID>
-    <ID>ModifierMissing:MyNumberScreen.kt$MyPensionLotteryContent</ID>
-    <ID>ModifierMissing:MyNumberScreen.kt$MyPensionLotteryNumber</ID>
     <ID>ModifierMissing:NotificationScreen.kt$NotificationSection</ID>
     <ID>ModifierMissing:PensionLotteryNumberEntry.kt$PensionLotteryNumberEntry</ID>
+    <ID>ModifierMissing:SavedNumberRow.kt$MyLotteryBall</ID>
+    <ID>ModifierMissing:SavedNumberRow.kt$MyPensionLotteryBall</ID>
     <ID>ModifierMissing:SettingScreen.kt$SettingScreen</ID>
     <ID>ModifierMissing:SplashScreen.kt$SplashScreen</ID>
     <ID>ModifierWithoutDefault:LoadingDialog.kt$modifier</ID>
@@ -46,14 +47,14 @@
     <ID>ParameterNaming:LotteryImagePicker.ios.kt$onImagePicked</ID>
     <ID>ParameterNaming:LotteryImagePicker.kt$onImagePicked</ID>
     <ID>ParameterNaming:LotteryNavHost.kt$onMyNumberPageConsumed</ID>
-    <ID>ParameterNaming:MyNumberScreen.kt$onCancelClicked</ID>
+    <ID>ParameterNaming:MyNumberChrome.kt$onCancelClicked</ID>
+    <ID>ParameterNaming:MyNumberChrome.kt$onDeleteClicked</ID>
+    <ID>ParameterNaming:MyNumberChrome.kt$onSelectAllClicked</ID>
+    <ID>ParameterNaming:MyNumberContent.kt$onDeleteLotteryCancelClicked</ID>
+    <ID>ParameterNaming:MyNumberContent.kt$onDeleteLotteryClicked</ID>
+    <ID>ParameterNaming:MyNumberContent.kt$onEditClicked</ID>
+    <ID>ParameterNaming:MyNumberContent.kt$onSelectAllClicked</ID>
     <ID>ParameterNaming:MyNumberScreen.kt$onChromeHidden</ID>
-    <ID>ParameterNaming:MyNumberScreen.kt$onDeleteClicked</ID>
-    <ID>ParameterNaming:MyNumberScreen.kt$onDeleteLotteryCancelClicked</ID>
-    <ID>ParameterNaming:MyNumberScreen.kt$onDeleteLotteryClicked</ID>
-    <ID>ParameterNaming:MyNumberScreen.kt$onEditClicked</ID>
-    <ID>ParameterNaming:MyNumberScreen.kt$onGalleryClicked</ID>
-    <ID>ParameterNaming:MyNumberScreen.kt$onSelectAllClicked</ID>
     <ID>ParameterNaming:NumberActionFab.kt$onDeleteClicked</ID>
     <ID>ParameterNaming:NumberActionFab.kt$onEditClicked</ID>
     <ID>ParameterNaming:NumberActionFab.kt$onGalleryClicked</ID>

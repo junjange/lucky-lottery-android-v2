@@ -58,4 +58,5 @@
     <string name="ticket_numbers_not_found">번호를 찾지 못했어요. 번호 부분만 잘라서 다시 해 주세요</string>
     <string name="lottery_insert_failed">로또 번호를 담지 못했어요</string>
     <string name="pension_lottery_insert_failed">연금복권 번호를 담지 못했어요</string>
+    <string name="saved_pension_description">%1$s, %2$s조, %3$s</string>
 </resources>

@@ -1,5 +1,7 @@
 package junjange.feature.mynumber
 
+import junjange.core.domain.model.LottoPick
+import junjange.core.domain.model.PensionPick
 import junjange.core.domain.rule.LottoRules
 import junjange.core.domain.rule.PensionRules
 
@@ -15,14 +17,14 @@ object LotteryTicketText {
      * 로또 6/45 한 줄: 1~45 사이의 서로 다른 두 자리 이하 숫자가 정확히 여섯 개.
      * "A 자 동 03 12 18 24 33 41"처럼 앞에 줄 이름이 붙어도 숫자만 본다.
      */
-    fun lottoRows(text: String): List<List<Int>> =
+    fun lottoRows(text: String): List<LottoPick> =
         text.lines().mapNotNull { line ->
             val numbers = NUMBER.findAll(line).map { it.value }.toList()
             val valid =
                 numbers.size == LOTTO_SIZE &&
                     numbers.all { it.length <= 2 } &&
                     LottoRules.isValidGame(numbers.map { it.toInt() })
-            if (valid) numbers.map { it.toInt() } else null
+            if (valid) LottoPick(numbers.map { it.toInt() }) else null
         }
 
     /**
@@ -30,7 +32,7 @@ object LotteryTicketText {
      * "3조 1 2 3 4 5 6", "3 조 123456"처럼 띄어쓰기가 달라도 같다. 날짜나 바코드 숫자를
      * 잘못 고르지 않도록 '조'가 있거나, 줄 전체가 숫자 일곱 개뿐일 때만 번호 줄로 본다.
      */
-    fun pensionRows(text: String): List<List<Int>> =
+    fun pensionRows(text: String): List<PensionPick> =
         text.lines().mapNotNull { line ->
             val compact = line.filterNot { it.isWhitespace() }
             val digits = compact.replace("조", "")
@@ -40,7 +42,7 @@ object LotteryTicketText {
                     digits.length == PENSION_SIZE &&
                     digits.all { it.isDigit() } &&
                     digits.first().digitToInt() in PensionRules.Groups
-            if (valid) digits.map { it.digitToInt() } else null
+            if (valid) digits.map { it.digitToInt() }.let { PensionPick(group = it.first(), digits = it.drop(1)) } else null
         }
 
     private val NUMBER = Regex("""\d+""")

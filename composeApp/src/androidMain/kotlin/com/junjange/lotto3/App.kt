@@ -4,26 +4,14 @@ import android.app.Application
 import androidx.work.Configuration
 import com.google.android.gms.ads.MobileAds
 import com.junjange.lotto3.di.appModule
-import junjange.core.data.di.repositoryModule
-import junjange.core.domain.di.useCaseModule
-import junjange.core.local.di.localDataSourceModule
-import junjange.core.local.di.localPlatformModule
-import junjange.core.ocr.di.ocrModule
-import junjange.core.remote.di.RemoteConfig
-import junjange.core.remote.di.remoteDataSourceModule
-import junjange.core.remote.di.remoteModule
 import junjange.core.ui.base.BaseViewModel
-import junjange.feature.home.di.homeViewModelModule
-import junjange.feature.mynumber.di.myNumberViewModelModule
-import junjange.feature.notification.di.notificationViewModelModule
-import junjange.feature.setting.di.settingViewModelModule
+import junjange.shared.appModules
 import junjange.shared.followSavedThemeMode
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.androidx.workmanager.koin.workManagerFactory
 import org.koin.core.context.startKoin
 import org.koin.core.logger.Level
-import org.koin.dsl.module
 
 class App :
     Application(),
@@ -37,25 +25,7 @@ class App :
             if (BuildConfig.DEBUG) androidLogger(Level.DEBUG)
             androidContext(this@App)
             workManagerFactory()
-            modules(
-                // App modules
-                appModule,
-                module { single { RemoteConfig(logHttp = BuildConfig.DEBUG) } },
-                // Core modules
-                localPlatformModule,
-                localDataSourceModule,
-                remoteModule,
-                remoteDataSourceModule,
-                repositoryModule,
-                useCaseModule,
-                // Other core modules
-                ocrModule,
-                // Feature ViewModels
-                homeViewModelModule,
-                myNumberViewModelModule,
-                notificationViewModelModule,
-                settingViewModelModule,
-            )
+            modules(listOf(appModule) + appModules(isDebug = BuildConfig.DEBUG))
         }
 
         followSavedThemeMode()

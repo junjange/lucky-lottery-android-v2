@@ -48,7 +48,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import junjange.core.ui.resources.Res
+import junjange.core.ui.resources.pension_dial_empty
+import junjange.core.ui.resources.pension_dial_position
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -211,7 +215,8 @@ internal fun PensionDial(
     val empty = value == null
     val digitColor = if (empty) MaterialTheme.colorScheme.outlineVariant else MaterialTheme.colorScheme.onSurface
     val emptyRingColor = MaterialTheme.colorScheme.outline
-    val label = "${index + 1}번째 자리"
+    val label = stringResource(Res.string.pension_dial_position, index + 1)
+    val emptyLabel = stringResource(Res.string.pension_dial_empty)
 
     Box(
         modifier =
@@ -222,7 +227,7 @@ internal fun PensionDial(
                 .background(MaterialTheme.colorScheme.surfaceContainer)
                 .semantics {
                     contentDescription = label
-                    stateDescription = value?.toString() ?: "비어 있음"
+                    stateDescription = value?.toString() ?: emptyLabel
                     progressBarRangeInfo = ProgressBarRangeInfo((value ?: 0).toFloat(), 0f..9f, steps = 8)
                     if (enabled) {
                         setProgress { target ->

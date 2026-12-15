@@ -27,6 +27,9 @@ import junjange.core.ui.resources.Res
 import junjange.core.ui.resources.ic_clover
 import junjange.core.ui.resources.ic_home
 import junjange.core.ui.resources.ic_settings
+import junjange.core.ui.resources.tab_home
+import junjange.core.ui.resources.tab_my_number
+import junjange.core.ui.resources.tab_setting
 import junjange.feature.home.HomeScreen
 import junjange.feature.home.HomeViewModel
 import junjange.feature.mynumber.MyNumberScreen
@@ -37,7 +40,9 @@ import junjange.feature.setting.SettingScreen
 import junjange.feature.setting.SettingViewModel
 import junjange.shared.di.lifecycleViewModel
 import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * 앱의 첫 화면. 하단 탭(홈 / 내 번호 / 설정)을 그린다.
@@ -66,12 +71,12 @@ fun LotteryNavHost(
  * 고른 탭만 브랜드 색으로 칠하면 지금 어디에 있는지가 색 하나로 분명해진다.
  */
 private enum class Tab(
-    val label: String,
+    val label: StringResource,
     val icon: DrawableResource,
 ) {
-    HOME("홈", Res.drawable.ic_home),
-    MY_NUMBER("내 번호", Res.drawable.ic_clover),
-    SETTING("설정", Res.drawable.ic_settings),
+    HOME(Res.string.tab_home, Res.drawable.ic_home),
+    MY_NUMBER(Res.string.tab_my_number, Res.drawable.ic_clover),
+    SETTING(Res.string.tab_setting, Res.drawable.ic_settings),
 }
 
 /** 열거형은 KMP 공통 코드에서 자동 저장 대상이 아니라 이름 문자열로 저장한다. */
@@ -117,10 +122,10 @@ private fun MainTabs(
                             icon = {
                                 Icon(
                                     painter = painterResource(tab.icon),
-                                    contentDescription = tab.label,
+                                    contentDescription = stringResource(tab.label),
                                 )
                             },
-                            label = { Text(tab.label) },
+                            label = { Text(stringResource(tab.label)) },
                             selected = selected,
                             onClick = { selectedTab = tab },
                         )

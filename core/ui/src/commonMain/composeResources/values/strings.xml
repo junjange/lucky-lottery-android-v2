@@ -46,4 +46,11 @@
     <string name="error_network_title">인터넷 연결이 불안정해요</string>
     <string name="error_network_description">Wi-Fi나 셀룰러 데이터를 확인하고\n다시 시도해 주세요</string>
     <string name="lottery_card_failed">당첨번호를 불러오지 못했어요</string>
+    <string name="tab_home">홈</string>
+    <string name="tab_my_number">내 번호</string>
+    <string name="tab_setting">설정</string>
+    <string name="pension_preview_description">%1$s조 %2$s</string>
+    <string name="pension_preview_empty">조와 번호를 골라 주세요</string>
+    <string name="pension_dial_position">%1$d번째 자리</string>
+    <string name="pension_dial_empty">비어 있음</string>
 </resources>
